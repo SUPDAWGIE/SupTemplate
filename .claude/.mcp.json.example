@@ -1,0 +1,16 @@
+{
+  "//": "MCP server registry for this project. Copy to .mcp.json to enable.",
+  "//_docs": "https://docs.claude.com/en/docs/agents/mcp",
+  "mcpServers": {
+    "//_example-stdio": {
+      "command": "node",
+      "args": ["./tools/my-mcp-server/index.js"],
+      "env": {}
+    },
+    "//_example-http": {
+      "type": "http",
+      "url": "http://localhost:3000/mcp",
+      "headers": {}
+    }
+  }
+}

@@ -1,0 +1,52 @@
+# Extras — opt-in features
+
+Features that add value but impose setup cost. Each has a one-page enable guide.
+
+---
+
+## Available extras
+
+| Extra | What it does | Setup cost |
+|---|---|---|
+| [obsidian-plugin.md](obsidian-plugin.md) | Wiki workflow via the `claude-obsidian` plugin — ingest, query, save, canvas | Install plugin + enable in `settings.json` |
+| [shadow-branch.md](shadow-branch.md) | Auto-commit Claude-authored edits to a `claude-shadow` git branch for per-edit review | Wire `claude-shadow-commit.sh` hook + a git UI to browse the branch |
+| [mcp-servers.md](mcp-servers.md) | Register project-specific MCP servers for custom tool access | Copy `.claude/.mcp.json.example` → `.claude/.mcp.json` + configure |
+
+---
+
+## Enabling an extra
+
+Each `.md` in this folder is a self-contained guide. Open it, follow the enable steps by hand. Or:
+
+```bash
+./scripts/enable-extra.sh <name>
+```
+
+…which prints the guide for you (the script deliberately does NOT auto-edit `settings.json` — that file is sensitive and user configurations vary).
+
+---
+
+## Why opt-in?
+
+Every extra in this folder has **real setup cost** (plugin install, git config change, server to run). Making them default would:
+
+- Force every user of the template to understand every extra before they can start work
+- Break the "clone and go" experience
+- Couple the template to external services that may not be available
+
+Keeping them opt-in means: **the core template stands alone; the extras extend.**
+
+---
+
+## Adding a new extra
+
+1. Create `extras/<name>.md`
+2. Structure:
+   - What it does (1-2 paragraphs)
+   - Why you might want it
+   - Prerequisites
+   - Enable steps (copy-paste snippets for `settings.json`, scripts, commands)
+   - How to verify it's working
+   - How to disable / remove
+3. Add a row to this README's table
+4. (Optional) Update `scripts/enable-extra.sh` logic if the extra needs special handling

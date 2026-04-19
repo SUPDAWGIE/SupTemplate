@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "//": "Per-developer overrides. Copy to settings.local.json (gitignored) and customize.",
+  "//_tip": "settings.local.json merges ON TOP of settings.json at runtime. Only specify keys you want to override.",
+  "env": {},
+  "permissions": {
+    "allow": [],
+    "ask": [],
+    "deny": []
+  }
+}

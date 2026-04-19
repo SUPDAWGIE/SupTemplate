@@ -1,0 +1,97 @@
+# Commit conventions
+
+Rules for git commits in this project.
+
+---
+
+## Commit message format
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) style:
+
+```
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
+```
+
+### Types
+
+- `feat` — new feature
+- `fix` — bug fix
+- `docs` — documentation only
+- `refactor` — code change that neither fixes a bug nor adds a feature
+- `perf` — performance improvement
+- `test` — adding or correcting tests
+- `chore` — maintenance, tooling, build system
+- `style` — formatting, whitespace (no logic change)
+- `revert` — reverts a previous commit
+
+### Subject
+
+- Imperative mood: "add X", "fix Y", "remove Z" — not "added", "fixes", "removing".
+- No period at the end.
+- Under 72 characters.
+
+### Body (optional)
+
+- Wrap at 72 characters.
+- Focus on **why**, not **what**. The diff shows what.
+
+### Footer (optional)
+
+- Breaking changes: `BREAKING CHANGE: description`
+- Issue refs: `Fixes #123`, `Closes #456`
+- Co-authors: `Co-authored-by: Name <email>`
+
+---
+
+## What not to commit
+
+- **Secrets.** `.env`, credentials, API keys, private keys. If you suspect a secret was committed, rotate it immediately.
+- **Build artifacts.** `node_modules/`, `dist/`, `target/`, `__pycache__/`, compiled binaries.
+- **Personal editor files.** `.idea/`, `.vscode/` (unless the team agreed to share settings), swap files, OS cruft (`.DS_Store`, `Thumbs.db`).
+- **Large binaries** without explicit reason. Use Git LFS or a separate asset store.
+- **Generated code** that's deterministic and regeneratable in CI.
+
+The `.gitignore` in this repo covers the common cases. If you find yourself needing `--force-add`, stop and think.
+
+---
+
+## Atomic commits
+
+Each commit should:
+
+- Build cleanly
+- Pass tests
+- Represent one logical change
+
+If a commit does "feat X + unrelated refactor Y + typo fix Z", split it. `git add -p` and `git commit --amend` are your friends.
+
+---
+
+## Branching
+
+- Default branch: `main` (or `master`, or `trunk` — document yours).
+- Feature branches: `feat/<short-name>`, `fix/<short-name>`, `chore/<short-name>`.
+- Never rewrite history on shared branches.
+- `git push --force` on protected branches is blocked by the optional `validate-push.sh` hook. Do not work around it.
+
+---
+
+## AI attribution
+
+If Claude (or another AI) co-authored the commit, add an attribution line:
+
+```
+Co-authored-by: Claude Code <noreply@anthropic.com>
+```
+
+This is for transparency, not credit. Human reviewers want to know the provenance.
+
+---
+
+## Signing
+
+If your team requires signed commits, set `commit.gpgsign=true` (or the sigstore equivalent). Do not use `--no-gpg-sign` to bypass unless you have explicit authorization.

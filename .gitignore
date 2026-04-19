@@ -1,0 +1,47 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+*.swp
+*~
+
+# Editor
+.idea/
+.vscode/
+*.iml
+
+# Environment
+.env
+.env.local
+.env.*
+!.env.example
+
+# Language-specific artifacts
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+dist/
+build/
+target/
+.next/
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage/
+*.log
+
+# Claude Code runtime state
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+production/session-logs/
+
+# User-specific Claude overrides (example is checked in, real one is not)
+.claude/settings.local.json
+
+# Shadow-branch scratch index (if opt-in hook enabled)
+.git/claude-shadow.index
