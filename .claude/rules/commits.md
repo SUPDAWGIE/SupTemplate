@@ -76,7 +76,7 @@ If a commit does "feat X + unrelated refactor Y + typo fix Z", split it. `git ad
 - Default branch: `main` (or `master`, or `trunk` — document yours).
 - Feature branches: `feat/<short-name>`, `fix/<short-name>`, `chore/<short-name>`.
 - Never rewrite history on shared branches.
-- `git push --force` on protected branches is blocked by the optional `validate-push.sh` hook. Do not work around it.
+- `git push --force` on protected branches is warned about by the optional `validate-bash.sh` hook. Do not work around it.
 
 ---
 

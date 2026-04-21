@@ -1,6 +1,6 @@
 # Build & test commands
 
-**This file is a placeholder.** Fill in your project's build and test invocations. Multiple tools (`validate-commit.sh` hook, `test` and `build` skills, `session-start.sh` banner) read this to surface the right commands to Claude.
+**This file is a placeholder.** Fill in your project's build and test invocations. Multiple tools (`validate-bash.sh` hook, `test` and `build` skills, `session-start.sh` banner) read this to surface the right commands to Claude.
 
 ---
 

@@ -38,8 +38,8 @@ Each hook is expected to leave some trace:
 | `pre-compact.sh` | Line in `production/session-logs/compaction-log.txt` |
 | `session-stop.sh` | Entry in `production/session-logs/session-log.md` |
 | `log-agent.sh` (SubagentStop) | Line in `production/session-logs/agent-audit.log` |
-| `validate-commit.sh` | Stderr during git commit (no persistent log) |
-| `validate-push.sh` | Stderr during git push (no persistent log) |
+| `validate-bash.sh` | Stderr during git commit / git push (no persistent log) |
+| `notify-build-done.sh` | Desktop toast when configured build/test command completes |
 | `claude-shadow-commit.sh` | Commit on `refs/heads/claude-shadow` |
 
 For each hook with persistent evidence, check the most recent entry:

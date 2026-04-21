@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [1.1.0-alpha] — 2026-04-20
+
+Hook performance + ergonomics back-port from upstream SupProject. No breaking changes to the public surface — all defaults preserve v1.0.0-alpha behavior. Domain-specific SupProject logic (UE5 / Mass / BOM checks on C++ headers) stripped during port; patterns retained.
+
+### Added
+
+- **Log rotation** (1 MB threshold, monthly archive bucket) in `session-stop.sh` and `log-agent.sh`. Archives named `session-log.YYYY-MM.md` / `agent-audit.YYYY-MM.log`. Keeps grep / shadow-commit / statusline fast as the project ages.
+- **`summarize_filelist` helper** in `pre-compact.sh` and `session-stop.sh`. Optional `NOISE_RE` regex (default empty = no filter) hides high-churn paths from the compaction dump / session log. Projects with generated file churn (UE5 `__ExternalActors__`, lockfiles, Terraform state) can enable the filter by editing the regex.
+- **`validate-bash.sh`** (opt-in) — consolidated replacement for `validate-commit.sh` + `validate-push.sh`. One bash / jq startup per Bash tool call instead of two (~220 ms saved). Both paths preserved: secret-scan + build reminder on `git commit`, protected-branch warning on `git push`.
+- **`notify-build-done.sh`** (opt-in) — Windows desktop toast on build / test completion. Parameterized via `BUILD_COMMANDS` env var (default `^$` = no-op until configured). Common presets commented at top of script: npm / cargo / go / make / gradle / mvn / dotnet / pytest / Windows `.bat`.
+- **Fast-path early-exit** in `claude-shadow-commit.sh` via configurable `TRACKED_EXTS` array at top of script. Default `(.md)` — safe universal. Projects add languages to taste. Saves ~3s per non-tracked edit.
+- **Targeted `git add -- <file>`** in `claude-shadow-commit.sh` when the tool's target file is parseable from stdin (~100 ms vs ~2s for the full allowlist walk). Falls back to the allowlist walk only when stdin is absent / unparseable (defense in depth).
+- **Feature-prefixed shadow commits.** `claude-shadow-commit.sh` pulls `Feature:` from `active.md`'s STATUS block and prepends `[Feature] file +X/-Y (+N more)` to each commit subject. Capped at 60 chars with ellipsis.
+
+### Changed
+
+- `session-stop.sh` and `pre-compact.sh` now pipe file lists through `summarize_filelist` instead of dumping raw. Noise filter is off by default; existing output for projects with no churn is unchanged.
+- `hooks-reference.md` rewritten: split always-on vs opt-in, added fast-path / targeted-ops / consolidation guidance, documented the log-rotation policy and `tool_response.exit_code` JSON shape.
+
+### Removed
+
+- `validate-commit.sh` and `validate-push.sh` — consolidated into `validate-bash.sh`. Deleted outright (pre-1.0 alpha, no backward-compat promise yet). Update any `settings.json` wirings to call `validate-bash.sh` instead.
+
+### Fixed
+
+- **`notify-build-done.sh` jq fallback now parses `exit_code`.** Previous version of the upstream hook's fallback path (grep/sed without jq) silently returned `exit_code=0`, so every build toast reported OK even when the build failed. The template ships with the fix in place.
+
+---
+
 ## [1.0.0-alpha] — 2026-04-19
 
 Initial template, extracted and genericized from SupProject (Vessel, a UE5/VR/Auto-Arena project) after the 2026-04-18 Claude Integration Refresh. All UE5/VR/game references removed; patterns retained.

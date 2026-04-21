@@ -43,7 +43,7 @@ Build output is typically a cascade. The first error is usually the root cause; 
 | **Dependency** | "module not found", "package not installed" | Install step; check lockfile against manifest |
 | **Config / env** | "permission denied", "file not found", "env var unset" | Check `.env`, `PATH`, CI runner config |
 | **Toolchain** | "requires version X, found Y" | Version-pin or upgrade / downgrade |
-| **Encoding** | "invalid character" in a file that looks fine | BOM or line-ending; see `.claude/hooks/optional/validate-commit.sh` for detection |
+| **Encoding** | "invalid character" in a file that looks fine | BOM or line-ending; add a BOM check to `.claude/hooks/optional/validate-bash.sh` for automatic detection on `git commit` |
 
 ### 3. Reproduce locally
 

@@ -6,15 +6,22 @@ Hooks are configured in `.claude/settings.json` and fire automatically at specif
 
 ## Shipped hooks
 
+### Always-on (wired by default)
+
 | Hook | Event | Trigger | Action |
 |---|---|---|---|
 | `session-start.sh` | `SessionStart` | Session begins | Prints git context, code health, previews active session state, bootstraps the state file if missing |
-| `pre-compact.sh` | `PreCompact` | Context compression | Dumps session state, modified files, WIP docs, recovery instructions into the conversation |
-| `session-stop.sh` | `Stop` | Claude turn ends | Archives active.md to session log, records recent git activity |
-| `log-agent.sh` | `SubagentStop` | Subagent finishes | Audit trail of subagent invocations with timestamps |
-| `validate-commit.sh` | `PreToolUse` (Bash) | `git commit` commands | OPT-IN. Warns on BOM in staged files, possible secrets, build reminder |
-| `validate-push.sh` | `PreToolUse` (Bash) | `git push` commands | OPT-IN. Warns on pushes to protected branches |
-| `claude-shadow-commit.sh` | `PostToolUse` (Edit / MultiEdit / Write) | Any Claude edit | OPT-IN. Auto-commits Claude-authored edits to `refs/heads/claude-shadow` for per-edit review |
+| `pre-compact.sh` | `PreCompact` | Context compression | Dumps session state, modified files (with optional noise filter), WIP docs, recovery instructions into the conversation |
+| `session-stop.sh` | `Stop` | Claude turn ends | Archives active.md to session log, records recent git activity, rotates `session-log.md` at 1 MB |
+| `log-agent.sh` | `SubagentStop` | Subagent finishes | Audit trail of subagent invocations with timestamps; rotates `agent-audit.log` at 1 MB |
+
+### Opt-in (not wired; enable via `extras/`)
+
+| Hook | Event | Trigger | Action |
+|---|---|---|---|
+| `validate-bash.sh` | `PreToolUse` (Bash) | `git commit` / `git push` | Consolidated validator. Warns on possible secrets and build reminder for commit; warns on push to protected branches. Replaces `validate-commit.sh` + `validate-push.sh` (one bash / jq startup instead of two) |
+| `claude-shadow-commit.sh` | `PostToolUse` (Edit / MultiEdit / Write) | Any Claude edit | Auto-commits Claude-authored edits to `refs/heads/claude-shadow` for per-edit review. Early-exits on files outside `TRACKED_EXTS` (default `.md`). Targeted `git add -- <file>` for the fast path, full allowlist walk only as fallback. Pulls `Feature:` from active.md STATUS block for commit subject |
+| `notify-build-done.sh` | `PostToolUse` (Bash) | Configured build / test commands complete | Windows desktop toast on completion. Default matches nothing (no-op) — set `BUILD_COMMANDS` env var or edit the regex at the top of the script. Windows-only (no-ops on Linux / macOS) |
 
 Opt-in hooks live under `.claude/hooks/optional/` and are not referenced from `settings.json` by default. Enable them via `extras/` walkthroughs.
 
@@ -57,9 +64,11 @@ Fires after a tool runs. Receives JSON on stdin. **Cannot block** — exit code 
 {
   "tool_name": "Write",
   "tool_input": { "file_path": "src/foo.ts", "content": "..." },
-  "tool_output": "File written successfully"
+  "tool_response": { "exit_code": 0 }
 }
 ```
+
+For `Bash` PostToolUse, `tool_response.exit_code` is the process exit code (number, no quotes in the JSON).
 
 ### `SubagentStop`
 Fires when a Task-tool subagent completes. Receives JSON on stdin. Cannot block.
@@ -99,9 +108,13 @@ Fires on system notifications (tool rejection, idle timeout). Rarely used by pro
 2. Register in `.claude/settings.json` under the appropriate event
 3. Set a reasonable `timeout` (5-15 seconds)
 4. Use `set +e` so a script error doesn't break the session
-5. Parse stdin JSON with `jq` if available, fall back to `grep -oE`
+5. Parse stdin JSON with `jq` if available, fall back to `grep -oE`. **Always add a grep/sed fallback** — jq is often unavailable on Windows Git Bash and silent-parse-failure is a known footgun (the fallback bug in `notify-build-done.sh` at the upstream project made every build toast say OK even on failures until it was fixed)
 6. On Windows Git Bash: use `grep -E` (BRE/ERE), not `grep -P` (Perl regex unavailable)
-7. Test cross-platform: Git Bash (Windows), bash 3.2 (macOS default), bash 5+ (Linux). Avoid `date -Iseconds` (GNU-only); use `date -u +"%Y-%m-%dT%H:%M:%SZ"`.
+7. Test cross-platform: Git Bash (Windows), bash 3.2 (macOS default), bash 5+ (Linux). Avoid `date -Iseconds` (GNU-only); use `date -u +"%Y-%m-%dT%H:%M:%SZ"`
+8. **Early-exit expensive work.** If a PostToolUse hook does git operations, check `tool_input.file_path` extension first and skip if not applicable. `claude-shadow-commit.sh` saves ~3s/call doing this
+9. **Prefer targeted operations over `-A`/`-a` walks.** Single-file `git add -- <path>` is ~20x faster than `git add -A <pathspec>` on a large repo
+10. **Consolidate matchers** when possible. Two separate hooks on the same matcher (e.g. two PreToolUse scripts on Bash) each pay a bash startup; merge them into one script if they share the same stdin parse. `validate-bash.sh` merged `validate-commit.sh` + `validate-push.sh` to save ~220 ms per Bash tool call
+11. **Log rotation.** Hooks that append to a file (`session-stop.sh`, `log-agent.sh`) check the file size up-front and roll over at 1 MB into a monthly archive (`$name.YYYY-MM.log`). Keeps grep / shadow-commit / statusline fast as the project ages
 
 ---
 
@@ -112,3 +125,4 @@ Fires on system notifications (tool rejection, idle timeout). Rarely used by pro
 - Session logs: `production/session-logs/`
 - Session state: `production/session-state/active.md`
 - Agent audit log: `production/session-logs/agent-audit.log`
+- Rotated archives: `production/session-logs/{session-log,agent-audit}.YYYY-MM.{md,log}`
