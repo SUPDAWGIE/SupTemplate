@@ -6,6 +6,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [1.2.0-alpha] — 2026-05-02
+
+Visibility for CLI-launched Claude sessions in third-party review tools.
+
+### Added
+
+- **`claude-checkpoint.sh`** (opt-in, `PreToolUse(Edit|MultiEdit|Write)`) — writes file-history snapshots in the format used by Claude Desktop / Claude Code IDE plugins. Backs up the BEFORE-state of every edited file to `~/.claude/file-history/<session_id>/<sha256-first-16>@v<n>` and appends a `file-history-snapshot` JSONL entry to the active session transcript. Without this, file-history is empty for standalone-CLI sessions because only the IDE entrypoint writes checkpoints (verified empirically: Claude Code CLI sessions have JSONL transcripts but no file-history dirs; only sessions with `entrypoint:"claude-desktop"` populate file-history).
+
+  This makes external review tools work for CLI sessions without porting them. Confirmed format-compatibility target: panfotis/claude-changes VS Code extension. Future Rider / IntelliJ ports of the same pattern would also work for free.
+
+### Schema reverse-engineered (2026-04-30 sample)
+
+```json
+{"type":"file-history-snapshot","messageId":"<uuid>","snapshot":{
+  "messageId":"<uuid>",
+  "trackedFileBackups":{"<abs_path>":{
+    "backupFileName":"<sha256-first-16>@v<n>","version":<n>,"backupTime":"<iso>"
+  }},
+  "timestamp":"<iso>"
+},"isSnapshotUpdate":<bool>}
+```
+
+### Edge cases handled in the hook
+
+- `jq` absent → grep/sed fallback for both `tool_input.file_path` and `session_id`
+- `session_id` missing from stdin → fall back to most-recent JSONL in the project's `~/.claude/projects/<dir-name>/`
+- Project dir naming: `pwd` gives `/d/...` on Git Bash; the hook uses `pwd -W` so the `[^a-zA-Z0-9]→-` replacement matches Claude Code's own `D--...` scheme
+- Write to a new file (no BEFORE-state) → empty backup so the plugin shows "added"
+- Concurrent JSONL appends → atomic O_APPEND on small lines (POSIX guarantee for sub-PIPE_BUF writes)
+- UUID generation → `uuidgen` / `python -c uuid` / `/dev/urandom` fallback ladder
+
+### Notes
+
+- Hook is **opt-in** under `.claude/hooks/optional/`. Enable by adding a PreToolUse(Edit|MultiEdit|Write) entry to `settings.json`.
+- Complementary to `claude-shadow-commit.sh` — the shadow-commit hook gives you git history; this hook gives you the IDE-plugin-compatible review UX. Both can run simultaneously.
+- Cross-platform — works on Linux and macOS too (no Windows-only PowerShell). Git Bash `pwd -W` is detected gracefully.
+
+---
+
 ## [1.1.0-alpha] — 2026-04-20
 
 Hook performance + ergonomics back-port from upstream SupProject. No breaking changes to the public surface — all defaults preserve v1.0.0-alpha behavior. Domain-specific SupProject logic (UE5 / Mass / BOM checks on C++ headers) stripped during port; patterns retained.
