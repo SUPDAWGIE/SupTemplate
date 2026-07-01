@@ -26,14 +26,14 @@ fi
 
 # --- Files modified this session ---
 # Optional filter for high-churn paths that bloat the compaction dump without
-# value. Default: empty (no filter). Projects with generated file churn (e.g.
-# UE5 __ExternalActors__ / __ExternalObjects__, lockfiles, large Terraform
-# state) can override by editing this regex.
-#   Example: NOISE_RE='__ExternalActors__|__ExternalObjects__'
+# value. Default: a harmless placeholder that matches nothing real. Projects
+# with generated file churn (e.g. lockfiles, build/ output, Terraform state,
+# node_modules) can override by editing this regex.
+#   Example: NOISE_RE='package-lock\.yaml|/build/|\.tfstate|node_modules/'
 echo ""
 echo "## Files Modified (git working tree)"
 
-NOISE_RE=''
+NOISE_RE='__NOISE_PLACEHOLDER_NEVER_MATCHES__'
 MAX_LIST=20
 
 summarize_filelist() {
@@ -82,11 +82,11 @@ if [ -z "$CHANGED" ] && [ -z "$STAGED" ] && [ -z "$UNTRACKED" ]; then
 fi
 
 echo ""
-echo "## Feature Docs — Work In Progress"
+echo "## Task Docs — Work In Progress"
 
 WIP_FOUND=false
-if [ -d "wiki/features" ]; then
-    for f in wiki/features/*/; do
+if [ -d "docs/tasks" ]; then
+    for f in docs/tasks/*/; do
         [ -d "$f" ] || continue
         INCOMPLETE=$(grep -rl -E "TODO|WIP|PLACEHOLDER|\[ \]" "$f" 2>/dev/null | head -5)
         if [ -n "$INCOMPLETE" ]; then
@@ -98,7 +98,7 @@ if [ -d "wiki/features" ]; then
 fi
 
 if [ "$WIP_FOUND" = false ]; then
-    echo "  (no WIP markers found in feature docs)"
+    echo "  (no WIP markers found in task docs)"
 fi
 
 SESSION_LOG_DIR="production/session-logs"

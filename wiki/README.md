@@ -1,14 +1,17 @@
 # Wiki
 
-The project's knowledge base. Optional but recommended.
+The project's DURABLE knowledge base: system docs, domain pages, cross-cutting concepts. Optional but
+recommended. WORKING docs (feature designs, handoffs, reviews, plans, findings) do NOT live here, they
+live in `docs/` (task-first). See [`.claude/rules/docs.md`](../.claude/rules/docs.md) for the split.
 
 ---
 
 ## How to use
 
-This folder is designed for the `claude-obsidian` plugin workflow (ingest, query, save, canvas). You can also use it as plain Markdown without the plugin — wikilinks degrade to text, but the structure still works.
+Designed for the `claude-obsidian` plugin workflow (ingest, query, save, canvas), but works as plain
+Markdown without it (wikilinks degrade to text; the structure still holds).
 
-**To enable the Obsidian plugin:** see [`extras/obsidian-plugin.md`](../extras/obsidian-plugin.md).
+To enable the plugin: see [`extras/obsidian-plugin.md`](../extras/obsidian-plugin.md).
 
 ---
 
@@ -16,16 +19,15 @@ This folder is designed for the `claude-obsidian` plugin workflow (ingest, query
 
 | File / Folder | Purpose |
 |---|---|
-| `index.md` | Master catalog — keep this up to date as domain pages are added |
-| `hot.md` | Session hot-cache (overwritten each session if you use claude-obsidian) |
+| `index.md` | Master catalog, keep current as domain pages are added |
+| `hot.md` | Session hot-cache (overwritten each session) |
 | `log.md` | Append-only activity log (newest at top) |
-| `overview.md` | Project description, one-pager |
+| `overview.md` | Project one-pager |
 | `_template-page.md` | Starter for new wiki pages |
-| `features/` | Feature design docs (WIP and shipped) |
-| `architecture/` | Architecture Decision Records (ADRs) |
-| `notes/` | Catch-all knowledge that doesn't fit elsewhere |
+| `notes/` | Catch-all knowledge until a domain earns its own folder |
 
-Add domain folders as your project grows: `core/`, `api/`, `ui/`, `data/`, whatever fits. Document each in `index.md`.
+Add domain folders as the project grows durable knowledge: `core/`, `api/`, `ui/`, `data/`, whatever
+fits. Give each an `_index.md` and document it in `index.md`.
 
 ---
 
@@ -33,34 +35,26 @@ Add domain folders as your project grows: `core/`, `api/`, `ui/`, `data/`, whate
 
 See [`.claude/rules/docs.md`](../.claude/rules/docs.md) for the full spec:
 
-- Every page has YAML frontmatter
-- Wikilinks for intra-wiki refs (if using the plugin)
-- No em dashes in wiki content — use periods, commas, colons, parentheses
-- `hot.md` is ephemeral (overwritten every session)
-- `log.md` is append-only (newest first)
-- Feature doc lifecycle: `design` → `wip` → `shipped` (fold into domain page when shipped)
+- Every page carries YAML frontmatter (`type`, `status`, `created`, `updated`, `tags`).
+- Wikilinks for intra-wiki refs.
+- No em dashes in wiki content, use periods, commas, colons, parentheses.
+- `hot.md` is ephemeral (overwritten every session).
+- `log.md` is append-only (newest first).
 
 ---
 
 ## Adding a page
 
-1. Copy `_template-page.md` to the right folder
-2. Set frontmatter (`type`, `status`, `created`, `updated`, `tags`)
-3. Write the content
-4. Link from `index.md` and the domain's `README.md`
-5. (Optional) Run `lint the wiki` (via claude-obsidian plugin) to catch orphans
+1. Copy `_template-page.md` into the right domain folder.
+2. Set frontmatter.
+3. Write the content.
+4. Link it from `index.md` and the domain's `_index.md`.
 
 ---
 
-## Feature workflow
+## Where feature designs go
 
-1. `/design-feature <name>` scaffolds `features/<name>/design.md` with `status: design`
-2. When implementation starts, set `status: wip`
-3. When shipped, fold the content into the relevant domain page and set `status: shipped`
-4. Optionally archive the feature folder (git history preserves it)
-
----
-
-## Not using the plugin?
-
-Everything here works as plain Markdown. `[[wikilinks]]` render as plain text, but the folder structure, frontmatter, and discipline still pay off.
+Feature design docs are WORKING docs, so they live in `docs/tasks/<name>/design.md`, NOT the wiki
+(`/design-feature` scaffolds one). When a feature ships, fold its durable content into the relevant
+wiki domain page and set the design's `status: shipped`. This keeps the wiki evergreen and the
+in-flight churn in `docs/`.

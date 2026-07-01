@@ -6,6 +6,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.0.0-alpha] — 2026-07-01
+
+Major modernization: adopt the question-driven design pipeline and task-first working docs from
+upstream. Breaking in shape (the `docs/` and `wiki/` layouts changed, rules auto-load by path instead
+of `@`-import), hence the major bump. The init system, versioning, extras, and session-state
+machinery are unchanged.
+
+### Added
+
+- **Question-engine spine** in `.claude/docs/` (10 new docs): `ask-style`, `socratic-loop`,
+  `interview-depth`, `ambiguity-checks`, `development-workflow` (the gated pipeline), `iteration-loops`,
+  `skill-authoring`, `subagent-orchestration`, `live-tool-orchestration`, `template-backport`.
+- **Pipeline skills:** `/spec` (interview-and-route front door), `/improve`, `/diagnose`, `/handoff`.
+- **Clean-context review agents:** `design-clarifier`, `design-critic`. `llm-ai-specialist` promoted
+  from optional to default (now 6 default agents), with an `_index.md` roster.
+- **Rules:** `repo-layout.md` (Scripts/Tools/docs/wiki/production boundaries) and `code-standards.md`
+  (language-agnostic naming / logging / no-magic-values / test-location, tuned per `[PRIMARY_LANGUAGE]`).
+- **Hooks:** `log-skill.sh` (skill telemetry), `validate-bash.sh` (force-push + BOM safety),
+  `validate-skill-prefix.sh` (NO-OP when `[SKILL_PREFIX]` is empty), `claude-checkpoint.sh` promoted
+  to default.
+- **`.claude/critical-rules.txt`** — always-on invariants, printed at session start.
+- **Task-first `docs/`:** `docs/README.md` (the rule), `docs/tasks/_template/` (feature `design.md`
+  and non-feature `README.md` anchors), `docs/tasks/README.md`, `docs/_archive/tasks/`.
+- **Placeholders** `[SKILL_PREFIX]` and `[CLASS_PREFIX]` wired into `init.sh` and `init.ps1`.
+
+### Changed
+
+- **`CLAUDE.md`** — rules now auto-load by `paths:` scope (the `@`-import block is gone); reading
+  order leads with `critical-rules.txt` + context-management; documents the `/spec` front door.
+- **Memory convention** refreshed to one-home-per-fact with typed frontmatter
+  (`user` | `feedback` | `project` | `reference`), pointers-not-copies, quarterly consolidation.
+- **Template-usage guides** moved to `docs/guide/` so `docs/` root is task-first working docs.
+- **`README.md` / `START_HERE.md`** updated for the new surface, the paths-scoped rule model, and the
+  moved guide paths.
+
+### Removed
+
+- `wiki/architecture/` and `wiki/features/` — dissolved. ADRs now live inline in the doc/rule they
+  govern; feature designs live in `docs/tasks/<name>/design.md` and fold into a wiki domain page on ship.
+
+---
+
 ## [1.2.0-alpha] — 2026-05-02
 
 Visibility for CLI-launched Claude sessions in third-party review tools.
@@ -76,7 +118,7 @@ Hook performance + ergonomics back-port from upstream SupProject. No breaking ch
 
 ## [1.0.0-alpha] — 2026-04-19
 
-Initial template, extracted and genericized from SupProject (Vessel, a UE5/VR/Auto-Arena project) after the 2026-04-18 Claude Integration Refresh. All UE5/VR/game references removed; patterns retained.
+Initial template, extracted and genericized from an internal application-development project after the 2026-04-18 Claude Integration Refresh. All project-specific references removed; patterns retained.
 
 ### Added
 

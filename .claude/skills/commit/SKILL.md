@@ -1,6 +1,6 @@
 ---
 name: commit
-description: "Draft a conventional-commit message from staged changes, then commit after user confirmation."
+description: "Use when the user wants to commit staged changes with a conventional-commit message, e.g. \"commit this\", \"write a commit message\". Drafts the message and commits only after the user confirms. For a pull request use /pr."
 argument-hint: "[optional: type override, e.g. 'fix' or 'docs']"
 allowed-tools: Read, Grep, Glob, Bash
 ---
@@ -56,8 +56,25 @@ Look at the changed paths. If they cluster under one module/subsystem, use it as
 
 <optional body — wrap at 72 chars, focus on WHY>
 
-<optional footer — BREAKING CHANGE, Fixes #, Co-authored-by>
+<optional footer — BREAKING CHANGE, Fixes #, Co-authored-by, then the trace trailers>
 ```
+
+### Design-doc trace trailers (optional, after `Co-authored-by`)
+
+When a commit implements part of a `docs/tasks/<name>/design.md`, add trace trailers so the
+design-doc -> commit link is greppable with zero external tooling (the completion ledger from
+[`.claude/docs/development-workflow.md`](../../docs/development-workflow.md)). Place them LAST, after
+the `Co-authored-by` line:
+
+```
+Spec: <name>            # the docs/tasks/<name>/ slug this commit advances
+AC: <ac-id>             # one line per acceptance criterion this commit satisfies (repeatable)
+Fix: <date>-<short>     # for a landed /diagnose fix, the _fixes/<...> record
+```
+
+An AC is *proven satisfied* exactly when its id appears in BOTH the design doc AND an `AC` trailer
+backed by a passing test/check. `/pr` reconstructs the build history via `git log --grep Spec`.
+Omit the trailers for a commit that touches no spec (a chore, a pure tooling/docs edit).
 
 Show the draft to the user for confirmation.
 

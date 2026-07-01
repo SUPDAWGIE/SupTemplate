@@ -1,6 +1,6 @@
 ---
 name: architecture-decision
-description: "Create an Architecture Decision Record (ADR) documenting a significant technical decision — context, alternatives, consequences."
+description: "Use when the user wants to record a significant technical decision as an Architecture Decision Record (ADR), e.g. 'write an ADR for choosing X', 'document this architectural decision'."
 argument-hint: "[decision title]"
 allowed-tools: Read, Grep, Glob, Write, Edit
 ---
@@ -11,7 +11,7 @@ When invoked as `/architecture-decision [title]`:
 
 1. Parse the title
 2. If missing, ask ONE clarifying question: "What decision are you documenting?"
-3. Determine number: scan `wiki/architecture/` for `adr-NNN-*.md` files and use the next available number
+3. Determine the ADR's home and number: scan `wiki/decisions/` for `adr-NNN-*.md` and use the next number (create the folder if absent). See Phase 3 for alternative homes.
 
 ## Phase 2: Gather context
 
@@ -25,7 +25,11 @@ Read any related design docs or existing ADRs.
 
 ## Phase 3: Write the ADR
 
-File: `wiki/architecture/adr-NNN-<slug>.md`
+File: `wiki/decisions/adr-NNN-<slug>.md` (the durable decision log; ADRs are evergreen knowledge, so they live in the wiki, not `docs/`).
+
+Alternative homes, pick the one that fits:
+- A decision **owned by a single task** can instead live in that task's `docs/tasks/<name>/` folder.
+- A **standing decision that governs one system** can fold inline into the `wiki/` domain page or the `.claude/rules/*.md` it governs, rather than as a standalone ADR.
 
 ```markdown
 ---
@@ -104,7 +108,7 @@ the ADR finding to document.)
 
 ## Phase 4: Register
 
-Add the ADR to `wiki/architecture/README.md` (or `_index.md`):
+Add the ADR to `wiki/decisions/_index.md` (create it if absent):
 
 ```markdown
 | ADR-NNN | <title> | <status> | <date> |

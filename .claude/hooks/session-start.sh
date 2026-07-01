@@ -34,17 +34,21 @@ if [ "$TODO_COUNT" -gt 0 ] || [ "$FIXME_COUNT" -gt 0 ]; then
     echo "Code health: ${TODO_COUNT} TODOs, ${FIXME_COUNT} FIXMEs"
 fi
 
-FEATURE_COUNT=0
-if [ -d "wiki/features" ]; then
-    FEATURE_COUNT=$(find wiki/features -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
-    [ "$FEATURE_COUNT" -gt 0 ] && echo "Active features: $FEATURE_COUNT (in wiki/features/)"
+TASK_COUNT=0
+if [ -d "docs/tasks" ]; then
+    TASK_COUNT=$(find docs/tasks -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
+    [ "$TASK_COUNT" -gt 0 ] && echo "In-flight tasks: $TASK_COUNT (in docs/tasks/)"
 fi
 
-# Optional project-specific quick-reference banner
-if [ -f ".claude/rules/_quickref.md" ]; then
-    echo ""
-    echo "QUICK REFERENCE:"
-    sed -n '1,12p' .claude/rules/_quickref.md | sed 's/^/  /'
+# --- Project critical rules ---
+# Replace with YOUR project's must-never-forget rules, or maintain them in a file.
+# Keep it to a handful of one-liners so it stays scannable at session start.
+echo ""
+echo "CRITICAL RULES (never forget these):"
+if [ -f ".claude/critical-rules.txt" ]; then
+    sed 's/^/  - /' ".claude/critical-rules.txt"
+else
+    echo "  (Define your project's critical rules here or in .claude/critical-rules.txt)"
 fi
 
 echo ""

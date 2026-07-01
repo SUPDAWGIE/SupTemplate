@@ -1,6 +1,6 @@
 ---
 name: tech-debt
-description: "Scan, categorize, and prioritize technical debt. Tracks TODO/FIXME/HACK markers, recommends repayment."
+description: "Use when the user wants technical debt scanned, categorized, and prioritized, including TODO/FIXME/HACK markers, with repayment recommendations."
 argument-hint: "[optional: path or glob, default: src/]"
 allowed-tools: Read, Grep, Glob, Bash
 ---

@@ -7,7 +7,7 @@ tags: [meta, overview]
 status: evergreen
 ---
 
-# [PROJECT_NAME] — Overview
+# [PROJECT_NAME] Overview
 
 Navigation: [[index]] | [[hot]] | [[log]]
 
@@ -37,13 +37,13 @@ Navigation: [[index]] | [[hot]] | [[log]]
 
 ## Architecture at a glance
 
-(short description — how the pieces fit together)
+(short description: how the pieces fit together)
 
 ```
 (ASCII diagram or simple outline)
 ```
 
-See [[architecture/README]] for ADRs.
+ADRs live inline in the feature design doc (`docs/tasks/<name>/`), or in the governing page or rule.
 
 ---
 
@@ -64,9 +64,9 @@ See [[architecture/README]] for ADRs.
 
 ## Related documents
 
-- [[features/_index]] — active and shipped features
-- [[architecture/README]] — ADRs
-- [[notes/README]] — general knowledge
+- `docs/tasks/` (active and shipped feature designs, one folder per task)
+- [[notes/README]] (general knowledge, patterns, gotchas)
+- ADRs: the governing page or rule (or the feature design doc under `docs/tasks/<name>/`)
 
 External:
 - (link to repo, docs site, etc.)

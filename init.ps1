@@ -23,8 +23,6 @@ function Replace-InFile {
     param([string]$Pattern, [string]$Replacement, [string]$Path)
     if (-not (Test-Path $Path)) { return }
     $content = Get-Content $Path -Raw -Encoding UTF8
-    $new = $content -replace [regex]::Escape($Pattern), [System.Text.RegularExpressions.Regex]::Escape($Replacement).Replace('\','\\')
-    # Simpler: literal replace
     $new = $content.Replace($Pattern, $Replacement)
     if ($new -ne $content) {
         Set-Content -Path $Path -Value $new -Encoding UTF8 -NoNewline
@@ -57,6 +55,10 @@ Say "Language / logging"
 $PRIMARY_LANGUAGE    = Prompt-Value "Primary language (e.g. TypeScript, Rust, Python)"
 $LOG_CATEGORY_PREFIX = Prompt-Value "Log category prefix" $PROJECT_NAME
 
+Say "Conventions (optional -- leave blank to skip)"
+$SKILL_PREFIX = Prompt-Value "Skill name prefix (e.g. 'acme-'; blank = no prefix)"
+$CLASS_PREFIX = Prompt-Value "Code identifier prefix (e.g. 'ACME'; blank = none)"
+
 Write-Host ""
 Say "Substituting placeholders..."
 
@@ -66,7 +68,7 @@ foreach ($f in $rootFiles) { if (Test-Path $f) { $targets += $f } }
 foreach ($dir in @(".claude", "wiki", "memory", "docs", "extras")) {
     if (Test-Path $dir) {
         $targets += Get-ChildItem -Path $dir -Recurse -File |
-            Where-Object { $_.Extension -in @(".md", ".sh", ".ps1", ".json") -or $_.Name -like "*.example" } |
+            Where-Object { $_.Extension -in @(".md", ".sh", ".ps1", ".json", ".txt") -or $_.Name -like "*.example" } |
             ForEach-Object { $_.FullName }
     }
 }
@@ -78,6 +80,8 @@ foreach ($t in $targets) {
     Replace-InFile -Pattern "[TEST_COMMAND]"        -Replacement $TEST_COMMAND        -Path $t
     Replace-InFile -Pattern "[PRIMARY_LANGUAGE]"    -Replacement $PRIMARY_LANGUAGE    -Path $t
     Replace-InFile -Pattern "[LOG_CATEGORY_PREFIX]" -Replacement $LOG_CATEGORY_PREFIX -Path $t
+    Replace-InFile -Pattern "[SKILL_PREFIX]"        -Replacement $SKILL_PREFIX        -Path $t
+    Replace-InFile -Pattern "[CLASS_PREFIX]"        -Replacement $CLASS_PREFIX        -Path $t
 }
 Say "Substitutions complete."
 

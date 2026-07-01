@@ -11,13 +11,15 @@ PATTERNS=(
     '\[TEST_COMMAND\]'
     '\[PRIMARY_LANGUAGE\]'
     '\[LOG_CATEGORY_PREFIX\]'
+    '\[SKILL_PREFIX\]'
+    '\[CLASS_PREFIX\]'
 )
 
 TARGETS=$(find \
     CLAUDE.md README.md START_HERE.md CHANGELOG.md \
     .claude wiki memory docs extras \
     -type f \
-    \( -name "*.md" -o -name "*.sh" -o -name "*.ps1" -o -name "*.json" -o -name "*.example" \) \
+    \( -name "*.md" -o -name "*.sh" -o -name "*.ps1" -o -name "*.json" -o -name "*.example" -o -name "*.txt" \) \
     2>/dev/null)
 
 COUNT=0

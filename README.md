@@ -1,7 +1,8 @@
 # SupTemplate
 
 > **A generic, Claude-only project template for Claude Code.**
-> Ships mature patterns for session state, hooks, agents, skills, rules, and an optional wiki. Domain-neutral: works for any language, any project type.
+> Ships mature patterns for session state, hooks, agents, skills, path-scoped rules, a gated
+> design-and-review flow, and an optional wiki. Domain-neutral: any language, any project type.
 
 **New here?** Open [START_HERE.md](START_HERE.md) first.
 
@@ -9,9 +10,13 @@
 
 ## What this is
 
-A starter template for any Claude Code project. It provides the scaffolding that's tedious to recreate: hooks that survive context compaction, a session-state file that acts as persistent memory, a small set of default skills and agents, an opt-in Obsidian-flavored wiki, and a layered rules system.
+A starter template for any Claude Code project. It provides the scaffolding that is tedious to
+recreate: hooks that survive context compaction, a session-state file that acts as persistent memory,
+a question-driven design-and-review pipeline, a small set of default skills and agents, task-first
+working docs, an opt-in Obsidian-flavored wiki, and a path-scoped rules system.
 
-It is **not** a build system, a language starter, or a framework. It has minimal opinions and expects customization.
+It is **not** a build system, a language starter, or a framework. It has minimal opinions and expects
+customization.
 
 ---
 
@@ -19,7 +24,7 @@ It is **not** a build system, a language starter, or a framework. It has minimal
 
 ```
 root/
-├── CLAUDE.md                  Entry point for Claude — reading order + @-imported rules
+├── CLAUDE.md                  Entry point for Claude — reading order, dev flow, conventions
 ├── README.md                  This file
 ├── START_HERE.md              First-run checklist
 ├── CHANGELOG.md               Template version history
@@ -28,23 +33,28 @@ root/
 │
 ├── .claude/                   All Claude Code configuration
 │   ├── settings.json          Permissions, hooks, statusline, output-style slot
-│   ├── agents/                3 default + 1 optional
-│   ├── skills/                13 default + 7 optional
-│   ├── hooks/                 4 always-on + 3 opt-in
-│   ├── rules/                 Scoped rules (@-imported from CLAUDE.md)
-│   ├── docs/                  context-management + hooks-reference
+│   ├── critical-rules.txt     Always-on invariants (printed at session start)
+│   ├── agents/                6 default specialists + _template (+ optional/)
+│   ├── skills/                17 default skills + 7 optional (grouped in the README)
+│   ├── hooks/                 8 always-on + opt-in variants under optional/
+│   ├── rules/                 Path-scoped rules (auto-loaded, no @-import)
+│   ├── docs/                  12 reference docs — question-engine spine + dev-flow doctrine
 │   └── output-styles/         terse / verbose / review
 │
-├── wiki/                      Optional Obsidian-flavored knowledge base
-│   ├── features/              Feature design docs
-│   ├── architecture/          ADRs
-│   └── notes/                 Everything else
+├── wiki/                      Optional Obsidian-flavored durable knowledge base
+│   ├── index.md · overview.md · hot.md · log.md
+│   └── notes/                 Catch-all until a domain earns its own folder
+│
+├── docs/                      Working docs, TASK-FIRST
+│   ├── README.md              the task-first rule
+│   ├── guide/                 how to use THIS template (delete once onboarded)
+│   ├── tasks/                 one folder per task (_template to start)
+│   └── _archive/tasks/        closed tasks (frozen)
 │
 ├── production/session-state/  Active session anchor (survives compaction)
 ├── memory/                    Docs + example layout for user-scoped memory
 ├── extras/                    Opt-in feature catalog
-├── scripts/                   Helper scripts (placeholder scan, memory-path, etc.)
-└── docs/                      Template consumer documentation
+└── scripts/                   Helper scripts (placeholder scan, memory-path, update check)
 ```
 
 ---
@@ -58,45 +68,45 @@ cd my-project
 claude               # launches Claude Code with the template wired in
 ```
 
-The `init` script prompts for `[PROJECT_NAME]`, `[BUILD_COMMAND]`, `[TEST_COMMAND]`, `[LOG_CATEGORY_PREFIX]`, `[PRIMARY_LANGUAGE]`, resolves all placeholders, seeds `settings.local.json`, and stamps the version.
+`init` prompts for `[PROJECT_NAME]`, `[PROJECT_DESCRIPTION]`, `[BUILD_COMMAND]`, `[TEST_COMMAND]`,
+`[PRIMARY_LANGUAGE]`, `[LOG_CATEGORY_PREFIX]`, and optionally `[SKILL_PREFIX]` / `[CLASS_PREFIX]`,
+resolves all placeholders, seeds `settings.local.json`, and stamps the version.
 
-Detailed walkthrough: [docs/getting-started.md](docs/getting-started.md) (Day 1 / Week 1 / Month 1 progressive disclosure).
+Detailed walkthrough: [docs/guide/getting-started.md](docs/guide/getting-started.md).
 
 ---
 
 ## Design principles
 
-1. **The file is the memory.** Conversations are ephemeral; files on disk persist across compaction, `/clear`, and crashes. `production/session-state/active.md` is the primary anchor.
-2. **Layered specificity.** `CLAUDE.md` loads every request → scoped rules (via `@-import`) apply to their domains → agent instructions load on invocation → skills load explicitly. Each layer narrows scope.
-3. **Minimal opinions, maximum leverage.** Three agents, thirteen default skills, four always-on hooks. The rest is optional — surface only when you need it.
-4. **Progressive disclosure.** `docs/getting-started.md` has Day 1, Week 1, and Month 1 sections. First-time users never see the full surface area at once.
-5. **Cross-platform by default.** Bash hooks work on Git Bash (Windows), macOS bash 3.2+, and Linux. PowerShell mirrors exist where Windows-native users need them.
+1. **The file is the memory.** Conversations are ephemeral; files persist across compaction, `/clear`, and crashes. `production/session-state/active.md` is the primary anchor.
+2. **Question before design.** `/spec` interviews before it routes; the design skills clarify ambiguity with clean-context adversary agents before anything is built.
+3. **Layered specificity.** `CLAUDE.md` loads every request → path-scoped rules apply to their files → agent instructions load on dispatch → skills load explicitly. Each layer narrows scope.
+4. **Minimal opinions, maximum leverage.** A small default surface; the rest lives in `extras/` and `optional/`, surfaced only when needed.
+5. **Cross-platform by default.** Bash hooks run on Git Bash (Windows), macOS, and Linux; PowerShell mirrors exist where Windows-native users need them.
 
 ---
 
 ## Opt-in features
 
-Features that add value but impose setup cost live in `extras/`. Each has a one-page enable guide:
+Features that add value but impose setup cost live in `extras/`, each with a one-page enable guide:
 
 - **`extras/obsidian-plugin.md`** — wiki workflow via the `claude-obsidian` plugin (ingest, query, save, canvas)
-- **`extras/shadow-branch.md`** — auto-commits of Claude-authored edits to a separate git branch for per-edit review
+- **`extras/shadow-branch.md`** — auto-commits of Claude-authored edits to a separate branch for per-edit review
 - **`extras/mcp-servers.md`** — wiring custom MCP servers via `.mcp.json`
 
-Enable via `./scripts/enable-extra.sh <name>` or by hand.
+Enable with `./scripts/enable-extra.sh <name>` or by hand.
 
 ---
 
 ## Staying up to date
 
-Template evolves. To check for updates:
-
 ```bash
 ./scripts/check-template-updates.sh
 ```
 
-This compares your local `template-version.txt` against the upstream `CHANGELOG.md` and lists what's new. Back-port is manual — see [docs/back-port-from-upstream.md](docs/back-port-from-upstream.md).
-
-Realistic cadence: upstream evolves monthly; downstream projects are expected to lag by 3–6 months and cherry-pick improvements. A stale template is still useful; a stale template with a version marker is debuggable.
+Compares your local `template-version.txt` against the upstream `CHANGELOG.md` and lists what's new.
+Back-port is manual — see [docs/guide/back-port-from-upstream.md](docs/guide/back-port-from-upstream.md).
+A stale template is still useful; a stale template with a version marker is debuggable.
 
 ---
 
@@ -108,6 +118,6 @@ MIT. Use freely, attribution appreciated.
 
 ## Provenance
 
-Derived from [SupProject](https://github.com/[upstream]) (Vessel — UE5/VR adventure + Auto-Arena mode). The Claude Code infrastructure extracted here predates domain content and was designed to be reusable.
-
-See [CHANGELOG.md](CHANGELOG.md) for version history.
+Extracted from a production project's Claude Code infrastructure, then genericized: the question
+engine, gated design pipeline, session-state discipline, and clean-context review agents predate any
+domain content and were built to be reusable. See [CHANGELOG.md](CHANGELOG.md) for version history.

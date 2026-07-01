@@ -1,0 +1,11 @@
+# Critical rules for [PROJECT_NAME] — printed at every session start.
+#
+# List the always-on invariants that must hold on EVERY change, even when no
+# path-scoped rule in .claude/rules/ matches the files you touched. Keep this
+# short (3-8 lines): the non-negotiables a fresh session must never forget.
+#
+# Lines starting with '#' are ignored. Replace the examples below.
+#
+# 1. Tests live outside the shippable module (see .claude/rules/tests.md).
+# 2. No magic values in code — route through named constants / config.
+# 3. Never commit secrets; never force-push a shared branch.

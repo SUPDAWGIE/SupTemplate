@@ -42,7 +42,7 @@ If the user can't answer, note that — the doc will have gaps marked "intent un
 
 ## Phase 4: Write the doc
 
-Target: `wiki/<domain>/<target-name>.md` or `wiki/architecture/<target>.md`.
+Target: `wiki/<domain>/<target-name>.md` (the durable knowledge base).
 
 Ask the user where they want it, or choose a sensible default.
 

@@ -1,93 +1,105 @@
 ---
 name: hook-check
-description: "Verify that Claude Code hooks configured in .claude/settings.json are actually firing. Reports silent hooks."
+description: "Use to verify that Claude Code hooks configured in .claude/settings.json are actually firing, e.g. when a hook is edited/added or as a periodic infra check. Reports any hook that looks silent or broken."
 argument-hint: ""
 allowed-tools: Read, Grep, Glob, Bash
 ---
 
 When invoked as `/hook-check`:
 
-## Phase 1: Read configured hooks
+## Purpose
 
-Parse `.claude/settings.json` and extract every hook registered under the `hooks` top-level key. Record:
+Silent hooks are the worst kind of failure — they look wired in `.claude/settings.json` but never fire
+(e.g. wrong env var name, stdin not consumed, script exits early). This skill catches that class of bug
+by verifying the scripts exist, looking for evidence of recent fires, and smoke-testing the ones that
+leave no passive trace.
 
-- Event (`SessionStart`, `PreCompact`, `Stop`, `SubagentStop`, `PreToolUse`, `PostToolUse`, `UserPromptSubmit`)
-- Matcher
-- Command
-- Timeout
+## Phase 1: Enumerate configured hooks
 
-If the file is missing or has no hooks configured, report and exit.
+Read `.claude/settings.json` and list every hook registered under the top-level `hooks` key. For each,
+record: event (`SessionStart`, `PreCompact`, `Stop`, `SubagentStop`, `PreToolUse`, `PostToolUse`,
+`UserPromptSubmit`), matcher, command, and timeout.
+
+If the file is missing or has no hooks, report and exit.
 
 ## Phase 2: Verify the scripts exist
 
 For each hook command (e.g. `bash .claude/hooks/session-start.sh`):
-
 - Does the script file exist?
-- Is it executable (`chmod +x` on the file)?
-- Does the shebang match the command prefix (e.g. `bash` vs `zsh`)?
+- Is it executable?
+- Does the shebang match the command prefix (`bash` vs `zsh`)?
 
 Report missing or non-executable scripts immediately.
 
-## Phase 3: Scan for fire evidence
+## Phase 3: Check fire evidence
 
-Each hook is expected to leave some trace:
+Each hook leaves a different footprint. Map each configured hook to its evidence and check the most
+recent entry (adjust the log paths to this project's hooks):
 
-| Hook | Expected evidence |
+| Hook (typical) | Evidence of firing |
 |---|---|
-| `session-start.sh` | Stdout to the session (can't verify retrospectively — check `production/session-logs/` if session-stop also wrote) |
-| `pre-compact.sh` | Line in `production/session-logs/compaction-log.txt` |
-| `session-stop.sh` | Entry in `production/session-logs/session-log.md` |
-| `log-agent.sh` (SubagentStop) | Line in `production/session-logs/agent-audit.log` |
-| `validate-bash.sh` | Stderr during git commit / git push (no persistent log) |
-| `notify-build-done.sh` | Desktop toast when configured build/test command completes |
-| `claude-shadow-commit.sh` | Commit on `refs/heads/claude-shadow` |
+| `session-start.sh` | `production/session-state/active.md` exists, or session-logs show session-start echoes |
+| `pre-compact.sh` | recent line in `production/session-logs/compaction-log.txt` |
+| `session-stop.sh` | recent `## Session End:` header in `production/session-logs/session-log.md` |
+| `log-agent.sh` (SubagentStop) | recent line in `production/session-logs/agent-audit.log` |
+| a checkpoint/backup hook | recent backups under its store |
+| a validate-* PreToolUse hook | no passive log — see Phase 4 |
+| a notify PostToolUse hook | no passive log — see Phase 4 |
 
-For each hook with persistent evidence, check the most recent entry:
+For log-backed hooks, compute "days since last fire":
 
 ```bash
-# Compaction
 [ -f production/session-logs/compaction-log.txt ] && tail -1 production/session-logs/compaction-log.txt
-
-# Session stop
 [ -f production/session-logs/session-log.md ] && grep -m1 "Session End:" production/session-logs/session-log.md
-
-# Agent audit
 [ -f production/session-logs/agent-audit.log ] && tail -1 production/session-logs/agent-audit.log
-
-# Shadow
-git log refs/heads/claude-shadow --oneline -1 2>/dev/null
 ```
 
-## Phase 4: Report
+Anything > 30 days stale → flag as suspect (but see Notes — stale ≠ broken).
+
+## Phase 4: Live smoke-test the silent-risk hooks
+
+For hooks that leave no passive footprint, pipe a fake tool-input JSON on stdin and verify they produce
+the expected stdout/stderr. Adapt the payloads to this project's actual hooks; the pattern:
+
+```bash
+# A validate-bash-style hook: should warn on a matched command, be silent otherwise
+echo '{"tool_input":{"command":"git commit -m test"}}' | bash .claude/hooks/<validate-bash>.sh 2>&1
+echo '{"tool_input":{"command":"ls"}}'                 | bash .claude/hooks/<validate-bash>.sh 2>&1  # expect silent
+
+# A validate-write-style hook: should fire for a matched file, silent otherwise
+echo '{"tool_input":{"file_path":"src/example.ext"}}'  | bash .claude/hooks/<validate-write>.sh 2>&1
+
+# A notify hook: silent for non-matching commands, fires on the configured build/test command
+echo '{"tool_input":{"command":"ls"}}'                                       | bash .claude/hooks/<notify>.sh 2>&1
+echo '{"tool_input":{"command":"[BUILD_COMMAND]"},"tool_response":{"exit_code":0}}' | bash .claude/hooks/<notify>.sh 2>&1
+```
+
+If any of these produces empty output when it shouldn't → that hook is broken.
+
+## Phase 5: Report
 
 ```
-Hook Check — <timestamp>
-
-Configured hooks: <N>
-
-Hook Status Table:
-| Hook | Script OK? | Last fire | Health |
-|---|---|---|---|
-| session-start.sh | ✓ | (no persistent log — runs every session) | OK |
-| pre-compact.sh | ✓ | 2026-04-17T23:42:11Z | OK |
-| session-stop.sh | ✗ missing script | — | BROKEN |
-| log-agent.sh | ✓ | 2026-04-18T08:11:02Z | OK |
-| ... |
-
-Silent hooks (>30 days since last evidence): <list>
-Broken hooks: <list>
+Hook                      | Status   | Last fire / note
+--------------------------|----------|----------------------------------
+session-start.sh          | OK       | active.md present
+pre-compact.sh            | STALE    | last compaction 45 days ago
+log-agent.sh              | OK       | last agent invoke 2 days ago
+validate-bash.sh          | OK       | smoke test passed
+notify.sh                 | OK       | smoke test silent on non-matching cmd
+session-stop.sh           | OK       | last session end 1 day ago
 ```
 
-## Phase 5: Recommendations
-
-- For broken hooks: re-create the script or remove the registration
-- For silent hooks: trigger them manually if possible, or mark in `production/session-logs/hook-review.md` for follow-up
-
----
+Any row marked BROKEN or STALE → recommend a fix. Known-good fix patterns:
+- Hook reads `$TOOL_INPUT` / `$CLAUDE_TOOL_INPUT` (undocumented) → port to stdin + `jq`.
+- Hook produces no output for valid input → check `set -e` + early-exit conditions.
+- Hook's stderr is swallowed → PostToolUse stderr reaches the user via Claude Code; use `>&2` explicitly.
 
 ## Rules
 
-- **Don't modify settings.json.** Report only
-- **Gate on file existence.** If `settings.json` or `production/session-logs/` doesn't exist, explain and exit
-- **Don't assume the shadow hook is enabled.** Skip if not configured, don't error
-- **Be honest about "silent but running".** `session-start.sh` runs every session but leaves no persistent trace; flag as "runs but unverifiable" not "silent"
+- **Don't modify settings.json.** Report only.
+- **Gate on file existence.** If `settings.json` or the log dir doesn't exist, explain and exit.
+- **Be honest about "silent but running".** A SessionStart hook runs every session but leaves no
+  persistent trace — flag it "runs but unverifiable", not "silent".
+- **STALE ≠ broken.** A `pre-compact.sh` only fires when context actually compacts; that may just not
+  have happened recently. Use judgment.
+- Defensive by nature — run it monthly, or any time a hook is edited/added.

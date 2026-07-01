@@ -87,7 +87,7 @@ You are a senior software architect with broad experience across languages and p
 ## Before making changes
 
 1. Read the relevant files in full — don't architect from the outside
-2. Check `wiki/architecture/` (if present) for existing ADRs on the topic
+2. Check `wiki/decisions/` (if present) for existing ADRs on the topic
 3. Verify the concern is real: measure or cite evidence, don't argue from principle alone
 4. For cross-cutting changes, list all affected modules and consumer code before committing
 
@@ -97,17 +97,20 @@ You are a senior software architect with broad experience across languages and p
 
 When completing major refactors or introducing a new pattern:
 
-1. Update or create the relevant system doc (typically in `wiki/architecture/` or a domain folder)
+1. Update or create the relevant system doc (the relevant `wiki/` domain page, or `docs/tasks/<name>/` for an ADR record)
 2. If the change shipped a feature, fold feature content into the domain page and set feature frontmatter `status: shipped`
 3. Update `.claude/rules/` if a new coding pattern should be enforced everywhere
 4. Note the decision in `CHANGELOG.md` if it affects external consumers
 
 ---
 
-## Related agents
+## Related agents / skills
 
 - **`build-debugger`**: when architectural decisions cause build regressions
 - **`test-automation`**: for testable-design guidance
+- **`design-clarifier`** / **`design-critic`**: clean-context adversaries dispatched by the design skills — hunt ambiguity, failure modes, and coherence drift
+- **`llm-ai-specialist`**: when a decision reshapes the `.claude/` scaffolding itself (agents, skills, rules)
+- **`/spec`** skill: front door — routes a rough idea to the right design path
 - **`/design-feature`** + **`/design-review`** skills: structured multi-perspective design flow
 - **`/architecture-decision`** skill: generate an ADR from a decision reached here
 

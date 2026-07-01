@@ -57,6 +57,6 @@ awk -v local="$LOCAL_VERSION" '
 echo "---"
 echo ""
 echo "Review the changes, then cherry-pick improvements into your project."
-echo "Back-port guide: docs/back-port-from-upstream.md"
+echo "Back-port guide: docs/guide/back-port-from-upstream.md"
 
 rm -f "$TMP"

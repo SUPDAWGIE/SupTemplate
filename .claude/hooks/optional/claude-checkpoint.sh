@@ -40,7 +40,7 @@ fi
 
 # --- 2. Fallback session-id detection: most recently modified JSONL ---
 # Claude Code derives the project dir name from the Windows-style absolute path
-# (e.g. "D:\Development\Projects\SupProject" → "D--Development-Projects-SupProject"),
+# (e.g. "D:\Development\Projects\YourProject" → "D--Development-Projects-YourProject"),
 # NOT from the POSIX-style path Git Bash gives by default. Use `pwd -W` so the
 # replacement matches Claude's own dir-name scheme.
 if PWD_WIN=$(pwd -W 2>/dev/null) && [ -n "$PWD_WIN" ]; then
@@ -68,7 +68,7 @@ BACKUP_NAME="$HASH16@v$VERSION"
 
 # --- 4. Save the BEFORE-state of the file ---
 # tool_input.file_path is typically a Windows-style abs path like
-# "D:\Development\Projects\SupProject\foo.cpp". Convert to a Git-Bash-readable
+# "D:\Development\Projects\YourProject\src\example.ts". Convert to a Git-Bash-readable
 # /d/... path first, fall back to the raw path. If neither exists (Write-to-new),
 # create an empty backup so the plugin shows it as "added".
 LOCAL_PATH=$(echo "$TOOL_FILE" | sed -E 's|^([A-Za-z]):[/\\]|/\L\1/|; s|\\|/|g')

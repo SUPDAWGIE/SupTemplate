@@ -1,6 +1,6 @@
 ---
 name: feature-triage
-description: "Audit wiki/features/ by last-touched date. Categorizes as Active / Warm / Dormant / Stale and suggests archive or revival."
+description: "Use when the user wants to audit docs/tasks/ by last-touched date, categorizing tasks as Active / Warm / Dormant / Stale with archive or revival suggestions."
 argument-hint: ""
 allowed-tools: Read, Grep, Glob, Bash
 ---
@@ -9,16 +9,16 @@ When invoked as `/feature-triage`:
 
 ## Phase 1: Preflight
 
-Check `wiki/features/` exists. If not, report and exit.
+Check `docs/tasks/` exists. If not, report and exit.
 
-## Phase 2: Enumerate features
+## Phase 2: Enumerate tasks
 
 ```bash
-find wiki/features -mindepth 1 -maxdepth 1 -type d
+find docs/tasks -mindepth 1 -maxdepth 1 -type d ! -name _template
 ```
 
-For each feature folder:
-- Find the `design.md` (or first `*.md`)
+For each task folder:
+- Find the anchor (`design.md` for a feature, else `README.md` or the first `*.md`)
 - Read frontmatter `status:` and `updated:`
 - Get last-modified time (filesystem or `git log -1`)
 
@@ -38,7 +38,7 @@ Overlay with frontmatter `status`:
 - `status: shipped` + old → archive (already shipped, no reason to keep feature folder)
 - `status: wip` + stale → "WIP going stale" — decision needed
 - `status: design` + stale → likely abandoned
-- `status: archived` → already archived, can be moved to `wiki/features/_archive/`
+- `status: archived` → already archived, can be moved to `docs/_archive/tasks/`
 
 ## Phase 4: Report
 

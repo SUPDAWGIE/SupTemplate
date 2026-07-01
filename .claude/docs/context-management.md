@@ -121,7 +121,7 @@ The `pre-compact.sh` hook dumps into the conversation before compaction:
 
 - Contents of `active.md`
 - List of modified files (git diff)
-- WIP markers in `wiki/features/`
+- WIP markers in `docs/tasks/`
 - Recovery instructions
 
 The compaction summary should preserve:
@@ -138,6 +138,6 @@ The compaction summary should preserve:
 
 - **Before editing code:** always have the relevant file(s) in context (read them first)
 - **Before modifying a system:** read the system's design/overview doc if one exists
-- **Build after changes:** run your build command and check the output — don't skip this
-- **Feature docs:** check `wiki/features/<name>/design.md` (if you use the wiki workflow) for existing design before implementing
-- **The wiki index:** `wiki/index.md` is the master catalog; `wiki/hot.md` (if using the plugin) is the session-start cache
+- **Build after changes:** run `[BUILD_COMMAND]` and check the output — don't skip this
+- **Task docs:** check `docs/tasks/<name>/design.md` for an existing design before implementing
+- **The knowledge-base index:** `wiki/index.md` is the master catalog (if you use the wiki workflow); the session-start context is the auto-loaded cache

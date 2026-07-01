@@ -21,7 +21,7 @@ Navigation: [[../index|wiki index]] | [[../hot|hot]]
 - It's not an architectural decision (those go in `../architecture/`)
 - It's reference material, a pattern writeup, a gotcha, or an investigation log
 
-As patterns emerge, graduate pages to dedicated domain folders (`core/`, `api/`, `ui/`, `debug/`, `concepts/`, etc.) — `notes/` is the nursery.
+As patterns emerge, graduate pages to dedicated domain folders (`core/`, `api/`, `ui/`, `debug/`, `concepts/`, etc.). `notes/` is the nursery.
 
 ---
 

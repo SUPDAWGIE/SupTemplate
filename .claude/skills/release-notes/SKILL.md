@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: "Generate release notes from git history since the last tag. Groups by conventional-commit type."
+description: "Use when the user wants to produce release notes from git history since the last tag, grouped by conventional-commit type."
 argument-hint: "[optional: since-ref, default: last tag]"
 allowed-tools: Read, Grep, Glob, Bash, Write
 ---

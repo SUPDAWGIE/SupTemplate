@@ -1,6 +1,10 @@
+---
+description: Build and test commands for [PROJECT_NAME] - applies to build config and CI files
+paths: ["**/package.json", "**/Makefile", "**/*.toml", "**/*.gradle", "**/CMakeLists.txt", ".github/**"]
+---
 # Build & test commands
 
-**This file is a placeholder.** Fill in your project's build and test invocations. Multiple tools (`validate-bash.sh` hook, `test` and `build` skills, `session-start.sh` banner) read this to surface the right commands to Claude.
+**This file is a placeholder.** Fill in your project's build and test invocations. Multiple tools (the `validate-bash.sh` hook, the `session-start.sh` banner, any build/test skills) read this to surface the right commands to Claude.
 
 ---
 
@@ -34,8 +38,8 @@ Notes:
 ## Lint / format
 
 ```
-[LINT_COMMAND]
-[FORMAT_COMMAND]
+<your lint command, e.g. eslint .>
+<your format command, e.g. prettier --write .>
 ```
 
 ---
@@ -45,7 +49,7 @@ Notes:
 If you use `pre-commit`, `husky`, `lefthook`, or similar:
 
 ```
-[PRE_COMMIT_INSTALL]
+<your pre-commit install command, e.g. pre-commit install>
 ```
 
 Document what it runs and why.
@@ -73,7 +77,7 @@ Any special CI-only flags or environment variables:
 
 Common build failures and their fixes:
 
-- **"Module not found"** — run `[INSTALL_COMMAND]` to refresh dependencies.
+- **"Module not found"** — run `<your install command, e.g. npm install>` to refresh dependencies.
 - **"Test hangs"** — check for unresolved promises / open handles. Try `--detectOpenHandles` or equivalent.
 - **"Out of memory"** — increase heap: `NODE_OPTIONS="--max-old-space-size=8192"` or equivalent.
 

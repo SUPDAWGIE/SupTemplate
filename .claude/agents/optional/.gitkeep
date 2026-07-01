@@ -1,0 +1,2 @@
+# Opt-in agents live here. Move a file up to `.claude/agents/` to enable it.
+# Downstream projects can drop domain-specialist agents here until they're ready to enable.

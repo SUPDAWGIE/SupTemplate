@@ -1,6 +1,6 @@
 ---
 name: incident
-description: "Structured incident / postmortem flow — symptoms, reproduction, root cause, fix, prevention. Writes to wiki/debug/."
+description: "Use when the user wants to work through an incident or postmortem: capturing symptoms, reproduction, root cause, fix, and prevention. Writes to wiki/debug/."
 argument-hint: "[incident name or description]"
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit
 ---

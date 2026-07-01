@@ -1,6 +1,6 @@
 ---
 name: pr
-description: "Generate a pull request description from the branch diff, then open the PR after user confirmation."
+description: "Use when the user wants to open a pull request for the current branch, e.g. \"make a PR\", \"open a PR against main\", \"raise a PR for this branch\". Drafts the PR description and opens it after confirmation. For just a commit message use /commit."
 argument-hint: "[optional: base branch, defaults to main]"
 allowed-tools: Read, Grep, Glob, Bash
 ---
@@ -43,7 +43,7 @@ Read end-to-end. Skim for:
 
 ### Title (<70 chars)
 
-Short, imperative, conventional-commit flavour:
+Short, imperative, conventional-commit flavour matching the repo's commit style:
 - `feat(auth): add session token refresh`
 - `fix(api): handle null user in middleware`
 
@@ -60,15 +60,17 @@ Short, imperative, conventional-commit flavour:
 <none, or list them>
 
 ## Test plan
-- [ ] <specific thing to verify>
-- [ ] <another>
+- [ ] <specific thing to verify — usually: [BUILD_COMMAND] passes, [TEST_COMMAND] passes, manual smoke test>
 
 ## Rollback
-<how to revert if this goes wrong>
+<how to revert if this goes wrong — usually: git revert <sha>, or disable feature flag>
 
 ## Related
-<links to issues, design docs, wiki pages>
+<links to docs/tasks/<name>/design.md, related issues, incident/postmortem docs>
 ```
+
+If the branch's commits carry `Spec:` trace trailers (see `/commit`), reconstruct the design-doc link
+set with `git log --grep Spec <base>..HEAD` and list them under **Related**.
 
 ## Phase 5: Confirm and open
 
@@ -98,6 +100,7 @@ If `gh` isn't installed, print the title+body and direct the user to open the PR
 
 - **No force-push.** If the branch has been pushed and needs changes, amend locally and use `git push --force-with-lease` only if the user confirms
 - **No secrets.** Scan the diff for credentials before drafting
-- **Honest test plan.** Don't generate plausible-sounding test items; base them on the actual diff
-- **Link the design doc.** If there's a `wiki/features/<name>/design.md`, link it in "Related"
-- **Match commit style.** The PR title should match the commit convention used in the repo
+- **Honest test plan.** Don't generate plausible-sounding test items; base them on the actual diff. Always include `[BUILD_COMMAND]` + `[TEST_COMMAND]` as verification if any code changed
+- **Link the design doc.** If there's a `docs/tasks/<name>/design.md`, link it in "Related"
+- **Match commit style.** The PR title should match the conventional-commit format used in the repo
+- **Respect protected-branch warnings.** If a push hook warns about the target branch, heed it

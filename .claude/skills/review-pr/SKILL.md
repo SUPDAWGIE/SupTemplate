@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: "Review a pull request against project standards, security, performance, and test coverage. Reports findings; does not modify code."
+description: "Use when the user wants a pull request reviewed against project standards, security, performance, and test coverage. Reports findings; does not modify code."
 argument-hint: "[PR number or URL]"
 allowed-tools: Read, Grep, Glob, Bash
 ---

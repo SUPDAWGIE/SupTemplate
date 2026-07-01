@@ -1,6 +1,10 @@
+---
+description: Commit conventions for [PROJECT_NAME] - applies to commit messages and git history
+paths: ["**/COMMIT_EDITMSG", ".git/**"]
+---
 # Commit conventions
 
-Rules for git commits in this project.
+Rules for git commits in this project. Conventional Commits; these apply whenever you author a commit message.
 
 ---
 

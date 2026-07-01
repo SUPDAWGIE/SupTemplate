@@ -58,7 +58,7 @@ file_targets() {
         CLAUDE.md README.md START_HERE.md CHANGELOG.md \
         .claude wiki memory docs extras \
         -type f \
-        \( -name "*.md" -o -name "*.sh" -o -name "*.ps1" -o -name "*.json" -o -name "*.example" \) \
+        \( -name "*.md" -o -name "*.sh" -o -name "*.ps1" -o -name "*.json" -o -name "*.txt" -o -name "*.example" \) \
         2>/dev/null
 }
 
@@ -109,6 +109,10 @@ say "Language / logging"
 prompt PRIMARY_LANGUAGE    "Primary language (e.g. TypeScript, Rust, Python)" ""
 prompt LOG_CATEGORY_PREFIX "Log category prefix (e.g. 'MyApp', 'Acme')" "$PROJECT_NAME"
 
+say "Conventions (optional — leave blank to skip)"
+prompt SKILL_PREFIX        "Skill name prefix (e.g. 'acme-'; blank = no prefix)" ""
+prompt CLASS_PREFIX        "Code identifier prefix (e.g. 'ACME'; blank = none)" ""
+
 echo ""
 say "Substituting placeholders…"
 
@@ -124,6 +128,8 @@ while IFS= read -r target; do
     replace_in_file '\[TEST_COMMAND\]'        "$TEST_COMMAND"        "$target"
     replace_in_file '\[PRIMARY_LANGUAGE\]'    "$PRIMARY_LANGUAGE"    "$target"
     replace_in_file '\[LOG_CATEGORY_PREFIX\]' "$LOG_CATEGORY_PREFIX" "$target"
+    replace_in_file '\[SKILL_PREFIX\]'        "$SKILL_PREFIX"        "$target"
+    replace_in_file '\[CLASS_PREFIX\]'        "$CLASS_PREFIX"        "$target"
 done < <(file_targets)
 
 say "Substitutions complete."

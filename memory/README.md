@@ -1,14 +1,13 @@
 # Memory
 
-Persistent, per-project memory for Claude Code.
+Persistent, per-project memory for Claude Code. Each memory is ONE file holding ONE fact.
 
 ---
 
 ## Where your actual memory lives
 
-Claude Code stores per-project memory in the **user-scoped Claude directory**, not in your project repo. This keeps personal notes out of git, and scopes memory per developer per project.
-
-### Resolving the path
+Claude Code stores per-project memory in the **user-scoped Claude directory**, not in your project
+repo. This keeps personal notes out of git and scopes memory per developer per project.
 
 Run:
 
@@ -16,59 +15,67 @@ Run:
 ./scripts/memory-path.sh
 ```
 
-This prints the absolute path to your project's memory folder and creates it if missing.
-
-Typical locations:
+This prints (and creates) the absolute path to your project's memory folder.
 
 | OS | Path |
 |---|---|
 | Windows (Git Bash) | `C:\Users\<user>\.claude\projects\<path-hash>\memory\` |
 | macOS / Linux | `~/.claude/projects/<path-hash>/memory/` |
 
-The `<path-hash>` is derived from the absolute path of your project root.
+Claude loads these files automatically at session start.
 
-### What goes there
+---
 
-- `MEMORY.md` — index file, listing the other memory files by topic
-- `<topic>.md` — one file per persistent topic (config preferences, workflow habits, project-specific gotchas)
+## Memory file format
 
-Claude loads these automatically when it starts a session in this project.
+Each memory is one file with frontmatter:
+
+```markdown
+---
+name: <short-kebab-case-slug>
+description: <one-line summary — used to decide relevance during recall>
+metadata:
+  type: user | feedback | project | reference
+---
+
+<the fact; for feedback/project, follow with **Why:** and **How to apply:** lines.
+Link related memories with [[their-name]].>
+```
+
+The four types:
+
+| Type | Holds | Example |
+|---|---|---|
+| `user` | Who the user is: role, expertise, stable preferences | "Owner is the sole developer; prefers to review before merge." |
+| `feedback` | Guidance on HOW to work (corrections + confirmed approaches) + the why | "Prefer subagents for wide reads. **Why:** keeps main context clean." |
+| `project` | Ongoing work / goals / constraints NOT derivable from code or git | "Migrating to the new API by Q3; old endpoints frozen." |
+| `reference` | Pointers to external resources (URLs, dashboards, tickets, local tools) | "Perf dashboard at <url>." |
+
+---
+
+## Discipline
+
+- **One home per fact.** Don't copy a rule/wiki fact into memory — POINT to it (essence + path).
+- **One fact per file.** Small, single-purpose files recall better than a wall of text.
+- **Index every file.** Add a one-line pointer to `MEMORY.md` (`- [Title](file.md) — hook`).
+- **Prune what's wrong.** Delete memories that turn out stale; update rather than duplicate.
+- **Don't save what the repo already records** (code structure, past fixes, git history, CLAUDE.md).
+- **Consolidate quarterly.** Merge duplicates, fix stale facts, trim the index.
 
 ---
 
 ## Why not in the repo?
 
-- **Not sharable.** Your memory reflects your workflow preferences, not the project's canonical state
-- **Not versioned with code.** Memory evolves continuously; squashing it into commits is noise
-- **Privacy.** Personal notes, partial thoughts, notes-to-self shouldn't leak to other contributors
+- **Not sharable** — memory reflects your workflow, not the project's canonical state.
+- **Not versioned with code** — it evolves continuously; committing it is noise.
+- **Privacy** — notes-to-self shouldn't leak to other contributors.
 
-For team-shared context, use `CLAUDE.md`, `.claude/rules/`, and the `wiki/` — those ARE committed.
-
----
-
-## What THIS folder is for
-
-`memory/MEMORY.md` in the REPO is a **template example** showing the shape your real memory might take. Use it as a reference for structure, not as the live memory store.
-
-The real memory lives in the user-scoped directory (above).
-
----
-
-## Getting started
-
-1. Run `./scripts/memory-path.sh` to find / create your memory folder
-2. Copy `memory/MEMORY.md` (from this repo) to that folder as a starting point
-3. Edit as you work; Claude will read it on future sessions
-
-Or let it grow organically:
-1. In a Claude session, say "save this as a memory note: ..."
-2. Claude creates the file in the user-scoped memory dir
-3. Future sessions pick it up automatically
+For team-shared context use `CLAUDE.md`, `.claude/rules/`, and the `wiki/` — those ARE committed.
 
 ---
 
 ## Related
 
-- [`MEMORY.md`](MEMORY.md) — example layout
-- `.claude/docs/context-management.md` — the file-is-memory philosophy more broadly
-- `scripts/memory-path.sh` — path resolver
+- [`MEMORY.md`](MEMORY.md) — example index layout.
+- `.claude/docs/context-management.md` — the file-is-memory philosophy more broadly.
+- `scripts/memory-path.sh` — path resolver.

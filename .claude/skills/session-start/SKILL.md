@@ -1,6 +1,6 @@
 ---
 name: session-start
-description: "Assemble a concise context briefing from session state, git status, active features, and recent changes. Run at the start of each session."
+description: "Use when the user wants a session-start context briefing: a concise summary of session state, git status, active tasks, and recent changes at the start of a session."
 argument-hint: ""
 allowed-tools: Read, Grep, Glob, Bash
 ---
@@ -27,12 +27,12 @@ Report:
 - Uncommitted changes (count)
 - Recent commits (last 5, one-line)
 
-## Phase 3: Active features
+## Phase 3: Active tasks
 
-If `wiki/features/` exists:
+If `docs/tasks/` exists (one folder per active task):
 
 ```bash
-find wiki/features -mindepth 1 -maxdepth 1 -type d
+find docs/tasks -mindepth 1 -maxdepth 1 -type d
 ```
 
 Count and list by name. If >10, just count.

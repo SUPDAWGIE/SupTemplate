@@ -17,7 +17,7 @@ Navigation: [[index]] | [[hot]] | [[overview]]
 
 ## 2026-04-19
 
-- Wiki initialized from SupTemplate v1.0.0-alpha. Starter structure: `architecture/`, `features/`, `notes/`.
+- Wiki initialized from SupTemplate v2.0.0-alpha. Starter structure: `notes/`.
 
 ---
 

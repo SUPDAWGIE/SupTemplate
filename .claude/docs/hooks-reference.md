@@ -6,25 +6,27 @@ Hooks are configured in `.claude/settings.json` and fire automatically at specif
 
 ## Shipped hooks
 
-### Always-on (wired by default)
+### Always-on (wired in `settings.json` by default)
 
 | Hook | Event | Trigger | Action |
 |---|---|---|---|
-| `session-start.sh` | `SessionStart` | Session begins | Prints git context, code health, previews active session state, bootstraps the state file if missing |
+| `session-start.sh` | `SessionStart` | Session begins | Prints git context, code health, critical rules, previews active session state, bootstraps the state file if missing |
 | `pre-compact.sh` | `PreCompact` | Context compression | Dumps session state, modified files (with optional noise filter), WIP docs, recovery instructions into the conversation |
 | `session-stop.sh` | `Stop` | Claude turn ends | Archives active.md to session log, records recent git activity, rotates `session-log.md` at 1 MB |
 | `log-agent.sh` | `SubagentStop` | Subagent finishes | Audit trail of subagent invocations with timestamps; rotates `agent-audit.log` at 1 MB |
+| `log-skill.sh` | `PreToolUse` (Skill) + `UserPromptSubmit` | Skill invoked / `/slash` typed | Skill-usage telemetry to `production/session-logs/skill-usage.log`; scopes to `[SKILL_PREFIX]` when set |
+| `validate-bash.sh` | `PreToolUse` (Bash) | `git commit` / `git push` | Git safety: warns on possible secrets, force-push, and push to protected branches |
+| `validate-skill-prefix.sh` | `PostToolUse` (Edit / MultiEdit / Write) | A `SKILL.md` is written | Nudges when a skill `name:` lacks `[SKILL_PREFIX]`. **No-op when the prefix is empty** (the template default), so unprefixed skills pass |
+| `claude-checkpoint.sh` | `PreToolUse` (Edit / MultiEdit / Write) | Any Claude edit | Thin shim to `~/.claude/hooks/claude-checkpoint.sh` (file-history snapshots for external review tools); exits 0 if that canonical hook is absent |
 
-### Opt-in (not wired; enable via `extras/`)
+### Opt-in (NOT wired; live under `.claude/hooks/optional/`)
 
 | Hook | Event | Trigger | Action |
 |---|---|---|---|
-| `validate-bash.sh` | `PreToolUse` (Bash) | `git commit` / `git push` | Consolidated validator. Warns on possible secrets and build reminder for commit; warns on push to protected branches. Replaces `validate-commit.sh` + `validate-push.sh` (one bash / jq startup instead of two) |
-| `claude-shadow-commit.sh` | `PostToolUse` (Edit / MultiEdit / Write) | Any Claude edit | Auto-commits Claude-authored edits to `refs/heads/claude-shadow` for per-edit review. Early-exits on files outside `TRACKED_EXTS` (default `.md`). Targeted `git add -- <file>` for the fast path, full allowlist walk only as fallback. Pulls `Feature:` from active.md STATUS block for commit subject |
-| `notify-build-done.sh` | `PostToolUse` (Bash) | Configured build / test commands complete | Windows desktop toast on completion. Default matches nothing (no-op) — set `BUILD_COMMANDS` env var or edit the regex at the top of the script. Windows-only (no-ops on Linux / macOS) |
-| `claude-checkpoint.sh` | `PreToolUse` (Edit / MultiEdit / Write) | Any Claude edit | Writes file-history snapshots in the format used by Claude Desktop / IDE plugins so external review tools (e.g. the panfotis/claude-changes VS Code extension) show CLI-launched edits. Backups go to `~/.claude/file-history/<sid>/<sha256-first-16>@v<n>`; one `file-history-snapshot` JSONL line is appended to the active session transcript. Without this hook the data exists only for IDE-plugin sessions, not standalone CLI |
+| `claude-shadow-commit.sh` | `PostToolUse` (Edit / MultiEdit / Write) | Any Claude edit | Auto-commits Claude-authored edits to `refs/heads/claude-shadow` for per-edit review. Enable via `extras/shadow-branch.md` |
+| `notify-build-done.sh` | `PostToolUse` (Bash) | Configured build / test commands complete | Windows desktop toast on completion. Default matches nothing (no-op); set `BUILD_COMMANDS` or edit the regex. Windows-only |
 
-Opt-in hooks live under `.claude/hooks/optional/` and are not referenced from `settings.json` by default. Enable them via `extras/` walkthroughs.
+`optional/` also carries fuller variants of some default hooks (e.g. a full-fat `claude-checkpoint.sh` and `validate-bash.sh`). Enable any opt-in hook by wiring it into `settings.json` (the `extras/` walkthroughs do this for you).
 
 ---
 

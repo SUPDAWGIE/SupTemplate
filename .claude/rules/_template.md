@@ -1,8 +1,12 @@
+---
+description: [One-sentence description of what this rule governs]
+paths: ["**/*.ext", "dir/**"]
+---
 # [Rule name] — scoped rule
 
 > Brief one-sentence description of what this rule governs.
 
-This file is loaded by Claude on every request **if** `CLAUDE.md` `@`-imports it. Keep rules focused: one domain per file.
+Claude Code auto-discovers files under `.claude/rules/` and loads this one **only when a file matching the `paths:` glob above is touched** (no `@`-import needed). Make the globs as narrow as the rule's scope. Keep rules focused: one domain per file.
 
 ---
 
@@ -43,5 +47,5 @@ Short illustrative snippet. Before/after is better than pure prose.
 
 ## Related
 
-- `@.claude/rules/other-rule.md` — when to cross-reference
+- `.claude/rules/other-rule.md` — when to cross-reference
 - `docs/<topic>.md` — background reading

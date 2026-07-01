@@ -24,4 +24,4 @@ _None yet._
 >
 > The STATUS block above is parsed by `.claude/statusline.sh` for the breadcrumb shown in your statusline. Keep `Feature:` and `Task:` short (a handful of words).
 >
-> See [`docs/memory-patterns.md`](../../docs/memory-patterns.md) for the full philosophy.
+> See [`docs/guide/memory-patterns.md`](../../docs/guide/memory-patterns.md) for the full philosophy.

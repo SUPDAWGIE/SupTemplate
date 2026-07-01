@@ -11,7 +11,7 @@ status: evergreen
 
 Navigation: [[index]] | [[log]] | [[overview]]
 
-> This file is the session-start hot cache. If the `claude-obsidian` plugin is enabled, it's overwritten each session with recent context — treat as ephemeral.
+> This file is the session-start hot cache. If the `claude-obsidian` plugin is enabled, it's overwritten each session with recent context (treat as ephemeral).
 >
 > Without the plugin, you can maintain this file by hand as a "last few sessions, at a glance" scratchpad.
 
@@ -19,13 +19,13 @@ Navigation: [[index]] | [[log]] | [[overview]]
 
 ## Last Updated
 
-(empty — populated when you start working on the project)
+(empty: populated when you start working on the project)
 
 ---
 
 ## Active Focus
 
-(what you're currently working on — 1-2 sentences)
+(what you're currently working on, 1-2 sentences)
 
 ---
 
@@ -41,7 +41,7 @@ Navigation: [[index]] | [[log]] | [[overview]]
 
 ## Critical Patterns to Remember
 
-(add project-specific gotchas here — one-liners)
+(add project-specific gotchas here, one-liners)
 
 ---
 

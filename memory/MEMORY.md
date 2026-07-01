@@ -1,37 +1,18 @@
 # Memory Index
 
-Persistent memory index. Each bullet links to a topic file in this same folder.
+> **This file is an EXAMPLE.** Your real memory lives in the user-scoped Claude directory (run
+> `./scripts/memory-path.sh`), not in the repo. Copy this there as a starting point, then delete the
+> example lines below.
 
-> **This file is an example.** Your real memory lives in the user-scoped Claude directory — run `./scripts/memory-path.sh` to find it. Copy this file there as a starting point.
+> **One home per fact.** Each durable fact lives in exactly ONE place: a `.claude/rules/*.md` rule, a
+> `wiki/` page, or one memory file. Memory entries that would duplicate a rule or wiki page are
+> POINTERS (essence + path), not copies. Config counts and rosters live in `.claude/` — read the
+> indices, never snapshot them here.
+> **Consolidation cadence: quarterly** (merge duplicates, fix stale facts, prune the index).
 
----
+<!-- Example entries — delete these and grow your own as you work. -->
 
-<!-- Example entries — delete these and start your own as you work -->
-
-- [Project-Specific Config Preferences](example_config_preferences.md) — how this project differs from defaults: build flags, test filters, common gotchas
-- [Workflow Preferences](example_workflow_preferences.md) — response style, tool preferences, delegation patterns
-- [External Tooling](example_external_tooling.md) — local tools, scripts, CLI aliases this project relies on
-- [Critical Gotchas](example_critical_gotchas.md) — traps that burn you repeatedly — write them here so you don't fall in again
-
----
-
-## How to add a memory
-
-1. Create `memory/<topic>.md` (short-kebab-case name)
-2. Add a bullet here linking to it
-3. Write the contents — short, scannable, with concrete examples
-
----
-
-## What belongs in memory vs. the wiki
-
-| Content | Memory | Wiki |
-|---|---|---|
-| "This project uses npm, not yarn" | ✅ | — |
-| "Authentication system design" | — | ✅ `wiki/architecture/` |
-| "I prefer terse output style" | ✅ | — |
-| "Database migration checklist" | — | ✅ `wiki/notes/` |
-| "This one gotcha burns me every time I touch module X" | ✅ | ✅ also document in `wiki/concepts/` if others hit it |
-| "Claude Code hooks configuration" | ✅ | — |
-
-Memory is **personal + per-project**. The wiki is **shared + canonical**.
+- [Who the user is](example_user.md) — role, expertise, preferences (type: user).
+- [Terse output preference](example_feedback_output.md) — how the user wants you to work + the why (type: feedback).
+- [Current initiative](example_project_state.md) — ongoing work / goals / constraints not in the code (type: project).
+- [Local tooling](example_reference_tooling.md) — pointer to an external tool, script, or dashboard (type: reference).

@@ -1,6 +1,6 @@
 # Start Here
 
-Welcome. This file is the first thing a human should read after cloning the template.
+The first thing a human should read after cloning the template.
 
 ---
 
@@ -16,23 +16,18 @@ Welcome. This file is the first thing a human should read after cloning the temp
 pwsh ./init.ps1
 ```
 
-The script prompts for:
+It prompts for:
 
-- `[PROJECT_NAME]` — the short name for your project (used in log output, window titles)
-- `[PROJECT_DESCRIPTION]` — one-sentence description (used in `CLAUDE.md` and `wiki/overview.md`)
-- `[BUILD_COMMAND]` — e.g. `npm run build`, `cargo build`, `make`, or leave empty
-- `[TEST_COMMAND]` — e.g. `npm test`, `pytest`, `cargo test`, or leave empty
-- `[LOG_CATEGORY_PREFIX]` — prefix for your project's log identifiers, e.g. `MyApp` or `Acme`
+- `[PROJECT_NAME]` — short name (used in log output, titles)
+- `[PROJECT_DESCRIPTION]` — one sentence (used in `CLAUDE.md`, `wiki/overview.md`)
+- `[BUILD_COMMAND]` — e.g. `npm run build`, `cargo build`, `make`, or blank
+- `[TEST_COMMAND]` — e.g. `npm test`, `pytest`, `cargo test`, or blank
 - `[PRIMARY_LANGUAGE]` — e.g. `TypeScript`, `Rust`, `Python`, `Go`
+- `[LOG_CATEGORY_PREFIX]` — prefix for your log identifiers, e.g. `Acme`
+- `[SKILL_PREFIX]` / `[CLASS_PREFIX]` — optional; leave blank to skip
 
-It then:
-
-1. Substitutes placeholders in all template files
-2. Copies `.claude/settings.local.json.example` → `.claude/settings.local.json`
-3. Stamps `template-version.txt` so you can diff against upstream later
-4. Writes your initial `memory/MEMORY.md` preface
-
-If any step feels wrong, you can re-run it: the script is idempotent.
+Then it substitutes placeholders across the tree, seeds `.claude/settings.local.json`, and stamps
+`template-version.txt`. Idempotent — safe to re-run.
 
 ### 2. Verify the placeholder sweep
 
@@ -40,72 +35,81 @@ If any step feels wrong, you can re-run it: the script is idempotent.
 ./scripts/find-placeholders.sh
 ```
 
-If this prints anything, the init missed a spot. Fix by hand or re-run init.
+If it prints anything, init missed a spot. Fix by hand or re-run.
 
-### 3. Launch Claude Code
+### 3. Set your always-on invariants
+
+Edit `.claude/critical-rules.txt` — the 3-8 non-negotiables printed at every session start. Replace
+the examples with your project's real invariants.
+
+### 4. Launch Claude Code
 
 ```bash
 claude
 ```
 
-You should see the session-start hook fire with a short briefing.
+The session-start hook should fire with a short briefing.
 
-### 4. Try one skill
+### 5. Try the front door
 
 ```
-/session-start
+/spec add a small example feature
 ```
 
-This should print a context briefing. If it errors, run `/hook-check` (optional skill) to debug.
+`/spec` reads context, asks a couple of questions, and routes you into the design flow. (Or run
+`/session-start` for just a context briefing; if a skill errors, `/hook-check` debugs the hooks.)
 
-### 5. Commit the initialized state
+### 6. Commit the initialized state
 
 ```bash
 git add .
-git commit -m "chore: initialize from SupTemplate v1.0.0"
+git commit -m "chore: initialize from SupTemplate"
 ```
 
 ---
 
 ## What's optional
 
-These features are shipped disabled:
+Shipped disabled:
 
 | Feature | Why opt-in | How to enable |
 |---|---|---|
 | `claude-obsidian` plugin (wiki workflow) | Requires an external plugin install | [extras/obsidian-plugin.md](extras/obsidian-plugin.md) |
-| Shadow-branch commit hook | Changes your git config surface (adds a ref) | [extras/shadow-branch.md](extras/shadow-branch.md) |
+| Shadow-branch commit hook | Adds a git ref | [extras/shadow-branch.md](extras/shadow-branch.md) |
 | MCP servers | Per-project; no universal default | [extras/mcp-servers.md](extras/mcp-servers.md) |
-| Output-style `terse` / `verbose` / `review` | Personal preference | `/output-style terse` (inside Claude) |
+| Output style `terse` / `verbose` / `review` | Personal preference | `/output-style terse` (inside Claude) |
 
 ---
 
 ## Where to look next
 
-- **[docs/getting-started.md](docs/getting-started.md)** — Day 1 / Week 1 / Month 1 walkthroughs. Start here after the init.
-- **[CLAUDE.md](CLAUDE.md)** — what Claude reads every session. Customize to your project's conventions.
-- **[.claude/agents/README.md](.claude/agents/README.md)** — the three default agents and when each fires.
-- **[.claude/skills/README.md](.claude/skills/README.md)** — the thirteen default skills, grouped by use case.
-- **[docs/memory-patterns.md](docs/memory-patterns.md)** — how the memory system works, where your real memory lives, what to save vs. what not to.
+- **[docs/guide/getting-started.md](docs/guide/getting-started.md)** — Day 1 / Week 1 / Month 1 walkthrough. Start here after init.
+- **[CLAUDE.md](CLAUDE.md)** — what Claude reads every session; the dev flow and conventions.
+- **[.claude/docs/development-workflow.md](.claude/docs/development-workflow.md)** — the gated design-and-review pipeline in full.
+- **[.claude/agents/_index.md](.claude/agents/_index.md)** — the six default agents and when each fires.
+- **[.claude/skills/README.md](.claude/skills/README.md)** — the default + optional skills, grouped.
+- **[memory/README.md](memory/README.md)** — where per-project memory lives and what to save.
+
+Once you have onboarded, delete `docs/guide/` — your project's own working docs live in `docs/tasks/`.
 
 ---
 
 ## Troubleshooting
 
-**Hooks don't fire.** Check `.claude/settings.json` — hook paths must be relative to the repo root. If on Windows, confirm you have Git Bash (bundled with Git for Windows) and not just PowerShell.
+**Hooks don't fire.** Check `.claude/settings.json` — hook paths are relative to the repo root. On Windows, confirm Git Bash is installed (bundled with Git for Windows), not just PowerShell.
 
-**`init.sh` fails on Windows.** Use `init.ps1` instead, or run `bash init.sh` from a Git Bash terminal.
+**`init.sh` fails on Windows.** Use `init.ps1`, or run `bash init.sh` from a Git Bash terminal.
 
-**Placeholder script finds nothing, but a file still has `[PROJECT_NAME]`.** That file is probably in `docs/` — the init script only rewrites `.claude/`, `wiki/`, `memory/`, and root `.md` files by default. Add the path to `scripts/find-placeholders.sh` if you want it covered.
+**A file still has `[PLACEHOLDER]` after init.** init rewrites `CLAUDE.md`/`README.md`/`START_HERE.md`/`CHANGELOG.md` and everything under `.claude/`, `wiki/`, `memory/`, `docs/`, `extras/`. If a placeholder survives elsewhere, add that path to `scripts/find-placeholders.sh` and fix by hand.
 
-**Claude doesn't see your project's rules.** Check that `CLAUDE.md` has `@.claude/rules/<your-rule>.md` lines for each rule you want auto-loaded.
+**Claude doesn't apply a rule.** Rules auto-load by `paths:` scope — open a file the rule targets and confirm it loads. Rules do NOT need `@`-import in `CLAUDE.md`.
 
 ---
 
 ## Questions?
 
-- Template issues: file in the SupTemplate repo
-- Claude Code questions: [Claude Code docs](https://docs.claude.com/claude-code)
-- Your project's own docs: `wiki/` (if you're using the Obsidian workflow) or `docs/`
+- Template issues: file in the SupTemplate repo.
+- Claude Code questions: [Claude Code docs](https://docs.claude.com/claude-code).
+- Your project's own docs: `docs/` (working) and `wiki/` (durable).
 
 Welcome aboard.

@@ -9,7 +9,7 @@ When invoked as `/scope-check [feature-name]`:
 
 ## Phase 1: Locate the design doc
 
-`wiki/features/<feature-name>/design.md`. If not found, ask the user for the path or feature name.
+`docs/tasks/<feature-name>/design.md`. If not found, ask the user for the path or feature name.
 
 ## Phase 2: Read the design
 

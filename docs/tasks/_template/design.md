@@ -1,16 +1,16 @@
 ---
 type: feature
-title: "Feature: [Feature Name]"
 status: design
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
-tags: [feature, <domain>]
+tags: [feature, <area>]
 ---
 
 # Feature: [Feature Name]
 
-**Status:** Design
-**Created:** YYYY-MM-DD
+Anchor doc for a **feature** task. This whole folder (`docs/tasks/<name>/`) holds every doc for
+this task: this design plus any handoffs, reviews, plans, and findings. See `docs/README.md` for the
+task-first rule. `/design-feature` scaffolds this file; `/design-review` populates the review section.
 
 ---
 
@@ -28,26 +28,22 @@ tags: [feature, <domain>]
 
 ### Architecture
 
-<Component diagram or outline. Show data flow with arrows. Call out which components are new vs modified.>
+<Component outline. Show data flow with arrows. Call out which components are new vs modified.>
 
 ```
 (ASCII or bullet tree)
 ```
 
-### Key Classes / Modules
+### Key Modules
 
 | Name | Type (new/modified) | Responsibility |
 |---|---|---|
-| `src/example.ts` | new | Handles the new behaviour |
-| `src/existing.ts` | modified | Adds hook for the new path |
+| `src/example` | new | Handles the new behaviour |
+| `src/existing` | modified | Adds a hook for the new path |
 
 ### Key Code
 
-<Snippets for the CORE pattern. Not boilerplate. Only the interesting integration points.>
-
-```
-// Example snippet — annotated to show the non-obvious part
-```
+<Snippets for the CORE pattern only. Not boilerplate. Just the interesting integration points.>
 
 ### Integration Points
 
@@ -63,12 +59,10 @@ The minimum that delivers value. If Phase 2 never ships, Phase 1 still pays off.
 
 - [ ] Task 1 (specific, actionable)
 - [ ] Task 2
-- [ ] Task 3
 
 ### Phase 2: Expansion
 
-- [ ] Later task 1 (mark if it depends on a system that doesn't exist yet)
-- [ ] Later task 2
+- [ ] Later task (mark if it depends on a system that does not exist yet)
 
 ---
 
@@ -80,25 +74,21 @@ The minimum that delivers value. If Phase 2 never ships, Phase 1 still pays off.
 
 ## Open Questions
 
-<Things you haven't decided yet. Flagged for review.>
+<Undecided things, flagged for review.>
 
 ---
 
 ## Design Review (YYYY-MM-DD)
 
-<Run `/design-review` to populate this section. Or do a manual review:>
-
-### Issues Found & Resolved
+<Run `/design-review` to populate this, or review manually.>
 
 | # | Severity | Issue | Resolution |
 |---|---|---|---|
 
-### Verdict
-
-(APPROVE | APPROVE WITH CHANGES | RETHINK | REJECT)
+**Verdict:** (APPROVE | APPROVE WITH CHANGES | RETHINK | REJECT)
 
 ---
 
 ## References
 
-<Links to related ADRs, PRs, commits, upstream discussions.>
+<Links to related decisions, PRs, commits, upstream discussions.>
