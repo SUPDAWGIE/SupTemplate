@@ -53,11 +53,11 @@ The session-start hook should fire with a short briefing.
 ### 5. Try the front door
 
 ```
-/spec add a small example feature
+/sup-spec add a small example feature
 ```
 
-`/spec` reads context, asks a couple of questions, and routes you into the design flow. (Or run
-`/session-start` for just a context briefing; if a skill errors, `/hook-check` debugs the hooks.)
+`/sup-spec` reads context, asks a couple of questions, and routes you into the design flow. (Or run
+`/sup-session-start` for just a context briefing; if a skill errors, `/sup-hook-check` debugs the hooks.)
 
 ### 6. Commit the initialized state
 

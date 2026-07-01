@@ -35,7 +35,7 @@ Navigation: [[index]] | [[<domain>/README]]
 - Problem statement
 - Design (overview, architecture, key code)
 - Implementation plan (Phase 1 MVP, Phase 2 expansion)
-- Design review (if using /design-feature skill)
+- Design review (if using /sup-design-feature skill)
 - Testing approach
 
 ### For a CONCEPT page (cross-cutting pattern or gotcha)

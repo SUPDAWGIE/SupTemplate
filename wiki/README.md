@@ -55,6 +55,6 @@ See [`.claude/rules/docs.md`](../.claude/rules/docs.md) for the full spec:
 ## Where feature designs go
 
 Feature design docs are WORKING docs, so they live in `docs/tasks/<name>/design.md`, NOT the wiki
-(`/design-feature` scaffolds one). When a feature ships, fold its durable content into the relevant
+(`/sup-design-feature` scaffolds one). When a feature ships, fold its durable content into the relevant
 wiki domain page and set the design's `status: shipped`. This keeps the wiki evergreen and the
 in-flight churn in `docs/`.

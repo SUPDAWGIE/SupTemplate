@@ -68,9 +68,9 @@ Typical minimums:
 
 | Task | Agents / skills involved |
 |---|---|
-| Route a rough idea | `/spec` skill → the right design path |
-| Design a new feature | `/design-feature` skill (runs `design-clarifier` inline) → specialist implements |
-| Multi-perspective review | `/design-review` skill (dispatches `software-architect` + `test-automation` + `design-critic` in parallel) |
-| Fix a build error | `/build` skill → `build-debugger` |
-| Add tests | `test-automation` (or the `/test` skill to run the suite) |
+| Route a rough idea | `/sup-spec` skill → the right design path |
+| Design a new feature | `/sup-design-feature` skill (runs `design-clarifier` inline) → specialist implements |
+| Multi-perspective review | `/sup-design-review` skill (dispatches `software-architect` + `test-automation` + `design-critic` in parallel) |
+| Fix a build error | `/sup-build` skill → `build-debugger` |
+| Add tests | `test-automation` (or the `/sup-test` skill to run the suite) |
 | Evolve `.claude/` scaffolding | `llm-ai-specialist` |

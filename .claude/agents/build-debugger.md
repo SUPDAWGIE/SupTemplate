@@ -93,4 +93,4 @@ If the error is "works on my machine":
 - **`software-architect`**: when the build failure reveals a deeper architectural issue (circular deps, layer violations)
 - **`test-automation`**: when tests fail to run as opposed to assert-failing
 - **`/fix-build-error`** skill: if defined, use the skill's scripted workflow first
-- **`/build`** skill: run the project's build command and capture output
+- **`/sup-build`** skill: run the project's build command and capture output

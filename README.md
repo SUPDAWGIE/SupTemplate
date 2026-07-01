@@ -79,7 +79,7 @@ Detailed walkthrough: [docs/guide/getting-started.md](docs/guide/getting-started
 ## Design principles
 
 1. **The file is the memory.** Conversations are ephemeral; files persist across compaction, `/clear`, and crashes. `production/session-state/active.md` is the primary anchor.
-2. **Question before design.** `/spec` interviews before it routes; the design skills clarify ambiguity with clean-context adversary agents before anything is built.
+2. **Question before design.** `/sup-spec` interviews before it routes; the design skills clarify ambiguity with clean-context adversary agents before anything is built.
 3. **Layered specificity.** `CLAUDE.md` loads every request → path-scoped rules apply to their files → agent instructions load on dispatch → skills load explicitly. Each layer narrows scope.
 4. **Minimal opinions, maximum leverage.** A small default surface; the rest lives in `extras/` and `optional/`, surfaced only when needed.
 5. **Cross-platform by default.** Bash hooks run on Git Bash (Windows), macOS, and Linux; PowerShell mirrors exist where Windows-native users need them.

@@ -10,7 +10,7 @@ tags: [feature, <area>]
 
 Anchor doc for a **feature** task. This whole folder (`docs/tasks/<name>/`) holds every doc for
 this task: this design plus any handoffs, reviews, plans, and findings. See `docs/README.md` for the
-task-first rule. `/design-feature` scaffolds this file; `/design-review` populates the review section.
+task-first rule. `/sup-design-feature` scaffolds this file; `/sup-design-review` populates the review section.
 
 ---
 
@@ -80,7 +80,7 @@ The minimum that delivers value. If Phase 2 never ships, Phase 1 still pays off.
 
 ## Design Review (YYYY-MM-DD)
 
-<Run `/design-review` to populate this, or review manually.>
+<Run `/sup-design-review` to populate this, or review manually.>
 
 | # | Severity | Issue | Resolution |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 # Subagent Orchestration — file-handoff + durable ledger
 
 For skills that dispatch the **Agent tool** to fan out work across several subagents
-(`/design-review`, `/improve`, and any future orchestrator). Two patterns; apply both whenever a
+(`/sup-design-review`, `/sup-improve`, and any future orchestrator). Two patterns; apply both whenever a
 skill launches 2+ subagents.
 
 ## Pattern 1 — file handoff (brief in, report out)

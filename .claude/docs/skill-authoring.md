@@ -22,8 +22,8 @@ TWO. An abbreviated step list in the description silently overrides the full one
   home of a process step.
 - Keep concrete trigger phrasings the owner actually says ("re-skin <thing>", "prep for
   /clear") — those are triggers, not process, and they make routing accurate.
-- Name sibling skills only to DISAMBIGUATE routing ("for bugs use /diagnose; for greenfield
-  use /design-feature"). That is a trigger aid, not a workflow summary.
+- Name sibling skills only to DISAMBIGUATE routing ("for bugs use /sup-diagnose; for greenfield
+  use /sup-design-feature"). That is a trigger aid, not a workflow summary.
 
 **The test:** read ONLY the description. If a model could (and would be tempted to) *perform the
 task* from it, it leaks process — tighten it. A good description makes the model OPEN the skill;
@@ -36,7 +36,7 @@ findings back, stops before implementation."
 
 # TRIGGER (routes; the body owns the process)
 description: "Use when the user wants an existing bug or suspicious behavior investigated and a
-reviewed fix-plan written (not implemented). For greenfield use /design-feature."
+reviewed fix-plan written (not implemented). For greenfield use /sup-design-feature."
 ```
 
 ## Rule 2 — author skills test-first (writing-skills-as-TDD)

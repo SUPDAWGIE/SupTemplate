@@ -8,21 +8,21 @@ Skills are slash commands — phased workflows Claude runs on demand. Each lives
 
 The template ships **17 default skills** plus **7 optional** ([`.claude/skills/README.md`](../../.claude/skills/README.md) is canonical). Default, grouped:
 
-**Design & review:** `/spec` (front-door router), `/design-feature`, `/improve`, `/diagnose`, `/design-review`, `/code-review`, `/review-pr`, `/architecture-decision`.
+**Design & review:** `/sup-spec` (front-door router), `/sup-design-feature`, `/sup-improve`, `/sup-diagnose`, `/sup-design-review`, `/sup-code-review`, `/sup-review-pr`, `/sup-architecture-decision`.
 
-**Build & ship:** `/build`, `/test`, `/commit`, `/pr`, `/release-notes`.
+**Build & ship:** `/sup-build`, `/sup-test`, `/sup-commit`, `/sup-pr`, `/sup-release-notes`.
 
-**Ops:** `/session-start`, `/handoff`, `/incident`, `/tech-debt`.
+**Ops:** `/sup-session-start`, `/sup-handoff`, `/sup-incident`, `/sup-tech-debt`.
 
-**Optional** (in `.claude/skills/optional/`, move up to enable): `/hook-check`, `/shadow-log`, `/shadow-reset`, `/test-coverage-delta`, `/feature-triage`, `/scope-check`, `/reverse-document`.
+**Optional** (in `.claude/skills/optional/`, move up to enable): `/sup-hook-check`, `/sup-shadow-log`, `/sup-shadow-reset`, `/sup-test-coverage-delta`, `/sup-feature-triage`, `/sup-scope-check`, `/sup-reverse-document`.
 
 ---
 
-## Naming: NO prefix by default
+## Naming: the `sup-` prefix
 
-Template skills are **unprefixed** — the folder name and the `name:` field are plain (`spec`, `commit`, `design-feature`, …). A prefix is **opt-in**: if you want your skills namespaced (to keep them distinct from built-in and plugin skills), pick a `[SKILL_PREFIX]` and rename every folder + `name:` to `[SKILL_PREFIX]-<name>`.
+Skills carry the `sup-` prefix: the folder name and the `name:` field match (`sup-spec`, `sup-commit`, `sup-design-feature`, …), so they stay distinct from built-in and plugin skills. The prefix is set via `[SKILL_PREFIX]` (default `sup-`) at init.
 
-The `validate-skill-prefix.sh` hook enforces the prefix once you adopt one. It ships **disabled/relaxed** so the default unprefixed roster is valid out of the box — wire it into `.claude/settings.json` (with your chosen prefix) only when you opt in.
+The `validate-skill-prefix.sh` hook enforces it: a new `SKILL.md` whose `name:` lacks the prefix gets a nudge. To use a different prefix, set `[SKILL_PREFIX]` and rename every folder + `name:` to match; set it empty for no prefix (the hook no-ops when empty).
 
 ---
 

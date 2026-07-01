@@ -49,17 +49,17 @@ You'll see the session-start hook fire with a briefing: branch, recent commits, 
 ### 4. Try the session briefing
 
 ```
-/session-start
+/sup-session-start
 ```
 
 This prints a short summary: branch, uncommitted files, last session's state, active work.
 
 ### 5. Meet the front door
 
-`/spec` is the entry point of the development flow. Give it a rough idea; it reads context, asks a couple of questions, and **routes** you to the right design skill (`/design-feature`, `/improve`, `/diagnose`, or `/design-review`). It writes no doc itself — it just points you at the correct phase.
+`/sup-spec` is the entry point of the development flow. Give it a rough idea; it reads context, asks a couple of questions, and **routes** you to the right design skill (`/sup-design-feature`, `/sup-improve`, `/sup-diagnose`, or `/sup-design-review`). It writes no doc itself — it just points you at the correct phase.
 
 ```
-/spec add a small example feature
+/sup-spec add a small example feature
 ```
 
 The full gated pipeline (read → interview → design → clarify → contract → task-map → implement → review → ship) lives in [`.claude/docs/development-workflow.md`](../../.claude/docs/development-workflow.md).
@@ -75,7 +75,7 @@ Claude writes the state file; subsequent sessions pick it up automatically.
 ### 7. Commit
 
 ```
-/commit
+/sup-commit
 ```
 
 Claude drafts a conventional-commit message from your staged changes, then commits after you confirm.
@@ -88,17 +88,17 @@ The template ships **17 default skills** (grouped in [`.claude/skills/README.md`
 
 | Skill | When |
 |---|---|
-| `/spec <idea>` | Front door — route a rough idea to the right design path |
-| `/design-feature <name>` | Design a brand-new feature (question-led, with a folded self-review) |
-| `/improve <name>` | Design a rework/extension of an EXISTING system |
-| `/diagnose <bug>` | Investigate a bug → reviewed fix-plan (plan-only by default) |
-| `/design-review <name>` | Deep multi-perspective review via parallel subagents → unified verdict |
-| `/code-review` | Review changed/staged code before committing |
-| `/test` | Run `[TEST_COMMAND]` and get a clean pass/fail summary |
-| `/build` | Run `[BUILD_COMMAND]`; classify and optionally fix the first error |
-| `/commit` | Conventional commit from staged changes |
-| `/pr` | Open a PR with a real description |
-| `/tech-debt` | Scan, categorize, and prioritize technical debt |
+| `/sup-spec <idea>` | Front door — route a rough idea to the right design path |
+| `/sup-design-feature <name>` | Design a brand-new feature (question-led, with a folded self-review) |
+| `/sup-improve <name>` | Design a rework/extension of an EXISTING system |
+| `/sup-diagnose <bug>` | Investigate a bug → reviewed fix-plan (plan-only by default) |
+| `/sup-design-review <name>` | Deep multi-perspective review via parallel subagents → unified verdict |
+| `/sup-code-review` | Review changed/staged code before committing |
+| `/sup-test` | Run `[TEST_COMMAND]` and get a clean pass/fail summary |
+| `/sup-build` | Run `[BUILD_COMMAND]`; classify and optionally fix the first error |
+| `/sup-commit` | Conventional commit from staged changes |
+| `/sup-pr` | Open a PR with a real description |
+| `/sup-tech-debt` | Scan, categorize, and prioritize technical debt |
 
 ### The agents
 
@@ -147,7 +147,7 @@ Enable with `./scripts/enable-extra.sh <name>`.
 
 - **Add a rule:** copy `.claude/rules/_template.md`, set its `paths:` glob. No `@`-import needed. See [writing-rules.md](writing-rules.md).
 - **Add an agent:** copy `.claude/agents/_template.md`, pick a model, write a trigger-style description, list minimal tools. See [customizing-agents.md](customizing-agents.md).
-- **Add a skill:** copy `.claude/skills/_template/SKILL.md`. Skills are unprefixed by default; a `[SKILL_PREFIX]` is opt-in. See [customizing-skills.md](customizing-skills.md).
+- **Add a skill:** copy `.claude/skills/_template/SKILL.md`. Skills carry the `sup-` prefix by default. See [customizing-skills.md](customizing-skills.md).
 - **Promote an optional skill or agent:** move it from `optional/` up into `.claude/skills/` or `.claude/agents/`.
 
 ### Output styles
@@ -179,7 +179,7 @@ Compares your local `template-version.txt` (currently `2.0.0-alpha`) against the
 
 **Init prints odd characters or fails.** Run it from Git Bash (Windows) or a POSIX shell (macOS/Linux). PowerShell users: `pwsh ./init.ps1`.
 
-**Hooks don't fire.** Verify with `/hook-check` (optional skill — move it from `.claude/skills/optional/` to `.claude/skills/`). Most common cause on non-Windows: script not executable — `chmod +x .claude/hooks/*.sh`.
+**Hooks don't fire.** Verify with `/sup-hook-check` (optional skill — move it from `.claude/skills/optional/` to `.claude/skills/`). Most common cause on non-Windows: script not executable — `chmod +x .claude/hooks/*.sh`.
 
 **Session state keeps resetting.** The `session-start.sh` hook only creates the file if it's missing. If it keeps resetting, something else is deleting it — check `.gitignore` (the state file should be tracked, not ignored).
 

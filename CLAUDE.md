@@ -19,8 +19,8 @@ live in `.claude/docs/`. Read the indices, never snapshot rosters here (they dri
 
 ## The development flow
 
-`/spec <idea>` is the front door: it reads context, runs a short interview, and routes to the right
-phase skill (`/design-feature`, `/improve`, `/diagnose`, `/design-review`). The full gated pipeline
+`/sup-spec <idea>` is the front door: it reads context, runs a short interview, and routes to the right
+phase skill (`/sup-design-feature`, `/sup-improve`, `/sup-diagnose`, `/sup-design-review`). The full gated pipeline
 (read → interview → design → clarify → contract → task-map → implement → review → ship) and its two
 knobs (ceremony + interview-depth) are documented in
 [`.claude/docs/development-workflow.md`](.claude/docs/development-workflow.md).
@@ -52,7 +52,7 @@ matches.
 ## Agents & skills
 
 - **Agents** — `.claude/agents/` ([`_index.md`](.claude/agents/_index.md) is canonical). Dispatch via the `Agent` tool with `subagent_type: <name>`. Add domain specialists by copying `_template.md`.
-- **Skills** — `.claude/skills/` ([`README.md`](.claude/skills/README.md) is canonical). Invoke as slash commands (`/spec`, `/design-feature`, `/build`, `/commit`, …). Skills are unprefixed by default; a prefix is opt-in (`[SKILL_PREFIX]`).
+- **Skills** — `.claude/skills/` ([`README.md`](.claude/skills/README.md) is canonical). Invoke as slash commands (`/sup-spec`, `/sup-design-feature`, `/sup-build`, `/sup-commit`, …). Skills carry the `sup-` prefix by default (`[SKILL_PREFIX]`, set at init).
 - **Hooks** — `.claude/hooks/`, wired in `.claude/settings.json` ([`.claude/docs/hooks-reference.md`](.claude/docs/hooks-reference.md)).
 - **Reference docs** — `.claude/docs/` ([`README.md`](.claude/docs/README.md) indexes them): the question-engine spine, the dev-flow doctrine, and infra references.
 

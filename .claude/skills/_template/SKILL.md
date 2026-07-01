@@ -1,5 +1,5 @@
 ---
-name: skill-name
+name: sup-<name>
 description: "One-line description — what this skill does and when to invoke"
 argument-hint: "[optional arg hint]"
 allowed-tools: Read, Grep, Glob, Write, Edit, Bash

@@ -1,7 +1,7 @@
 # Ask-style, junior-friendly `AskUserQuestion` (the question constitution)
 
 > **Reference-only.** Not a skill. Every skill that calls `AskUserQuestion`
-> (`/spec`, `/design-feature`, `/improve`, `/diagnose`, `/design-review`) reads this
+> (`/sup-spec`, `/sup-design-feature`, `/sup-improve`, `/sup-diagnose`, `/sup-design-review`) reads this
 > for the canonical shape of questions and options. The rule: an **option label is the next
 > mechanical step the skill takes**, not just a name; the **description explains, in plain words,
 > what will happen**, written so a first-year junior can pick correctly without a senior beside them.
@@ -82,7 +82,7 @@ If a question reads like a config dump or a signature excerpt, it's wrong. Write
     the critic."
 - label: "Save as an open question"
   description: "I lift the decision out of its section and add a row to Open Questions with a
-    Default-now value plus where-it-lands and a stage trigger (e.g. 'before /build'). I ask for
+    Default-now value plus where-it-lands and a stage trigger (e.g. 'before /sup-build'). I ask for
     both next; if either is blank it downgrades to Drop with a warning. No gate, a defer is not an
     accepted decision."
 - label: "Drop it"

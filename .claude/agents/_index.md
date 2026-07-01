@@ -14,7 +14,7 @@ own domain specialists as the project grows (see below).
 | `test-automation` | Writing tests, designing test strategy, debugging flaky tests, improving coverage. Reads project conventions from `.claude/rules/tests.md`. | `inherit` |
 | `llm-ai-specialist` | Claude Code infrastructure work — creating / improving agent files, writing skills, configuring hooks, optimizing prompts, managing knowledge infrastructure. | `inherit` |
 | `design-clarifier` | Clean-context adversary dispatched by the design skills. **Mode A:** ambiguity hunt over a written `design.md`. **Mode B:** failure-mode hunt over a raw idea. Read-only; surfaces problems, does not resolve them. | `opus` |
-| `design-critic` | Clean-context coherence critic dispatched by `/design-review` after a clarify pass. Probes a draft for cross-section drift, coherence damage from edits, structural gaps, and invariant leaks (the F1–F6 pass). Read-only. | `opus` |
+| `design-critic` | Clean-context coherence critic dispatched by `/sup-design-review` after a clarify pass. Probes a draft for cross-section drift, coherence damage from edits, structural gaps, and invariant leaks (the F1–F6 pass). Read-only. | `opus` |
 
 **Model rationale.** `software-architect`, `design-clarifier`, and `design-critic` are pinned to
 `opus` — high-stakes reasoning that must not silently drop to a cheaper tier. The rest use `inherit`
@@ -24,8 +24,8 @@ so they track the session's active model. See `.claude/agents/README.md` for the
 
 The two adversaries are not invoked directly by the user — the design skills dispatch them:
 
-- **`/design-feature`** runs the clarify pass (`design-clarifier`) inline while authoring the doc.
-- **`/design-review`** dispatches reviewers in parallel (`software-architect`, `test-automation`, and
+- **`/sup-design-feature`** runs the clarify pass (`design-clarifier`) inline while authoring the doc.
+- **`/sup-design-review`** dispatches reviewers in parallel (`software-architect`, `test-automation`, and
   `design-critic`), then synthesizes a unified verdict.
 
 The ambiguity taxonomy the clarifier sweeps lives in

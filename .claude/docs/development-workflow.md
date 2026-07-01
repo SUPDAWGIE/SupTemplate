@@ -45,30 +45,30 @@ feature can be designed at easy; a tiny one probed at hard.
 ```
             ┌─────────────── the question-heavy front ───────────────┐   ┌──── the gate/ship back ────┐
   IDEA ──▶ 0.READ ──▶ 1.INTERVIEW ──▶ 2.DESIGN ──▶ 3.CLARIFY ──▶ 4.CONTRACT ──▶ 5.TASK MAP ──▶ 6.IMPLEMENT ──▶ 7.REVIEW ──▶ 8.SHIP
-            domain    /spec           /design-      /design-      ## Contract    ## Task map     scaffold +     /code-        fold +
+            domain    /sup-spec       /sup-design-  /sup-design-  ## Contract    ## Task map     scaffold +     /sup-code-    fold +
             context   (router)        feature /     review        section of     (M+ only)       specialist     review        archive +
-                                      /improve      (clarify       design.md                      agent +                       roadmap
-                                                     sweep)                                        /build
+                                      /sup-improve   (clarify      design.md                      agent +                       roadmap
+                                                      sweep)                                       /sup-build
             └─ refuse-if-missing gates: each phase names the skill that writes its input ─┘   └─ green gate ─┘   └─ ONE step ─┘
 ```
 
-The never-skippable spine shrinks to **design-feature -> implement -> code-review -> commit/ship**.
+The never-skippable spine shrinks to **sup-design-feature -> implement -> sup-code-review -> sup-commit/ship**.
 The interview, clarify, contract, task-map, and review stages collapse to a fast lane when their work
 genuinely doesn't exist, dialed by `size:`. Gates are the point: you approve the design before build;
 the build must be green before ship; ship folds-to-knowledge-base AND archives in one move.
 
 ## Entry points (intent -> where to start)
 
-The front door is **`/spec`**: a thin interview-and-route skill. It reads the relevant domain context
+The front door is **`/sup-spec`**: a thin interview-and-route skill. It reads the relevant domain context
 FIRST (read-context-then-interview), runs the depth-dial opening question, and ROUTES to the right
 starting phase. It does not run the phases itself. You can also enter a phase directly:
 
 | You want to... | Start with | Lands in |
 |---|---|---|
-| Not sure where this goes | `/spec <one-line idea>` | routes you to one of the rows below |
-| Build a brand-new (greenfield) feature | `/design-feature <name>` | `docs/tasks/<name>/design.md` (`status: design`, `size:`) |
-| Improve / extend / rework an EXISTING feature | `/improve <feature + goal>` | `docs/tasks/<name>/design.md` (current-state + design + plan) |
-| Fix a bug / explain weird behavior | `/diagnose <behavior>` (plan-only) or land it via its `fix` front-half | a reviewed fix-plan + (if landing) a pinned RED test + a `_fixes/<date>.md` record |
+| Not sure where this goes | `/sup-spec <one-line idea>` | routes you to one of the rows below |
+| Build a brand-new (greenfield) feature | `/sup-design-feature <name>` | `docs/tasks/<name>/design.md` (`status: design`, `size:`) |
+| Improve / extend / rework an EXISTING feature | `/sup-improve <feature + goal>` | `docs/tasks/<name>/design.md` (current-state + design + plan) |
+| Fix a bug / explain weird behavior | `/sup-diagnose <behavior>` (plan-only) or land it via its `fix` front-half | a reviewed fix-plan + (if landing) a pinned RED test + a `_fixes/<date>.md` record |
 | Record a decision you already made live | a `## Decision` block in the design (the blast-radius gate) | inline ADR in `design.md` |
 
 If a request touches 3+ subsystems or needs many file reads, dispatch parallel research/explore
@@ -82,19 +82,19 @@ Each phase names its precondition and the refusal it issues when that preconditi
 - **What:** read the project's session-start context + the relevant domain/overview doc BEFORE designing. The knowledge base IS the architecture map; don't add a competing one, and reconcile-never-overwrite it.
 - **Gate:** always runs. The best questions are context-grounded (an existing API contract, a stated budget, a duplicate module), so this precedes the interview.
 
-### 1. Interview (`/spec`, or the depth-front of the design skill)
+### 1. Interview (`/sup-spec`, or the depth-front of the design skill)
 - **What:** capture the one-line idea verbatim, then deep-dive in batches across the probing frames ([`ambiguity-checks.md`](./ambiguity-checks.md) Part 1). Writes no file.
-- **Drives:** the depth dial as the single opening question; routes greenfield -> `/design-feature`, rework -> `/improve`, bug -> `/diagnose`, trivial + invariant-clean -> a direct fast-path.
+- **Drives:** the depth dial as the single opening question; routes greenfield -> `/sup-design-feature`, rework -> `/sup-improve`, bug -> `/sup-diagnose`, trivial + invariant-clean -> a direct fast-path.
 - **Size:** XS -> 3 to 4 questions + an assumptions ledger (batch-veto); M -> walk every decision.
 
-### 2. Design (`/design-feature` / `/improve`)
+### 2. Design (`/sup-design-feature` / `/sup-improve`)
 - **What:** the spine. Produces `docs/tasks/<name>/design.md` (`status: design`, `size: XS|S|M|L`). Captures intent, user-facing behaviors, observable acceptance scenarios, the contract, risks, open questions. Coverage floor: every user-facing behavior carries >=1 acceptance criterion (depth-independent).
 - **Refuses:** soft. Starts from a one-line ask; if no context, the first questions reconstruct the minimal spec inline.
 - **Size:** XS -> inline note, may skip the clarify sweep; M -> full doc walked section by section.
 
-### 3. Clarify (folded into `/design-review`)
+### 3. Clarify (folded into `/sup-design-review`)
 - **What:** the clean-context ambiguity sweep, the crown jewel for a solo dev (it breaks the author's blind spot). Dispatches `design-clarifier` (Mode A) over the design + the invariants; close-or-defer every ambiguity (zero dangling). `design-critic` runs the F1 to F6 coherence pass over the edits-log; F6 is the always-on-invariant linter.
-- **Refuses:** **hard-refuse if `design.md` is missing** -> "run `/design-feature <name>` first".
+- **Refuses:** **hard-refuse if `design.md` is missing** -> "run `/sup-design-feature <name>` first".
 - **Size:** **skip if zero open questions** (offered at the handoff; XS/S fast-lane). Never auto-skipped.
 
 ### 4. Contract (a `## Contract` section of `design.md`)
@@ -120,20 +120,20 @@ Each phase names its precondition and the refusal it issues when that preconditi
 
   (Add project-specific specialist agents and their layer routing here as the project grows.)
 
-- **Refuses:** above XS, refuses without a `design.md` -> "run `/design-feature <name>` first".
+- **Refuses:** above XS, refuses without a `design.md` -> "run `/sup-design-feature <name>` first".
 
-### 7. Review (`/code-review`, two-stage)
+### 7. Review (`/sup-code-review`, two-stage)
 - **What:** clean-context, read-only, a different agent than the implementer. Stage 1 = trace every design behavior to actual code + a test assertion (or an explicit owner-manual check); a behavior that never reached the diff is a stage-1 finding. Stage 2 = the always-on invariants + correctness / security / performance. Cite-or-drop, <= 7 findings.
 - **Refuses:** needs an implemented change (non-empty diff).
 - **Size:** always (non-skippable spine).
 
-### 8. Ship (`/commit` -> `/pr` -> fold + archive)
+### 8. Ship (`/sup-commit` -> `/sup-pr` -> fold + archive)
 - **What:** the lifecycle close, all in one move. **Two-tier verification:** Tier A (Claude-runnable: run the change, run `[TEST_COMMAND]`, run any perf/budget check, naming the AC + the observed result); Tier B (owner-only manual checklist for anything a human must judge) marked `owner-deferred` and **never claimed verified-working**. Then: fold durable knowledge into the knowledge base, flip `design.md status: shipped`, move the roadmap row Now -> Shipped, and `git mv docs/tasks/<name>/` to `docs/_archive/` (or `rm`). Commit trailers `Spec` / `AC` / `Fix` after the existing `Co-Authored-By`.
 - **Refuses:** needs a PASS review (or a gate-green change).
 - **Why one step:** the recurring failure mode is moving the index row but leaving the folder, so done work piles up. Fold + flip + archive is one action. Full rule: `.claude/rules/docs.md`.
 
 ### Off-spine: fix and decide
-- **`/diagnose` (the `fix` front-half):** spec-first, no depth dial. Reproduce -> triage (regression / design-bug / gap, with a marker) against `design.md` + past postmortems -> **RED pinning test** (a bug that can't be pinned STOPS the skill) -> minimal GREEN -> `_fixes/<date>.md` record -> grep BOTH `_fixes/` and the debug knowledge for recurrence. Keeps its plan-only mode as a fast-path.
+- **`/sup-diagnose` (the `fix` front-half):** spec-first, no depth dial. Reproduce -> triage (regression / design-bug / gap, with a marker) against `design.md` + past postmortems -> **RED pinning test** (a bug that can't be pinned STOPS the skill) -> minimal GREEN -> `_fixes/<date>.md` record -> grep BOTH `_fixes/` and the debug knowledge for recurrence. Keeps its plan-only mode as a fast-path.
 - **`## Decision` (the inline ADR, blast-radius gate):** records a decision worth a doc. Worthiness = blast-radius 2-of-3: irreversible (>=3 days to redo) / multi-module contract / a legitimate non-strawman alternative. Fires 0 to 2 times for a typical feature, NOT 5 to 12. Writes an inline `## Decision: <imperative-title>` block (Drivers cite a stated budget / an invariant / a roadmap goal; >=2 considered options, no strawman; Chosen + why; Consequences with real negatives like "costs ~2ms/request" or "adds a migration requirement"). ADRs live inline per `CLAUDE.md`, never a `docs/adr/` tree; graduate to a knowledge-base ADR only for L-sized cross-domain decisions.
 
 ## The size dial (what each size runs vs inlines)
@@ -152,7 +152,7 @@ owner to pick, never auto-skipped. When `size:` is absent a phase defaults to M 
 | Review | always | always | always | always |
 | Ship | always | always | always | always |
 
-The shortest legal route (XS, invariant-clean): `design-note -> build -> code-review -> commit`.
+The shortest legal route (XS, invariant-clean): `design-note -> sup-build -> sup-code-review -> sup-commit`.
 
 ## Cross-cutting discipline
 
@@ -165,8 +165,8 @@ The shortest legal route (XS, invariant-clean): `design-note -> build -> code-re
 ## Fast paths (the size dial in practice)
 
 - **A standard content item / small addition:** a scaffold (if the project has one) is the XS implement endpoint, brief -> approve -> build -> wire. No separate `design.md`; it carries its own structural DoD (build green + the domain invariant + a milestone test assertion).
-- **A pure bug fix:** `/diagnose` -> approve the fix-plan -> (optionally land it via the `fix` front-half) -> verify. The fix-plan folds into a debug knowledge-base page on completion.
-- **A trivial mechanical edit:** just do it, then `/build` + `/commit`. No spec.
+- **A pure bug fix:** `/sup-diagnose` -> approve the fix-plan -> (optionally land it via the `fix` front-half) -> verify. The fix-plan folds into a debug knowledge-base page on completion.
+- **A trivial mechanical edit:** just do it, then `/sup-build` + `/sup-commit`. No spec.
 
 ## See also
 

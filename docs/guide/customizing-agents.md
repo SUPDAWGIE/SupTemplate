@@ -17,7 +17,7 @@ The template ships **6 generic, domain-agnostic agents** ([`.claude/agents/_inde
 | `design-clarifier` | `opus` | Clean-context adversary — ambiguity hunt over a design doc (Mode A) or failure-mode hunt over a raw idea (Mode B). Read-only. |
 | `design-critic` | `opus` | Clean-context coherence critic — cross-section drift, edit damage, structural gaps, invariant leaks. Read-only. |
 
-The two adversaries are **not** invoked directly — the design skills dispatch them (`/design-feature` runs `design-clarifier` inline; `/design-review` fans out `software-architect` + `test-automation` + `design-critic` in parallel).
+The two adversaries are **not** invoked directly — the design skills dispatch them (`/sup-design-feature` runs `design-clarifier` inline; `/sup-design-review` fans out `software-architect` + `test-automation` + `design-critic` in parallel).
 
 The template ships **no project-specific specialists on purpose** — you add your own as the domain grows.
 
@@ -147,7 +147,7 @@ Build output cascades. The first error is root cause; the rest are consequences.
 ## Related agents / skills
 
 - **`software-architect`**: when the failure reveals a deeper design issue
-- **`/build` skill**: captures build output with parsing
+- **`/sup-build` skill**: captures build output with parsing
 ```
 
 ---

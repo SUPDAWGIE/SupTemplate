@@ -1,7 +1,7 @@
 # Ambiguity checks, probing frames + ambiguity classes + the forbidden-token list
 
 > **Reference-only.** Not a skill. The content layer of the question engine. Read by the
-> `/design-feature` / `/improve` interview front, by the `/design-review` ambiguity sweep, and (the
+> `/sup-design-feature` / `/sup-improve` interview front, by the `/sup-design-review` ambiguity sweep, and (the
 > load-bearing consumer) by the [`design-clarifier`](../agents/design-clarifier.md) agent, which
 > re-reads the `design.md` itself and runs these classes. The *mechanics*
 > (one-question-at-a-time, the 3-state close, cite-or-drop) are engine-agnostic and live in

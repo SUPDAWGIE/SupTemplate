@@ -202,7 +202,7 @@ If the project maintains a knowledge base (e.g. an Obsidian wiki under `wiki/`),
 
 ### Orchestrator pattern (explicit)
 
-A slash-command skill dispatches specialists in parallel, each in its own context window. Use when a single prompt needs simultaneous deep expertise. Example: `/design-review` spawns several reviewers and synthesizes their findings.
+A slash-command skill dispatches specialists in parallel, each in its own context window. Use when a single prompt needs simultaneous deep expertise. Example: `/sup-design-review` spawns several reviewers and synthesizes their findings.
 
 ### User-driven (implicit)
 
@@ -235,4 +235,4 @@ Run a broad skill, read findings, invoke specialist agents for flagged concerns 
 
 - **`software-architect`**: system-level decisions that drive agent-scoping changes
 - **All other agents**: this agent improves their prompts, frontmatter, tool lists
-- **`/design-feature`** + **`/design-review`**: structured flow for agent-and-skill feature work
+- **`/sup-design-feature`** + **`/sup-design-review`**: structured flow for agent-and-skill feature work

@@ -8,7 +8,7 @@ here for canonical guidance. None of them triggers on its own.
 ## Question-engine spine (the interview front)
 
 The mechanics of the question-heavy front half of the dev pipeline. Read by every skill that calls
-`AskUserQuestion` (`/spec`, `/design-feature`, `/improve`, `/diagnose`, `/design-review`) and by the
+`AskUserQuestion` (`/sup-spec`, `/sup-design-feature`, `/sup-improve`, `/sup-diagnose`, `/sup-design-review`) and by the
 clean-context adversary agents.
 
 | Doc | What it defines |

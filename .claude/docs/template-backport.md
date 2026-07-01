@@ -35,7 +35,7 @@ framework, file layout, naming convention, or build tool), it stays in the proje
 | A language- or framework-specific validator hook | No | Domain-specific; lives in the project only |
 | `.claude/agents/` | Only generic | `software-architect`, `build-debugger`, `test-automation`, `llm-ai-specialist` back-port. Domain specialists stay in the project |
 | `.claude/rules/` | Only generic | Generic rules (`commits.md`, `build.md`, `docs.md`, `tests.md`) back-port; language/framework rules stay |
-| `.claude/skills/` | Only generic subset | Generic workflow skills (`design-feature`, `design-review`, `code-review`, `commit`, `pr`, `review-pr`, `incident`, `release-notes`, `tech-debt`, `hook-check`, `build`, `test`, plus the question-engine skills `spec` / `improve` / `diagnose`) back-port. Domain scaffolds stay |
+| `.claude/skills/` | Only generic subset | Generic workflow skills (`sup-design-feature`, `sup-design-review`, `sup-code-review`, `sup-commit`, `sup-pr`, `sup-review-pr`, `sup-incident`, `sup-release-notes`, `sup-tech-debt`, `sup-hook-check`, `sup-build`, `sup-test`, plus the question-engine skills `sup-spec` / `sup-improve` / `sup-diagnose`) back-port. Domain scaffolds stay |
 | `.claude/docs/*.md` (this spine) | Yes | Generic Claude Code workflow guidance; strip project references |
 | `.claude/output-styles/*.md` | Yes | Strip project-specific references |
 

@@ -16,7 +16,7 @@ Hooks are configured in `.claude/settings.json` and fire automatically at specif
 | `log-agent.sh` | `SubagentStop` | Subagent finishes | Audit trail of subagent invocations with timestamps; rotates `agent-audit.log` at 1 MB |
 | `log-skill.sh` | `PreToolUse` (Skill) + `UserPromptSubmit` | Skill invoked / `/slash` typed | Skill-usage telemetry to `production/session-logs/skill-usage.log`; scopes to `[SKILL_PREFIX]` when set |
 | `validate-bash.sh` | `PreToolUse` (Bash) | `git commit` / `git push` | Git safety: warns on possible secrets, force-push, and push to protected branches |
-| `validate-skill-prefix.sh` | `PostToolUse` (Edit / MultiEdit / Write) | A `SKILL.md` is written | Nudges when a skill `name:` lacks `[SKILL_PREFIX]`. **No-op when the prefix is empty** (the template default), so unprefixed skills pass |
+| `validate-skill-prefix.sh` | `PostToolUse` (Edit / MultiEdit / Write) | A `SKILL.md` is written | Nudges when a skill `name:` lacks the `sup-` prefix (the default). No-ops when the prefix is set empty |
 | `claude-checkpoint.sh` | `PreToolUse` (Edit / MultiEdit / Write) | Any Claude edit | Thin shim to `~/.claude/hooks/claude-checkpoint.sh` (file-history snapshots for external review tools); exits 0 if that canonical hook is absent |
 
 ### Opt-in (NOT wired; live under `.claude/hooks/optional/`)

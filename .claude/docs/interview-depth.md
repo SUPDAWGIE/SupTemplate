@@ -1,7 +1,7 @@
 # Interview depth, easy / medium / hard (the question dial)
 
-> **Reference-only.** Not a skill. The Q&A skills (`/spec`, `/design-feature`, `/improve`,
-> `/diagnose`, `/design-review`) read this for the canonical three levels and how each adapts.
+> **Reference-only.** Not a skill. The Q&A skills (`/sup-spec`, `/sup-design-feature`, `/sup-improve`,
+> `/sup-diagnose`, `/sup-design-review`) read this for the canonical three levels and how each adapts.
 > The dial tunes **how much the skill decides on its own vs. interrogates you**: question volume,
 > autonomy, and which adversarial passes run. It does **not** tune *completeness*: every acceptance
 > criterion is still covered, and the always-on invariant checklist still holds, at every level (the
@@ -64,9 +64,9 @@ Depth tunes **how many questions** and **how much autonomy**, never **what gets 
 
 ## Per-skill adaptation (the delta each consuming skill applies)
 
-- **`/spec`**: the dial is the opening question and routes nothing about depth downstream except by passing `--depth=` into the skill it routes to.
-- **`/design-feature` / `/improve`**: the level gates the per-section Socratic question volume and which ideation / adversarial passes fire (table above). The coverage floor and the invariant checklist are floors, enforced at every level.
-- **`/design-review`**: the level gates how aggressively the `design-clarifier` ambiguity sweep and the reviewer fan-out probe (easy: only build-divergence that changes behavior; hard: adversarial, every fork surfaced). Every surfaced ambiguity is still Resolved or Deferred at every level, none dangling.
-- **`/diagnose`**: no depth dial in the fix path (a bug has one correct cause); it runs spec-first regardless. The dial applies only if it falls back to a design-style rework.
+- **`/sup-spec`**: the dial is the opening question and routes nothing about depth downstream except by passing `--depth=` into the skill it routes to.
+- **`/sup-design-feature` / `/sup-improve`**: the level gates the per-section Socratic question volume and which ideation / adversarial passes fire (table above). The coverage floor and the invariant checklist are floors, enforced at every level.
+- **`/sup-design-review`**: the level gates how aggressively the `design-clarifier` ambiguity sweep and the reviewer fan-out probe (easy: only build-divergence that changes behavior; hard: adversarial, every fork surfaced). Every surfaced ambiguity is still Resolved or Deferred at every level, none dangling.
+- **`/sup-diagnose`**: no depth dial in the fix path (a bug has one correct cause); it runs spec-first regardless. The dial applies only if it falls back to a design-style rework.
 
 A consuming skill adds a one-line pointer to this file at its depth-selection step and reads the level as a parameter into its existing loop; it does not re-implement the dial.

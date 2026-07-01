@@ -1,6 +1,6 @@
 ---
 name: design-critic
-description: Clean-context coherence critic for a design doc, dispatched by /design-review after a clarify pass. Re-reads the design + its upstream (domain doc, CLAUDE.md invariants, relevant rules) itself, then probes the draft against its edits-log for cross-section drift, coherence damage from author edits, structural gaps, and always-on-invariant leaks the per-section walk could not see. Read-only; emits cited findings only. It judges coherence, it does not propose new design.
+description: Clean-context coherence critic for a design doc, dispatched by /sup-design-review after a clarify pass. Re-reads the design + its upstream (domain doc, CLAUDE.md invariants, relevant rules) itself, then probes the draft against its edits-log for cross-section drift, coherence damage from author edits, structural gaps, and always-on-invariant leaks the per-section walk could not see. Read-only; emits cited findings only. It judges coherence, it does not propose new design.
 model: opus
 tools: Read, Grep, Glob
 ---

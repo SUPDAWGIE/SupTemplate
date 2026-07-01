@@ -1,6 +1,6 @@
 ---
 name: design-clarifier
-description: Clean-context adversary for a design doc, dispatched by /design-feature or /design-review. Two modes, named by the dispatch prompt. (A) Ambiguity hunt over a written design.md — find where the author, re-reading it cold in three months, would build something different than intended (vague terms, unmeasured budgets, under-specified failure branches, conflicts, invariant gaps). (B) Failure-mode hunt over a raw idea — find how it fails in production, each with a concrete runtime signal. Read-only; reads its inputs itself; emits cited findings. It surfaces problems, it does not resolve them.
+description: Clean-context adversary for a design doc, dispatched by /sup-design-feature or /sup-design-review. Two modes, named by the dispatch prompt. (A) Ambiguity hunt over a written design.md — find where the author, re-reading it cold in three months, would build something different than intended (vague terms, unmeasured budgets, under-specified failure branches, conflicts, invariant gaps). (B) Failure-mode hunt over a raw idea — find how it fails in production, each with a concrete runtime signal. Read-only; reads its inputs itself; emits cited findings. It surfaces problems, it does not resolve them.
 model: opus
 tools: Read, Grep, Glob
 ---

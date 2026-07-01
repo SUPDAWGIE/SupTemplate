@@ -89,7 +89,7 @@ Track coverage but don't worship the number.
 - Branch coverage is more informative than line coverage
 - Mutation testing (if available) is more informative than either
 
-Use `test-coverage-delta` (optional skill) to find recently-changed code without tests. Start there, not at the global coverage gap.
+Use `sup-test-coverage-delta` (optional skill) to find recently-changed code without tests. Start there, not at the global coverage gap.
 
 ---
 
@@ -127,5 +127,5 @@ For cross-cutting tests (integration, e2e), put them in a sibling tree: `tests/i
 
 - **`software-architect`**: for testable-design concerns when code resists testing
 - **`build-debugger`**: when tests fail to run (config / dependency issue, not assertion failure)
-- **`/test`** skill: run the test suite
-- **`/test-coverage-delta`** (optional skill): find uncovered changes
+- **`/sup-test`** skill: run the test suite
+- **`/sup-test-coverage-delta`** (optional skill): find uncovered changes

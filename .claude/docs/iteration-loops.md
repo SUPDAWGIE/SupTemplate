@@ -6,7 +6,7 @@ so it stays consistent across the project.
 ## Two different things, do not confuse them
 
 - **Native `/loop`** (built in) = the SCHEDULING / repetition axis. "Run this prompt or slash
-  command on an interval, or self-paced." Use it for `/loop 5m /test`, "keep checking the deploy",
+  command on an interval, or self-paced." Use it for `/loop 5m /sup-test`, "keep checking the deploy",
   "poll until X".
 - **This doc** = the METHODOLOGY axis: how to run ONE bounded improvement loop well.
 
@@ -30,8 +30,8 @@ The receipt is what makes a loop auditable instead of "I poked at it for a while
 
 ## Where this pattern already lives
 
-- `/diagnose`: investigate -> fix-plan -> subagent review, until the plan survives review.
-- `/build`: compile -> read errors -> fix, until green.
+- `/sup-diagnose`: investigate -> fix-plan -> subagent review, until the plan survives review.
+- `/sup-build`: compile -> read errors -> fix, until green.
 - lint / health checks: the linter count is the metric; fix the top category; re-lint; stop at clean.
 
 When you start an iterative task, state the four things in one line first. That is the whole

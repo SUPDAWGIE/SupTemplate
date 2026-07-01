@@ -41,7 +41,7 @@ wiki/
 └── notes/                  ← catch-all until a domain earns its own folder
 ```
 
-There is **no `features/` and no `architecture/` folder** — feature designs live in `docs/tasks/` (and fold into a domain page on ship), and ADRs are written with `/architecture-decision` into the task folder or the page they govern.
+There is **no `features/` and no `architecture/` folder** — feature designs live in `docs/tasks/` (and fold into a domain page on ship), and ADRs are written with `/sup-architecture-decision` into the task folder or the page they govern.
 
 Grow domain folders (`core/`, `api/`, `ui/`, `debug/`, `concepts/`, …) out of `notes/` as patterns emerge; give each an `_index.md` orientation page and register it in `index.md`.
 
@@ -87,7 +87,7 @@ The template keeps WIP scaffolding and durable knowledge apart:
 design → wip → shipped → (durable content folds into a wiki domain page)
 ```
 
-1. `/design-feature <name>` creates `docs/tasks/<name>/design.md` with `status: design`.
+1. `/sup-design-feature <name>` creates `docs/tasks/<name>/design.md` with `status: design`.
 2. Work starts → update the design's frontmatter to `status: wip`. All the feature's working docs (handoffs, reviews, plans, findings) live alongside it in the same `docs/tasks/<name>/` folder.
 3. Feature ships → **fold the durable content into the relevant `wiki/<domain>/` page**, set the design's `status: shipped`, and `git mv` the task folder to `docs/_archive/tasks/` (git history preserves it).
 

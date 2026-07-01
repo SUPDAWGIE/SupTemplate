@@ -1,7 +1,7 @@
 # Socratic loop, batch validation + 4-state machine + edits-log
 
 > **Reference-only.** Not a skill, it has no `SKILL.md` and never triggers. Skills that run a
-> Socratic validation pass over a `design.md` (`/design-feature`, `/improve`) read this file
+> Socratic validation pass over a `design.md` (`/sup-design-feature`, `/sup-improve`) read this file
 > for the canonical machine and keep only a short **delta** of their own section list. The clean-
 > context coherence critic ([`../agents/design-critic.md`](../agents/design-critic.md)) consumes the
 > edits-log this loop produces.
@@ -36,10 +36,10 @@ On-disk artifacts are **not touched** mid-section. Everything before the section
 - **`Save as open question`**: the decision leaves its native section and a row is appended to the doc's Open Questions table:
 
   ```
-  - [ ] <headline>? Default now: <X>. Lands in: <a roadmap "Later" row | a TODO | the design's Risks>. Resolve by: <stage trigger like "before /build" OR YYYY-MM-DD>.
+  - [ ] <headline>? Default now: <X>. Lands in: <a roadmap "Later" row | a TODO | the design's Risks>. Resolve by: <stage trigger like "before /sup-build" OR YYYY-MM-DD>.
   ```
 
-  **Where-it-lands + resolve-by are mandatory** (issue a follow-up `AskUserQuestion` to capture both). For a solo dev, "owner" becomes **where-it-lands** (a destination on disk, not a name) and "due" becomes a **stage trigger** ("before `/build`", "before the perf pass") or a date. The **Default-now** field is the killer feature: it lets the owner defer without blocking, because the skill already has a working answer to proceed on. If either where-it-lands or resolve-by is left blank, **downgrade to `Drop`** with an explicit warning. Log entry `action: "save_as_oq"`. **No gate**, a defer is not an accepted decision.
+  **Where-it-lands + resolve-by are mandatory** (issue a follow-up `AskUserQuestion` to capture both). For a solo dev, "owner" becomes **where-it-lands** (a destination on disk, not a name) and "due" becomes a **stage trigger** ("before `/sup-build`", "before the perf pass") or a date. The **Default-now** field is the killer feature: it lets the owner defer without blocking, because the skill already has a working answer to proceed on. If either where-it-lands or resolve-by is left blank, **downgrade to `Drop`** with an explicit warning. Log entry `action: "save_as_oq"`. **No gate**, a defer is not an accepted decision.
 - **`Drop`**: the decision is removed. Two sub-paths:
   - **Mandatory decision** (one every feature of this kind must make, e.g. the schema-version plan when a persisted field changes): re-ask **once** with a reframed option set. A second drop escalates to `Save as open question` with a skill-suggested where-it-lands + resolve-by and a warning.
   - **Optional decision**: leave it out, no replacement.

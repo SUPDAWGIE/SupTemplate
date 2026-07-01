@@ -13,10 +13,10 @@ Every time Claude uses `Edit`, `MultiEdit`, or `Write`, a PostToolUse hook:
 3. Commits to `refs/heads/claude-shadow` with author "Claude Code <noreply@anthropic.com>"
 
 You then review:
-- **Per-session overview:** `/shadow-log` skill prints recent commits
+- **Per-session overview:** `/sup-shadow-log` skill prints recent commits
 - **Browse:** git UI (Rider Alt+9 → Branches → `claude-shadow`, VS Code GitLens, `tig`, `gitk`)
 - **Per-file revert:** right-click in your git UI → Show History → Get that revision
-- **Realign after rebase:** `/shadow-reset`
+- **Realign after rebase:** `/sup-shadow-reset`
 
 The `claude-shadow` branch never gets merged into `main` / `master`. It's a pure audit trail that runs in parallel.
 
@@ -69,11 +69,11 @@ In the `hooks` top-level block, add a `PostToolUse` entry:
 
 The hook script already lives at `.claude/hooks/optional/claude-shadow-commit.sh` — you're just wiring it in.
 
-### 2. Move the `shadow-log` / `shadow-reset` skills to the default location
+### 2. Move the `sup-shadow-log` / `sup-shadow-reset` skills to the default location
 
 ```bash
-mv .claude/skills/optional/shadow-log   .claude/skills/
-mv .claude/skills/optional/shadow-reset .claude/skills/
+mv .claude/skills/optional/sup-shadow-log   .claude/skills/
+mv .claude/skills/optional/sup-shadow-reset .claude/skills/
 ```
 
 (Or leave them in `optional/` and invoke with the longer path. Up to you.)
@@ -101,7 +101,7 @@ Browse to the new branch and confirm you can see commits. Try:
 ## Verify it's working
 
 1. Have Claude edit a file
-2. Run `/shadow-log` or `git log --oneline refs/heads/claude-shadow -5`
+2. Run `/sup-shadow-log` or `git log --oneline refs/heads/claude-shadow -5`
 3. You should see a new commit authored by "Claude Code"
 
 ---
@@ -111,7 +111,7 @@ Browse to the new branch and confirm you can see commits. Try:
 If you rebase, merge, or otherwise rewrite `main`, the shadow branch may diverge awkwardly. Re-align:
 
 ```
-/shadow-reset
+/sup-shadow-reset
 ```
 
 This moves `refs/heads/claude-shadow` back to current HEAD. Previous shadow commits are discarded (kept in reflog for 30 days by default).
@@ -145,5 +145,5 @@ Exclusions (generated code, build artifacts, secrets dirs) are baked into the sc
 ## Related
 
 - `.claude/hooks/optional/claude-shadow-commit.sh` — the hook script
-- `.claude/skills/optional/shadow-log/SKILL.md` — `/shadow-log`
-- `.claude/skills/optional/shadow-reset/SKILL.md` — `/shadow-reset`
+- `.claude/skills/optional/sup-shadow-log/SKILL.md` — `/sup-shadow-log`
+- `.claude/skills/optional/sup-shadow-reset/SKILL.md` — `/sup-shadow-reset`

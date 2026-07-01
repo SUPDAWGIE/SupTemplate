@@ -18,7 +18,7 @@ machinery are unchanged.
 - **Question-engine spine** in `.claude/docs/` (10 new docs): `ask-style`, `socratic-loop`,
   `interview-depth`, `ambiguity-checks`, `development-workflow` (the gated pipeline), `iteration-loops`,
   `skill-authoring`, `subagent-orchestration`, `live-tool-orchestration`, `template-backport`.
-- **Pipeline skills:** `/spec` (interview-and-route front door), `/improve`, `/diagnose`, `/handoff`.
+- **Pipeline skills:** `/sup-spec` (interview-and-route front door), `/sup-improve`, `/sup-diagnose`, `/sup-handoff`.
 - **Clean-context review agents:** `design-clarifier`, `design-critic`. `llm-ai-specialist` promoted
   from optional to default (now 6 default agents), with an `_index.md` roster.
 - **Rules:** `repo-layout.md` (Scripts/Tools/docs/wiki/production boundaries) and `code-standards.md`
@@ -34,7 +34,7 @@ machinery are unchanged.
 ### Changed
 
 - **`CLAUDE.md`** — rules now auto-load by `paths:` scope (the `@`-import block is gone); reading
-  order leads with `critical-rules.txt` + context-management; documents the `/spec` front door.
+  order leads with `critical-rules.txt` + context-management; documents the `/sup-spec` front door.
 - **Memory convention** refreshed to one-home-per-fact with typed frontmatter
   (`user` | `feedback` | `project` | `reference`), pointers-not-copies, quarterly consolidation.
 - **Template-usage guides** moved to `docs/guide/` so `docs/` root is task-first working docs.
@@ -135,8 +135,8 @@ Initial template, extracted and genericized from an internal application-develop
   - Optional: `agents/optional/llm-ai-specialist.md`
   - `_template.md` + `README.md`
 - **Skills** (`.claude/skills/`):
-  - Default (13): `session-start`, `design-feature`, `design-review`, `code-review`, `commit`, `pr`, `review-pr`, `release-notes`, `incident`, `architecture-decision`, `tech-debt`, `test`, `build`
-  - Optional (7): `shadow-log`, `shadow-reset`, `hook-check`, `test-coverage-delta`, `feature-triage`, `scope-check`, `reverse-document`
+  - Default (13): `sup-session-start`, `sup-design-feature`, `sup-design-review`, `sup-code-review`, `sup-commit`, `sup-pr`, `sup-review-pr`, `sup-release-notes`, `sup-incident`, `sup-architecture-decision`, `sup-tech-debt`, `sup-test`, `sup-build`
+  - Optional (7): `sup-shadow-log`, `sup-shadow-reset`, `sup-hook-check`, `sup-test-coverage-delta`, `sup-feature-triage`, `sup-scope-check`, `sup-reverse-document`
   - `_template/` + `README.md`
 - **Rules** (`.claude/rules/`):
   - `_template.md`, `docs.md`, `tests.md`, `commits.md`, `build.md`
@@ -185,4 +185,4 @@ Locked decisions are documented in `PLAN.md` (to be generated once the SupTempla
 
 - Hooks assume Bash (`#!/usr/bin/env bash`). Windows users run via Git Bash. A PowerShell mirror is provided for `statusline` and `init` only.
 - `claude-obsidian` plugin workflow is opt-in; wiki structure ships regardless.
-- Shadow-branch commit workflow is opt-in; skills `shadow-log` and `shadow-reset` live in `skills/optional/`.
+- Shadow-branch commit workflow is opt-in; skills `sup-shadow-log` and `sup-shadow-reset` live in `skills/optional/`.

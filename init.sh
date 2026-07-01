@@ -110,7 +110,7 @@ prompt PRIMARY_LANGUAGE    "Primary language (e.g. TypeScript, Rust, Python)" ""
 prompt LOG_CATEGORY_PREFIX "Log category prefix (e.g. 'MyApp', 'Acme')" "$PROJECT_NAME"
 
 say "Conventions (optional — leave blank to skip)"
-prompt SKILL_PREFIX        "Skill name prefix (e.g. 'acme-'; blank = no prefix)" ""
+prompt SKILL_PREFIX        "Skill name prefix (blank = no prefix)" "sup-"
 prompt CLASS_PREFIX        "Code identifier prefix (e.g. 'ACME'; blank = none)" ""
 
 echo ""

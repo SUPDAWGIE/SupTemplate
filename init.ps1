@@ -56,7 +56,7 @@ $PRIMARY_LANGUAGE    = Prompt-Value "Primary language (e.g. TypeScript, Rust, Py
 $LOG_CATEGORY_PREFIX = Prompt-Value "Log category prefix" $PROJECT_NAME
 
 Say "Conventions (optional -- leave blank to skip)"
-$SKILL_PREFIX = Prompt-Value "Skill name prefix (e.g. 'acme-'; blank = no prefix)"
+$SKILL_PREFIX = Prompt-Value "Skill name prefix (blank = no prefix)" "sup-"
 $CLASS_PREFIX = Prompt-Value "Code identifier prefix (e.g. 'ACME'; blank = none)"
 
 Write-Host ""

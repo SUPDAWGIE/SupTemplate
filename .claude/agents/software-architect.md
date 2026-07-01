@@ -110,8 +110,8 @@ When completing major refactors or introducing a new pattern:
 - **`test-automation`**: for testable-design guidance
 - **`design-clarifier`** / **`design-critic`**: clean-context adversaries dispatched by the design skills — hunt ambiguity, failure modes, and coherence drift
 - **`llm-ai-specialist`**: when a decision reshapes the `.claude/` scaffolding itself (agents, skills, rules)
-- **`/spec`** skill: front door — routes a rough idea to the right design path
-- **`/design-feature`** + **`/design-review`** skills: structured multi-perspective design flow
-- **`/architecture-decision`** skill: generate an ADR from a decision reached here
+- **`/sup-spec`** skill: front door — routes a rough idea to the right design path
+- **`/sup-design-feature`** + **`/sup-design-review`** skills: structured multi-perspective design flow
+- **`/sup-architecture-decision`** skill: generate an ADR from a decision reached here
 
 This agent has the `Agent` tool, so it can explicitly delegate. Use for multi-domain reviews where a single prompt needs simultaneous perspectives.
