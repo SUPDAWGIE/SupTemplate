@@ -38,7 +38,7 @@ coverage/
 # Claude Code runtime state
 .claude/worktrees/
 .claude/scheduled_tasks.lock
-production/session-logs/
+production/
 
 # User-specific Claude overrides (example is checked in, real one is not)
 .claude/settings.local.json
