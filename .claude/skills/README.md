@@ -50,6 +50,7 @@ process summary; every process step lives in the body.
 | `/sup-handoff` | Context-clear handoff doc + ready-to-paste resume prompt for a fresh session |
 | `/sup-incident` | Structured postmortem flow (symptoms → repro → root cause → fix → prevention) |
 | `/sup-tech-debt` | Scan, categorize, and prioritize technical debt |
+| `/sup-template-sync` | Forward-port template updates into this project — apply each CHANGELOG entry newer than `template-version.txt`, semantically (preserving placeholders + renamed prefix) |
 
 ---
 

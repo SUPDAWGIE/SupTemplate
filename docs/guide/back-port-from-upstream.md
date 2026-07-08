@@ -44,6 +44,14 @@ Upstream has changed. Recent entries:
 
 ## Forward-port workflow (template update → your project)
 
+> **Automated path (template ≥ 2.1.0):** run **`/sup-template-sync`**. It reads your
+> `template-version.txt`, walks every upstream CHANGELOG entry newer than it, and applies each
+> entry's `### Files` list **semantically** — merging the behavioral change while preserving your
+> placeholders, renamed skill prefix, and domain-payload knobs — then bumps the stamp and commits by
+> pathspec. It STOPS and defers to the manual steps below for any entry that predates the `### Files`
+> discipline (before 2.1.0). The manual workflow here is the fallback and the way to understand what
+> the skill does.
+
 ### 1. Read the upstream CHANGELOG
 
 Entries are grouped Added / Changed / Removed / Fixed. Focus on what affects your project.

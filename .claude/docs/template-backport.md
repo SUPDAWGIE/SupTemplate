@@ -15,6 +15,16 @@ The ritual runs in both directions:
   project. Same de-specialization discipline in reverse: take the generic version, then re-attach the
   project's own domain payload.
 
+## CHANGELOG `### Files` discipline (required from 2.1.0 on)
+
+Every `CHANGELOG.md` entry from **2.1.0 onward MUST carry a `### Files` subsection** listing every
+template file the entry touched — each bullet a backtick-quoted repo-relative path with a disposition
+(`new` / `modified` / `removed` / `renamed`). That list is the machine-readable contract the
+`/sup-template-sync` skill walks to forward-port the entry into a live project: it applies exactly
+the declared files, semantically. An entry with no `### Files` list forces the sync skill to STOP and
+fall back to the manual ritual (`docs/guide/back-port-from-upstream.md`), because it can't guess the
+file set. Entries before 2.1.0 predate the discipline and are expected to lack it.
+
 ## When to Back-Port
 
 Monthly, or immediately after a significant improvement to hooks / agents / skills / rules / docs that
