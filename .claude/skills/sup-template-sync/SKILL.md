@@ -88,10 +88,14 @@ For each entry in the delta, oldest-first:
      `[PROJECT_NAME]` etc.; rename the skill prefix if this project renamed `sup-`). Register it
      where the template does (e.g. a new skill → add its row to `.claude/skills/README.md`; a new
      hook that must be wired → add the `settings.json` entry).
-   - **`modified`** — diff the template's **current** copy of the file against this project's copy.
-     (You apply the delta oldest-first, but the template working tree already reflects the whole
-     cumulative delta, so its current file is the correct merge source — you do NOT need a per-entry
-     historical checkout.) Extract the *behavioral* change and re-apply it to this project's file,
+   - **`modified`** — diff the merge source against this project's copy. The merge source is the
+     template's **current** copy when syncing to the template's newest version (the usual case —
+     the working tree already reflects the whole cumulative delta, so no per-entry historical
+     checkout is needed). If a `[target-version]` cap was given and is OLDER than the template's
+     newest version, the current tree contains future content you must NOT apply — read each file
+     at the target release instead (`git -C <template> show <release-commit>:<path>`, resolving
+     the commit from the release tag or the `chore(release)` commit for that CHANGELOG entry).
+     Extract the *behavioral* change and re-apply it to this project's file,
      **preserving** this project's substituted placeholders, renamed prefix, and domain-payload knob
      values (its `NOISE_RE`, `TRACKED_EXTS`, `BUILD_COMMANDS`, critical-rules content, etc.). Take
      the generic version, keep the local payload — never clobber the payload with the template's

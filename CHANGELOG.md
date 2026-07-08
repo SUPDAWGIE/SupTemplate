@@ -60,7 +60,8 @@ breaking changes to the public surface.
 - `.claude/docs/template-backport.md` — modified (the `### Files` discipline note)
 - `docs/guide/memory-patterns.md` — modified (self-bounding active.md note + overflow troubleshooting)
 - `docs/guide/back-port-from-upstream.md` — modified (automated forward-port path callout: `/sup-template-sync`)
-- `CLAUDE.md` — modified (session-workflow note: active.md is capped + auto-trimmed)
+- `CLAUDE.md` — modified (session-workflow note: active.md is capped + auto-trimmed; Stop hook, not SessionEnd)
+- `.claude/docs/development-workflow.md` — modified (handoff pointer: one `>>>` line BELOW `<!-- /STATUS -->`, not "atop")
 
 (`template-version.txt` → `2.1.0-alpha` and this `CHANGELOG.md` entry are the release mechanics —
 `/sup-template-sync` manages both itself and does not re-apply them from the list above.)

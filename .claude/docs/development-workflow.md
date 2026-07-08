@@ -156,7 +156,7 @@ The shortest legal route (XS, invariant-clean): `design-note -> sup-build -> sup
 
 ## Cross-cutting discipline
 
-- **Handoff at every context boundary.** Before a `/clear`, a new session, or a phase change, write a self-contained handoff doc + a START-HERE pointer atop `production/session-state/active.md` + a paste-ready resume prompt. `/clear` is mandatory on a forward transition (the next phase re-reads from disk); NO `/clear` on a loop-back (review -> implement iterates).
+- **Handoff at every context boundary.** Before a `/clear`, a new session, or a phase change, write a self-contained handoff doc + a one-line `>>>` START-HERE pointer inserted **below** the `<!-- /STATUS -->` marker of `production/session-state/active.md` (never inside the STATUS block — the statusline parses it and the trim keeps only the newest `>>>` line) + a paste-ready resume prompt. `/clear` is mandatory on a forward transition (the next phase re-reads from disk); NO `/clear` on a loop-back (review -> implement iterates).
 - **docs/ vs knowledge base.** `docs/` = transient working output (specs, handoffs, reviews, fix-plans, findings), task-first, one folder per task, archived on completion. The knowledge base = durable knowledge about how the system works. Process/meta lives in `.claude/`. Full boundary: `.claude/rules/docs.md`.
 - **Reading order before you touch a domain:** the session-start context -> the master index -> the relevant domain doc -> the page. Don't grep the knowledge base cold.
 - **The roadmap is the index.** A single roadmap file (Now / Next / Later / Shipped). The design + ship skills keep it current (design promotes to Now; ship moves to Shipped).
