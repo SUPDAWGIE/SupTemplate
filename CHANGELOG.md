@@ -4,6 +4,67 @@ All notable changes to this template are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+> **`### Files` discipline (from 2.1.0 on):** every entry MUST name every template file it touched in
+> a `### Files` subsection — that list is the contract `/sup-template-sync` walks to forward-port the
+> entry into a live project. Entries before 2.1.0 predate the discipline. See
+> [`.claude/docs/template-backport.md`](.claude/docs/template-backport.md).
+
+---
+
+## [2.1.0-alpha] — 2026-07-08
+
+Bound `active.md` growth and add automated forward-porting. Ports the SupProject active.md overflow
+fix (schema-adapted to the template's seed shape) and introduces `/sup-template-sync` plus the
+CHANGELOG `### Files` discipline that makes automated forward-porting possible. Additive — no
+breaking changes to the public surface.
+
+### Added
+
+- **`trim-active-state.sh`** — caps `production/session-state/active.md` at 24 KB. On overflow it
+  archives the full file losslessly to `production/session-logs/active-archive.YYYY-MM.md`, then
+  rewrites active.md to its seed skeleton (3-line STATUS block + the single newest `>>>` pointer
+  placed BELOW `<!-- /STATUS -->` + the empty section headers). Fast-path no-op under the cap (so the
+  archive can never re-duplicate content), `mkdir` mutex + 2-min stale-lock breaker for parallel
+  sessions, PID-unique tmp + atomic `mv`. Deps: `grep wc mkdir find mv date` only (Windows/git-bash
+  safe). Wired into `session-start.sh` (trim-on-read, before the preview) and `session-stop.sh`
+  (per-turn safety net).
+- **`/sup-template-sync`** — forward-port skill that applies every upstream CHANGELOG entry newer than
+  this project's `template-version.txt`, **semantically** (preserving substituted placeholders and a
+  renamed skill prefix), gated by the generic-vs-specific back-port table, committing by explicit
+  pathspec. The automated companion to the manual ritual in `docs/guide/back-port-from-upstream.md`.
+- **CHANGELOG `### Files` discipline** — every entry from 2.1.0 on names every template file it
+  touched; that list is what `/sup-template-sync` walks. Documented in
+  `.claude/docs/template-backport.md` and noted atop this file.
+
+### Fixed
+
+- **`active.md` unbounded growth.** Port of SupProject `6eefe1acab` (the fix) + `66aeeaa26b`
+  (concurrency hardening). Root cause upstream: a `sed '/<!-- \/STATUS -->/q'` cap tried to "keep only
+  the STATUS block", but `/sup-handoff` prepended `>>> START HERE <<<` pointers **inside** the
+  `<!-- STATUS -->…<!-- /STATUS -->` markers, so the truncation kept the WHOLE file and faithfully
+  re-archived it on every rotation → exponential duplication, zero shrink. The template never shipped
+  that broken inline cap, but it had **no** cap at all (active.md could grow without bound); this adds
+  the correct rewrite-to-skeleton trim. `sup-handoff` §4 is updated to match: the pointer now goes
+  BELOW `<!-- /STATUS -->`, never inside it (the statusline parses only the 3-line STATUS block).
+
+### Files
+
+- `.claude/hooks/trim-active-state.sh` — new
+- `.claude/hooks/session-start.sh` — modified (call the trim before previewing active.md)
+- `.claude/hooks/session-stop.sh` — modified (call the trim as a per-turn safety net)
+- `.claude/skills/sup-handoff/SKILL.md` — modified (§4: START-HERE pointer BELOW `<!-- /STATUS -->`)
+- `.claude/skills/sup-template-sync/SKILL.md` — new
+- `.claude/skills/README.md` — modified (register `/sup-template-sync` in the Ops roster)
+- `.claude/docs/hooks-reference.md` — modified (trim-active-state.sh entry + session-start/stop rows)
+- `.claude/docs/context-management.md` — modified (the 24 KB cap / auto-trim lifecycle)
+- `.claude/docs/template-backport.md` — modified (the `### Files` discipline note)
+- `docs/guide/memory-patterns.md` — modified (self-bounding active.md note + overflow troubleshooting)
+- `docs/guide/back-port-from-upstream.md` — modified (automated forward-port path callout: `/sup-template-sync`)
+- `CLAUDE.md` — modified (session-workflow note: active.md is capped + auto-trimmed)
+
+(`template-version.txt` → `2.1.0-alpha` and this `CHANGELOG.md` entry are the release mechanics —
+`/sup-template-sync` manages both itself and does not re-apply them from the list above.)
+
 ---
 
 ## [2.0.0-alpha] — 2026-07-01
