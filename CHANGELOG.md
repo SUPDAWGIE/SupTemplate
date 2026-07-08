@@ -11,6 +11,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.1.1-alpha] — 2026-07-08
+
+Phase-2 validation follow-up: the `/sup-template-sync` SKILL prose contained two literal
+bracketed placeholder tokens as meta-prose. On synced instances they tripped
+`scripts/find-placeholders.sh` (permanent exit 1); on fresh `init.sh` instances the
+substitution pass would mangle the skill's own documentation. Reworded to plain prose —
+skill docs must never contain literal placeholder tokens.
+
+### Files
+
+- `.claude/skills/sup-template-sync/SKILL.md` — modified (de-tokenize meta-prose, 2 lines)
+
+---
+
 ## [2.1.0-alpha] — 2026-07-08
 
 Bound `active.md` growth and add automated forward-porting. Ports the SupProject active.md overflow

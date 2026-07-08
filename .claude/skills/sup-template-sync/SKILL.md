@@ -10,7 +10,7 @@ When invoked as `/sup-template-sync [target-version]`:
 Goal: forward-port template improvements into THIS already-customized project. You walk the
 upstream `CHANGELOG.md` from this project's recorded `template-version.txt` to the target, and for
 each entry apply its changes **semantically** — this project has substituted placeholders
-(`[PROJECT_NAME]`, build/test commands), possibly renamed the skill prefix, and attached its own
+(project name, build/test commands), possibly renamed the skill prefix, and attached its own
 domain payload to the generic knobs, so you MERGE the behavioral change, you never byte-copy.
 
 This is the automated companion to the manual ritual in
@@ -85,7 +85,7 @@ For each entry in the delta, oldest-first:
 4. **Merge each remaining file by disposition:**
    - **`new`** — the file doesn't exist in this project: copy the template's version in, then
      re-apply this project's parameterization (substitute the placeholders this project resolved:
-     `[PROJECT_NAME]` etc.; rename the skill prefix if this project renamed `sup-`). Register it
+     project name etc.; rename the skill prefix if this project renamed `sup-`). Register it
      where the template does (e.g. a new skill → add its row to `.claude/skills/README.md`; a new
      hook that must be wired → add the `settings.json` entry).
    - **`modified`** — diff the merge source against this project's copy. The merge source is the
