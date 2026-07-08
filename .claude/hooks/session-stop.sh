@@ -82,6 +82,13 @@ if [ -f "$STATE_FILE" ]; then
     echo "[session-stop] Archived session state to $SESSION_LOG"
 fi
 
+# --- Per-turn safety net: cap active.md ---
+# Stop fires per-turn, so this bounds a long marathon session too — active.md can't balloon
+# before the next SessionStart trims it. Shared with session-start.sh (single source of
+# truth). The full pre-trim content is already in the session-log above and is archived
+# again losslessly by the trim. See trim-active-state.sh.
+bash .claude/hooks/trim-active-state.sh 2>/dev/null
+
 # --- Record git activity ---
 RECENT_COMMITS=$(git log --oneline --since="8 hours ago" 2>/dev/null)
 MODIFIED_FILES=$(git diff --name-only 2>/dev/null)

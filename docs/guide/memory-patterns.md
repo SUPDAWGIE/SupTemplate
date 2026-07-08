@@ -23,6 +23,8 @@ The template has THREE memory surfaces, each for a different lifetime. Knowing w
 - Session crashes
 - Reading on session start (via the `session-start.sh` hook)
 
+It's also **self-bounding**: a 24 KB cap is enforced on every session start and after every turn (`trim-active-state.sh`). When active.md overflows, the full contents are archived losslessly to `production/session-logs/active-archive.YYYY-MM.md` and the file is rewritten to its skeleton (STATUS block + the single newest `>>>` pointer + empty section headers). You never hand-trim it — append freely.
+
 ### What goes in it
 
 ```markdown
@@ -161,7 +163,7 @@ See `memory/MEMORY.md` in THIS repo for an example layout — a reference only; 
 
 **Treating conversation as memory.** Conversations are ephemeral — the message you sent 50 turns ago may have been compacted out. Write to files at milestones.
 
-**Session-state file overflowing.** If `active.md` is a thousand lines long, something's wrong. The `session-stop.sh` hook archives old state to `production/session-logs/`; keep `active.md` focused on THIS task.
+**Session-state file overflowing.** `active.md` is capped at 24 KB and trimmed automatically (on session start and after every turn) — the full history is archived to `production/session-logs/active-archive.YYYY-MM.md` and the file is rewritten to its skeleton, so it can't run away on you. If you find it *chronically* huge mid-session, you're treating it as a scratch log rather than a checkpoint; keep it focused on THIS task and let the trim handle the rest.
 
 **Cross-contamination.** Team conventions creeping into user memory → they belong in `.claude/rules/` so everyone gets them. Personal preferences creeping into `.claude/rules/` → they annoy everyone else.
 

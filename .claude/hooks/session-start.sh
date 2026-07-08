@@ -84,6 +84,12 @@ TEMPLATE
     echo "[session-start] Created fresh session state: $STATE_FILE"
 fi
 
+# --- Trim active.md BEFORE we preview it (trim-on-read) ---
+# The guaranteed enforcement point: SessionStart fires on every session start no matter how
+# the previous one ended (clean exit, window close, or hard-kill). Keeps active.md a small,
+# token-cheap checkpoint; full history is archived losslessly. See trim-active-state.sh.
+bash .claude/hooks/trim-active-state.sh 2>/dev/null
+
 if [ -f "$STATE_FILE" ]; then
     echo "=== ACTIVE SESSION STATE ==="
     echo "File: $STATE_FILE"

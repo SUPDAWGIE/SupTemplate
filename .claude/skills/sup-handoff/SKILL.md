@@ -66,12 +66,21 @@ the files it links) and can continue. Include, in this order:
 Frontmatter: `type:`, `status: wip`, `created`/`updated` (today), `tags`. Preserve any BOM on
 files that have one (prefer Edit over Write when appending to existing docs).
 
-## 4. Drop the START-HERE pointer atop active.md
+## 4. Drop the START-HERE pointer into active.md — BELOW the STATUS block
 
-Prepend a one-line `>>> NEXT-SESSION START HERE <<<` to the `<!-- STATUS -->` block of
-`production/session-state/active.md` pointing at the handoff doc path + the one-line goal.
-The SessionStart hook surfaces this automatically, so the fresh session sees it even before
-reading the doc. (active.md is gitignored/local — that's fine, it's the live anchor.)
+Insert a one-line `>>> NEXT-SESSION START HERE <<<` pointer immediately AFTER the
+`<!-- /STATUS -->` marker of `production/session-state/active.md` — NOT inside the
+`<!-- STATUS -->`…`<!-- /STATUS -->` block (that block must stay 3 lines: `Feature:` /
+`Task:`, which the statusline parses). Point it at the handoff doc path + the one-line goal,
+keep it to ONE physical line, and also refresh the `Feature:`/`Task:` lines inside the STATUS
+block.
+
+You do NOT need to delete the previous pointer. The trim hook
+(`.claude/hooks/trim-active-state.sh`, run on every SessionStart and Stop) rewrites active.md
+down to the STATUS block + the single newest `>>>` line, rotating older pointers to
+`production/session-logs/active-archive.YYYY-MM.md` (append-only, local, grep-able). The
+SessionStart hook surfaces the newest pointer so the fresh session sees it before reading the
+doc. (active.md is gitignored/local — that's fine, it's the live anchor.)
 
 ## 5. Print the ready-to-paste resume prompt
 

@@ -10,14 +10,20 @@ Hooks are configured in `.claude/settings.json` and fire automatically at specif
 
 | Hook | Event | Trigger | Action |
 |---|---|---|---|
-| `session-start.sh` | `SessionStart` | Session begins | Prints git context, code health, critical rules, previews active session state, bootstraps the state file if missing |
+| `session-start.sh` | `SessionStart` | Session begins | Trims active.md to a small checkpoint (trim-on-read), then prints git context, code health, critical rules, previews active session state, bootstraps the state file if missing |
 | `pre-compact.sh` | `PreCompact` | Context compression | Dumps session state, modified files (with optional noise filter), WIP docs, recovery instructions into the conversation |
-| `session-stop.sh` | `Stop` | Claude turn ends | Archives active.md to session log, records recent git activity, rotates `session-log.md` at 1 MB |
+| `session-stop.sh` | `Stop` | Claude turn ends | Archives active.md to session log, caps active.md at 24 KB (per-turn safety net), records recent git activity, rotates `session-log.md` at 1 MB |
+| `trim-active-state.sh` | (helper) | Called by `session-start.sh` + `session-stop.sh` | Caps `active.md` at 24 KB. On overflow, archives the full file losslessly to `production/session-logs/active-archive.YYYY-MM.md`, then rewrites active.md to its skeleton (STATUS block + the single newest `>>>` pointer + empty section headers). Fast-path no-op when the file is already small; `mkdir` mutex serializes parallel sessions |
 | `log-agent.sh` | `SubagentStop` | Subagent finishes | Audit trail of subagent invocations with timestamps; rotates `agent-audit.log` at 1 MB |
 | `log-skill.sh` | `PreToolUse` (Skill) + `UserPromptSubmit` | Skill invoked / `/slash` typed | Skill-usage telemetry to `production/session-logs/skill-usage.log`; scopes to `[SKILL_PREFIX]` when set |
 | `validate-bash.sh` | `PreToolUse` (Bash) | `git commit` / `git push` | Git safety: warns on possible secrets, force-push, and push to protected branches |
 | `validate-skill-prefix.sh` | `PostToolUse` (Edit / MultiEdit / Write) | A `SKILL.md` is written | Nudges when a skill `name:` lacks the `sup-` prefix (the default). No-ops when the prefix is set empty |
 | `claude-checkpoint.sh` | `PreToolUse` (Edit / MultiEdit / Write) | Any Claude edit | Thin shim to `~/.claude/hooks/claude-checkpoint.sh` (file-history snapshots for external review tools); exits 0 if that canonical hook is absent |
+
+`trim-active-state.sh` is a **helper**, not a wired event handler — it has no `settings.json`
+entry. Both `session-start.sh` and `session-stop.sh` call it so the cap is enforced on every
+session start (regardless of how the prior session died) and as a per-turn safety net during a
+long session. It is the single source of truth for the active.md cap.
 
 ### Opt-in (NOT wired; live under `.claude/hooks/optional/`)
 

@@ -59,6 +59,17 @@ Implementing automatic session token refresh before expiry.
 
 The STATUS block is parsed by the statusline for breadcrumb display.
 
+### The 24 KB cap (automatic trim)
+
+`active.md` is capped at 24 KB so it stays a small, token-cheap checkpoint. The
+`trim-active-state.sh` helper runs on every SessionStart (before the preview — "trim-on-read")
+and after every Stop (per-turn safety net). When the file exceeds the cap it archives the full
+contents losslessly to `production/session-logs/active-archive.YYYY-MM.md` (local, gitignored,
+grep-able), then rewrites active.md to its skeleton: the 3-line STATUS block, the single newest
+`>>> START HERE <<<` pointer (kept BELOW `<!-- /STATUS -->`, never inside it), and the empty
+section headers. Under the cap it is a no-op, so nothing is ever re-archived. You never hand-prune
+active.md — append freely and let the trim keep it bounded; older checkpoints live in the archive.
+
 After any disruption (compaction, crash, `/clear`), read the state file first.
 
 ---

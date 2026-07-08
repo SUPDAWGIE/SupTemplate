@@ -62,7 +62,7 @@ matches.
 
 1. The SessionStart hook prints a briefing (branch, recent commits, WIP tasks, critical rules, session state).
 2. Read `production/session-state/active.md` if work is in progress.
-3. Work the task; update `active.md` at each milestone (a decision made, a file created, tests run).
+3. Work the task; update `active.md` at each milestone (a decision made, a file created, tests run). It is capped at 24 KB and auto-trimmed on start / per turn (`trim-active-state.sh`), archiving any overflow to `production/session-logs/` — append freely, never hand-prune it.
 4. At session end, the SessionEnd hook archives state to `production/session-logs/`.
 5. Near the context limit, the PreCompact hook dumps critical state so compaction preserves it.
 
