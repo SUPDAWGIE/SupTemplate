@@ -1,0 +1,54 @@
+# Ask-Your-Vault gold set — TEMPLATE. Copy to `gold.jsonl` beside this file and REPLACE every row.
+#
+# A gold set is corpus-specific by construction: it is the regression suite for YOUR vault, and the
+# only honest input to floor calibration. The rows below are illustrative shapes, not usable items —
+# they point at pages that do not exist in your project.
+#
+# FORMAT: one JSON object per line. `#`-prefixed and blank lines are ignored (eval.py::load_gold).
+#   id        short stable handle, used in the miss report
+#   query     the question, phrased as a person would actually ask it
+#   expected  path suffix / substring that must match a returned source_path or doc_id
+#             (omit for negative strata)
+#   stratum   see below
+#
+# STRATA — each one exists because a DIFFERENT mechanism can break:
+#   paraphrase        on-corpus semantic paraphrase. The answer is a known page, and the query
+#                     deliberately avoids sharing salient words with it. This is the dense arm's job.
+#   proper_noun       an exact identifier / class name / symbol. This is the lexical (BM25 + trigram)
+#                     arm's job, plus the corroboration rescue when dense ranks it poorly.
+#   wiki_vs_docs      a topic covered by BOTH a durable page and working docs. The DURABLE page must
+#                     rank. This is what the authority fusion_weights exist to protect.
+#   debug_postmortem  a question whose real answer IS an incident page. Guards that the incident
+#                     down-weight demotes without BURYING. Add this stratum only if you have such
+#                     pages; gate it loosely (on n=2, 0.5 means "if BOTH stop surfacing, the
+#                     down-weight has become a burial").
+#   negative          OFF-DOMAIN: a question from outside the project's world entirely. MUST return
+#                     []. Gated HARD at 1.0 — retrieval owns this and can enforce it.
+#   negative_indomain PLAUSIBLE BUT ABSENT: a project-shaped question the vault does not answer.
+#                     TRACKED, NOT GATED. No retrieval signal separates it (its cosine sits inside
+#                     the positive range); the /sup-ask grounding discipline is what owns it. Include
+#                     these anyway — the number belongs in the open, not quietly assumed.
+#
+# AUTHORING RECIPE (~30-45 items is enough; the reference corpus used 45):
+#   ~65% paraphrase (+ wiki_vs_docs) | ~15% proper_noun | ~15% negative + negative_indomain | rest debug
+#   - Write the QUESTION first, from memory of what you'd actually ask. Then find the page. Authoring
+#     the query from the page's own wording tests nothing.
+#   - Check each `expected` resolves to exactly one page, and that two items are not accidentally
+#     pointing at the same page for different reasons — a stratum that looks like it covers two cases
+#     may be covering one page twice.
+#   - IMPORTANT: your negatives quote off-domain words. If the file holding your eval notes is inside
+#     include_globs, those words enter the corpus vocabulary and defeat both honesty signals. Add that
+#     folder to `exclude_path_prefixes` in params.py. Measured, this is a real defect: the reference
+#     repo's progress doc became the top dense hit for its own off-domain probe.
+#
+# THEN: `eval.py --calibrate` to see the cosine bands, set your floors, `eval.py run` to gate, and
+# re-pin eval_min_hit_rate just below what you measured. Add an item whenever real usage finds a miss.
+
+{"id": "p01", "query": "how do we stop two requests from both charging the customer", "expected": "wiki/payments/idempotency", "stratum": "paraphrase"}
+{"id": "p02", "query": "what happens when the queue backs up faster than we drain it", "expected": "wiki/infra/backpressure", "stratum": "paraphrase"}
+{"id": "w01", "query": "how does a session actually get invalidated on logout", "expected": "wiki/auth/session-lifecycle", "stratum": "wiki_vs_docs"}
+{"id": "n01", "query": "RetryPolicyResolver", "expected": "wiki/infra/retries", "stratum": "proper_noun"}
+{"id": "d01", "query": "why did the nightly job start double-writing after the region failover", "expected": "wiki/debug/failover-double-write", "stratum": "debug_postmortem"}
+{"id": "x01", "query": "what grind size should I use for espresso in a moka pot", "stratum": "negative"}
+{"id": "x02", "query": "how long should sourdough ferment overnight in a cold kitchen", "stratum": "negative"}
+{"id": "a01", "query": "how does our multiplayer matchmaking rank players across regions", "stratum": "negative_indomain"}

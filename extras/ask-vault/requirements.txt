@@ -1,0 +1,15 @@
+# Ask-Your-Vault (semantic RAG over the vault). Setup: see README.md beside this file, or the
+# enable guide extras/ask-vault.md in the template.
+#
+# *** INSTALL TORCH FIRST, FROM THE RIGHT INDEX. ***
+# A plain `pip install torch` (which sentence-transformers would pull transitively) yields a CPU
+# wheel on many setups, and the first embed then silently falls back to CPU — correct results,
+# 10-50x slower, easy to not notice. Install the CUDA build matching your GPU's compute capability
+# BEFORE this file, e.g. for Blackwell (sm_120, RTX 50-series) you need a cu128 build:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# Then verify: python -c "import torch; print(torch.cuda.is_available(), torch.version.cuda)"
+sentence-transformers>=3.0    # intfloat/multilingual-e5-large (first build downloads ~2 GB)
+sqlite-vec>=0.1.9             # single-file vec0 vector store; used alongside sqlite's built-in FTS5
+numpy>=1.24
+# optional, ONLY for `ask.py --answer` (compose a grounded answer via the Claude API):
+#   anthropic>=0.40

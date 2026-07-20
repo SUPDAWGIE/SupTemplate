@@ -11,6 +11,102 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.2.0-alpha] — 2026-07-20
+
+New opt-in extra: **Ask-Your-Vault**, local semantic RAG search over the project's markdown vault
+with a `/sup-ask` skill for cited answers. Back-ported from two template-derived projects where it
+shipped and was measured. Purely additive — nothing in the core template references it, no hooks,
+no settings, no rules; the core still stands alone.
+
+### Added
+
+- **`extras/ask-vault.md`** — the enable guide (this is what makes the extra discoverable:
+  `enable-extra.sh` lists `extras/*.md`). Covers: copy the tree into `Tools/` (or `scripts/`),
+  install torch from the right CUDA index BEFORE `sentence-transformers` (a plain `pip install torch`
+  yields a CPU wheel and the first embed silently falls back to CPU; Blackwell/sm_120 needs cu128),
+  set the log prefix + `include_globs`, first build (~2 GB model download), author `gold.jsonl` and
+  run `eval.py --calibrate`, wire the `/sup-ask` skill, and a paste-ready `CLAUDE.md` "Asking the
+  vault" snippet. Plus the honest limits: the measured floor trade-off table, the
+  plausible-but-absent case retrieval provably cannot own, and the multilingual seam.
+- **`extras/ask-vault/`** — the code tree, copied into `Tools/ask_vault/` at enable time.
+  `params.py` (single source of truth for every tunable), `embed.py` (lazy e5 singleton +
+  GPU-free `FakeEmbedder`), `corpus.py` (section chunker + page cards), `store.py` (sqlite-vec
+  vec0 + FTS5 BM25 + trigram, atomic build/update swap), `search.py` (pure, import-safe
+  `search()`), `index.py` (`build`/`update`/`stats`/`check`), `ask.py`, `eval.py`,
+  `requirements.txt`, `gold.jsonl.example`, an operator `README.md`, and 33 GPU-free unit tests.
+- **`extras/ask-vault/skills/sup-ask/SKILL.md`** — the driver skill, shipped inside the package for
+  copying to `.claude/skills/sup-ask/`. Three phases: ensure-fresh → retrieve → compose. Phase 3 is
+  written as the **honesty backstop, not a formatting step**: retrieval rejects off-domain questions
+  but provably cannot reject a plausible-but-absent *project* topic, so the skill's grounding
+  discipline is the only thing between confident neighbouring-system chunks and a fabricated answer.
+
+### Changed
+
+- **`extras/README.md`** — new table row for `ask-vault`, plus a note in "Adding a new extra" that an
+  extra shipping code puts it in a sibling `extras/<name>/` directory (the `.md` guide is what makes
+  it discoverable).
+- **`scripts/enable-extra.sh`** — header comment lists `ask-vault` and points at `extras/*.md` as the
+  authoritative list. No logic change; the script already globs the directory.
+
+### Notes on the genericization
+
+The two source implementations carried project-specific coupling. What was stripped, and what
+became a knob instead:
+
+- **Not ported:** the older project's spaced-review "study guard" (it withholds chunks from pages due
+  for review). Genuinely useful there, meaningless elsewhere — the guide names it as the worked
+  example of an extension layered on `search()` rather than merged into it.
+- **New knobs:** `durable_roots` and `incident_path_prefixes` (were hardcoded `wiki/` and
+  `wiki/debug/`); `params.cli_hint()` derives CLI paths from `__file__` so error messages name the
+  tree's real location under either `Tools/` or `scripts/`.
+- **Conservative defaults, loudly marked:** the honesty floors ship at the measured honesty-first
+  point (0.84/0.84) rather than the reference project's recall-first 0.80/0.80, because an
+  uncalibrated install should prefer "I don't know" over confidently wrong. `eval_min_hit_rate` ships
+  loose (0.70) with per-stratum thresholds empty — a gate pinned above what a fresh corpus reaches is
+  permanently red, and a permanently red gate gets ignored. Both carry RECALIBRATE-per-corpus notes
+  with the measured trade-off tables.
+- **`exclude_path_prefixes` ships empty** with the measured self-reference defect written into the
+  comment: eval notes quote off-domain probe strings verbatim, so indexing them puts those words into
+  the corpus vocabulary and defeats both honesty gates at once.
+- **`LOG_PREFIX` ships as a working string** (`"VaultAsk:"`) with a SET-ME comment naming the
+  log-category-prefix convention, **not** as a bracketed placeholder token: `init.sh` and
+  `find-placeholders.sh` both scan only `.md/.sh/.ps1/.json/.txt/.example`, so a token in a `.py`
+  would survive init verbatim and never be caught.
+- **`lang="en"`** is kept as a documented seam; the guide describes agent-side query translation as
+  the better-measured approach for multilingual vaults.
+
+Verified: `python -m unittest discover -s extras/ask-vault/tests` → **33 tests, OK** (FakeEmbedder,
+no GPU, no model download) against the packaged tree. 28 tests ported, 5 added for the new
+genericization seams. A real index build, `eval.py` numbers, and live retrieval quality are
+corpus-specific and are the enabling project's job — the guide's calibrate step covers them.
+
+### Files
+
+- `extras/ask-vault.md` — new (enable guide)
+- `extras/ask-vault/README.md` — new (operator doc, travels with the code)
+- `extras/ask-vault/params.py` — new
+- `extras/ask-vault/embed.py` — new
+- `extras/ask-vault/corpus.py` — new
+- `extras/ask-vault/store.py` — new
+- `extras/ask-vault/search.py` — new
+- `extras/ask-vault/index.py` — new
+- `extras/ask-vault/ask.py` — new
+- `extras/ask-vault/eval.py` — new
+- `extras/ask-vault/requirements.txt` — new
+- `extras/ask-vault/gold.jsonl.example` — new
+- `extras/ask-vault/tests/test_ask_vault.py` — new
+- `extras/ask-vault/skills/sup-ask/SKILL.md` — new
+- `extras/README.md` — modified (table row + "adding an extra that ships code")
+- `scripts/enable-extra.sh` — modified (header comment only)
+- `docs/tasks/ask-vault-extra/README.md` — new (the back-port work record; template-local, not
+  forward-ported into projects)
+
+(`template-version.txt` → `2.2.0-alpha` and this `CHANGELOG.md` entry are the release mechanics —
+`/sup-template-sync` manages both itself and does not re-apply them from the list above. The extra is
+**opt-in**: a forward-port should surface it as available, not install it.)
+
+---
+
 ## [2.1.1-alpha] — 2026-07-08
 
 Phase-2 validation follow-up: the `/sup-template-sync` SKILL prose contained two literal
