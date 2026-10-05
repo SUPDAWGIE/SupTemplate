@@ -17,16 +17,21 @@ own domain specialists as the project grows (see below).
 | `design-critic` | Clean-context coherence critic dispatched by `/sup-design-review` after a clarify pass. Probes a draft for cross-section drift, coherence damage from edits, structural gaps, and invariant leaks (the F1–F6 pass). Read-only. | `opus` |
 
 **Model rationale.** `software-architect`, `design-clarifier`, and `design-critic` are pinned to
-`opus` — high-stakes reasoning that must not silently drop to a cheaper tier. The rest use `inherit`
-so they track the session's active model. See `.claude/agents/README.md` for the model-selection guide.
+Claude Code's `opus` tier alias: high-stakes reasoning that must not silently drop to a cheaper tier.
+The rest use `inherit` so they track the session's active model. The `model:` field is Claude Code
+metadata only; it does not configure other clients. See `.claude/agents/README.md` for the
+model-selection guide.
 
 ## Design-flow wiring
 
 The two adversaries are not invoked directly by the user — the design skills dispatch them:
 
 - **`/sup-design-feature`** runs the clarify pass (`design-clarifier`) inline while authoring the doc.
-- **`/sup-design-review`** dispatches reviewers in parallel (`software-architect`, `test-automation`, and
-  `design-critic`), then synthesizes a unified verdict.
+- **`/sup-improve`** dispatches `design-clarifier` the same way for a change to an existing system.
+- **`/sup-design-review`** selects the reviewers the design's actual risks call for (often
+  `design-clarifier` and `design-critic`, plus `software-architect` or `test-automation` when the risk
+  is architectural or about testability), then synthesizes a unified verdict. There is no minimum
+  panel.
 
 The ambiguity taxonomy the clarifier sweeps lives in
 [`.claude/docs/ambiguity-checks.md`](../docs/ambiguity-checks.md); the end-to-end pipeline is described
@@ -41,8 +46,9 @@ This template is deliberately domain-agnostic. A downstream project adds its own
 needs. To add one:
 
 1. **Copy the template.** `cp _template.md <agent-name>.md`.
-2. **Pick a model.** `inherit` for most; `opus` only for architecture-grade reasoning or
-   high-stakes adversaries; `sonnet` / `haiku` to cap cost on a narrow, mechanical agent.
+2. **Keep `model: inherit`** unless an explicit owner choice or a measured quality / cost need
+   justifies a pin the current client supports (e.g. a high-stakes adversary that must not drop
+   tier). Never embed a concrete model ID.
 3. **Scope the `description` as a trigger.** The description is what the orchestrator reads when
    deciding whether to dispatch this agent — write it as one search-friendly sentence naming the
    situations and phrasings that should route here, not a summary of the agent's process.
@@ -54,4 +60,6 @@ needs. To add one:
 6. **Park it in `optional/` first** if it's experimental — move it up to `.claude/agents/` to enable.
 
 Prefer evolving the existing set over adding new agents. A new agent is justified when a distinct
-persona + tool set + model tier genuinely differs from every agent already on the roster.
+responsibility + tool set + context genuinely differs from every agent already on the roster.
+Dispatch discipline (briefs, disjoint outputs, evidence of completion):
+[`.claude/docs/subagent-orchestration.md`](../docs/subagent-orchestration.md).

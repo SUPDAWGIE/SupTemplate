@@ -23,12 +23,12 @@ process summary; every process step lives in the body.
 
 | Skill | Purpose |
 |---|---|
-| `/sup-spec` | Front door: read context, short interview, ROUTE to the right design skill (writes no doc) |
-| `/sup-design-feature` | Design a brand-new (greenfield) feature — question-led, with a folded self-review |
-| `/sup-improve` | Design an improvement/rework of an EXISTING system — investigate-first, reviewed |
-| `/sup-diagnose` | Investigate a bug → reviewed fix-plan (plan-only by default; lands the fix on request) |
-| `/sup-design-review` | Deep multi-perspective review of a design doc via parallel subagents → unified verdict |
-| `/sup-code-review` | Review changed/staged code for correctness, safety, naming, performance |
+| `/sup-spec` | Front door: read only the grounding context, ask what changes the route, ROUTE to the right skill (writes no doc) |
+| `/sup-design-feature` | Design a brand-new (greenfield) feature — verbatim brief + requirements manifest, review matched to risk |
+| `/sup-improve` | Design an improvement/rework of an EXISTING system — investigate-first, contracts preserved, review matched to risk |
+| `/sup-diagnose` | Investigate a bug → fix-plan (plan-only by default; lands the fix with regression evidence on request) |
+| `/sup-design-review` | Independent deep review of a design doc: reviewers picked per risk (no fixed panel) → unified verdict |
+| `/sup-code-review` | Review code: trace design behaviors to code, then correctness/safety/perf checks → mandatory verdict |
 | `/sup-review-pr` | Review a pull request against project standards (read-only; reports findings) |
 | `/sup-architecture-decision` | Write an ADR — context, alternatives, consequences |
 
@@ -36,10 +36,10 @@ process summary; every process step lives in the body.
 
 | Skill | Purpose |
 |---|---|
-| `/sup-build` | Run `[BUILD_COMMAND]`; classify and optionally fix the first error |
-| `/sup-test` | Run `[TEST_COMMAND]`; summarize pass/fail with failure diagnostics |
-| `/sup-commit` | Draft a conventional-commit message from staged changes, commit on confirmation |
-| `/sup-pr` | Generate a PR description from the branch diff, open it on confirmation |
+| `/sup-build` | Run `[BUILD_COMMAND]` for the target the code runs in; classify and fix the first error when asked |
+| `/sup-test` | Run `[TEST_COMMAND]` scoped to the change; summarize pass/fail (zero tests run is not a pass) |
+| `/sup-commit` | Commit this task's exact files by pathspec (shared-index safe) with a conventional message, on confirmation |
+| `/sup-pr` | Generate a PR description from the branch diff, push + open it on explicit confirmation |
 | `/sup-release-notes` | Generate release notes from git history since the last tag |
 
 ### Ops
@@ -47,7 +47,8 @@ process summary; every process step lives in the body.
 | Skill | Purpose |
 |---|---|
 | `/sup-session-start` | Assemble a context briefing from session state, git status, active work |
-| `/sup-handoff` | Context-clear handoff doc + ready-to-paste resume prompt for a fresh session |
+| `/sup-autopilot` | Carry a task end to end (design → implement → verify → deliver) in `full` / `semi` / `manual` mode; changes approval cadence only |
+| `/sup-handoff` | Compact task-local handoff + ready-to-paste resume prompt, on request or proactively at a useful boundary |
 | `/sup-incident` | Structured postmortem flow (symptoms → repro → root cause → fix → prevention) |
 | `/sup-tech-debt` | Scan, categorize, and prioritize technical debt |
 | `/sup-template-sync` | Forward-port template updates into this project — apply each CHANGELOG entry newer than `template-version.txt`, semantically (preserving placeholders + renamed prefix) |
@@ -61,6 +62,7 @@ Live in `.claude/skills/optional/`. Move a folder up into `.claude/skills/` to e
 | Skill | Purpose |
 |---|---|
 | `/sup-hook-check` | Verify configured hooks are actually firing (script exists + fire evidence + smoke test) |
+| `/sup-claude-checkpoint-doctor` | Audit the `claude-checkpoint.sh` file-history hook: wiring, shim target, sandboxed smoke + parallel-append test, retention |
 | `/sup-shadow-log` | Show recent Claude-shadow commits (requires the shadow-commit hook) |
 | `/sup-shadow-reset` | Realign `refs/heads/claude-shadow` with HEAD after a rebase |
 | `/sup-test-coverage-delta` | Find recently-changed files without test coverage |

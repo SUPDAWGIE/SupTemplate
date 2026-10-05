@@ -1,154 +1,55 @@
-# Context management
+# Context and resumption
 
-Context is the most critical resource in a Claude Code session. Manage it actively.
+**The file is the memory, not the conversation.** Conversations compact or crash; a task record on
+disk survives. Write what a fresh session needs, at the moments it becomes true.
 
----
+## Handoff points
 
-## Core principle
+Notice useful handoff points proactively: a long task has reached an approved milestone and the next
+phase can resume from a compact record, or accumulated history is causing repeated orientation.
+Prepare the task-local handoff and resume prompt with `/sup-handoff`, then say briefly why a fresh
+session would help. The owner need not monitor context size. Starting a fresh session or clearing
+the current one stays the owner's choice; do not interrupt an active creative comparison or leave a
+running operation without an owner.
 
-**The file is the memory, not the conversation.**
+Fixed context percentages, a mandatory `/clear` per phase, and restarting a task after a fixed number
+of attempts are not required. A fresh context needs failure evidence and a changed approach, not a
+replay of the same request.
 
-Conversations are ephemeral — they get compacted or lost on crash. Files on disk persist. Write decisions to files immediately; don't rely on conversation history.
+## The task record
 
----
+Keep a task's decisions, completed work, verification evidence and next action in its existing record
+under `docs/tasks/<name>/`. Write at meaningful milestones or before a handoff; do not create a
+skeleton or rewrite state after every paragraph. For a multi-section document, write each section to
+the file once it is settled, so the conversation only has to hold the section in progress.
 
-## Session state file
+For short self-contained tasks the final response and the diff may be enough. For long tasks persist
+enough that a fresh session can continue without replaying the conversation: output ownership,
+unresolved failures, active background runners and any external state (servers, editors, devices).
+Never put secrets in a handoff.
 
-Maintain `production/session-state/active.md` as a living checkpoint. Update it after each significant milestone:
+## The session anchor (`active.md`)
 
-- Design decision made
-- Implementation milestone reached (file created, function wired up)
-- Test results obtained
-- Build succeeded or failed
+`production/session-state/active.md` is an optional, gitignored session anchor. Its
+`<!-- STATUS -->` block (two lines, `Feature:` and `Task:`) feeds the statusline; one
+`>>> NEXT-SESSION START HERE <<<` pointer line sits BELOW `<!-- /STATUS -->`. The session-start hook
+previews it and `trim-active-state.sh` keeps it under 24 KB, archiving overflow to
+`production/session-logs/` (never hand-prune it). With parallel sessions, check that the anchor
+belongs to your task before updating it; a shared filename is not permission to overwrite another
+task's anchor. The task-local record is the fallback and the source of truth.
 
-The file should contain a parseable STATUS block plus free-form working notes:
+## Resuming after compaction, crash or handoff
 
-```markdown
-<!-- STATUS -->
-Feature: User Authentication
-Task: Implement session token refresh
-<!-- /STATUS -->
+1. Read the identified task record and its remaining requirements.
+2. Check actual files, changed inputs, runner state and ownership before continuing.
+3. Resume unfinished work. Repeat verification only if changes, stale binaries or uncertain state
+   invalidate earlier evidence.
 
-## Current Task
+The `pre-compact.sh` hook dumps `active.md`, the modified-file list and WIP task markers into the
+conversation before compaction, so the summary keeps the pointer to the record.
 
-Implementing automatic session token refresh before expiry.
+## Reading and delegation
 
-## Progress
-
-- [x] Added `refresh_token` field to `Session` model
-- [x] Wrote `refresh_if_near_expiry()` helper
-- [ ] Wire into middleware
-- [ ] Add tests
-
-## Key Decisions
-
-- Refresh threshold: 5 minutes before expiry (configurable via `AUTH_REFRESH_LEEWAY_SECONDS`)
-- Refresh fails silently; caller retries with fresh login on 401
-
-## Files Being Modified
-
-- src/auth/session.ts
-- src/auth/middleware.ts
-- tests/auth/session.test.ts
-
-## Next Steps
-
-- Wire refresh into middleware
-- Test expiry edge cases (clock drift, server-side revocation)
-```
-
-The STATUS block is parsed by the statusline for breadcrumb display.
-
-### The 24 KB cap (automatic trim)
-
-`active.md` is capped at 24 KB so it stays a small, token-cheap checkpoint. The
-`trim-active-state.sh` helper runs on every SessionStart (before the preview — "trim-on-read")
-and after every Stop (per-turn safety net). When the file exceeds the cap it archives the full
-contents losslessly to `production/session-logs/active-archive.YYYY-MM.md` (local, gitignored,
-grep-able), then rewrites active.md to its skeleton: the 3-line STATUS block, the single newest
-`>>> START HERE <<<` pointer (kept BELOW `<!-- /STATUS -->`, never inside it), and the empty
-section headers. Under the cap it is a no-op, so nothing is ever re-archived. You never hand-prune
-active.md — append freely and let the trim keep it bounded; older checkpoints live in the archive.
-
-After any disruption (compaction, crash, `/clear`), read the state file first.
-
----
-
-## Incremental file writing
-
-When creating multi-section documents (design docs, system docs):
-
-1. Create the file immediately with a skeleton (all section headers, empty bodies)
-2. Discuss and draft one section at a time in conversation
-3. Write each section to the file as it's finalized
-4. Update `active.md` after each section is written
-5. Previous discussion about written sections can be safely compacted
-
-This keeps the context window holding only the *current* section (~3-5k tokens) instead of the entire document's history (~30-50k tokens).
-
----
-
-## Context budgets by task type
-
-| Task type | Budget | Example |
-|---|---|---|
-| Light (read / review) | ~3k tokens startup | Code review, reading docs |
-| Medium (single feature) | ~8k tokens | Implement one module, one endpoint |
-| Heavy (multi-system) | ~15k tokens | Refactor a pipeline, new subsystem |
-
----
-
-## Proactive compaction
-
-- **Compact proactively** at ~60-70% context usage, not reactively at the limit
-- **Use `/clear`** between unrelated tasks, or after 2+ failed correction attempts
-- **Natural compaction points:** after writing a section to file, after committing, after completing a task, before switching topics
-- **Focused compaction:** `/compact Focus on [current task] — sections 1-3 are written to file, working on section 4`
-
----
-
-## Subagent delegation
-
-Use subagents for research and exploration to keep the main session clean. Subagents run in their own context window and return only summaries:
-
-- **Use subagents** when investigating across multiple files, exploring unfamiliar code, or doing research that would consume >5k tokens of file reads
-- **Use direct reads** when you know exactly which 1-2 files to check
-- Subagents do not inherit conversation history — provide full context in the prompt
-
----
-
-## Recovery after compaction or crash
-
-1. The `session-start.sh` hook detects and previews `active.md` automatically
-2. Read the full state file for context
-3. Read any partially-completed files listed in the state
-4. Continue from the next incomplete task
-
----
-
-## What survives compaction
-
-The `pre-compact.sh` hook dumps into the conversation before compaction:
-
-- Contents of `active.md`
-- List of modified files (git diff)
-- WIP markers in `docs/tasks/`
-- Recovery instructions
-
-The compaction summary should preserve:
-
-- Reference to `production/session-state/active.md`
-- List of files modified and their purpose
-- Architectural decisions and rationale
-- Current task and which step you're on
-- Unresolved blockers or questions
-
----
-
-## General tips
-
-- **Before editing code:** always have the relevant file(s) in context (read them first)
-- **Before modifying a system:** read the system's design/overview doc if one exists
-- **Build after changes:** run `[BUILD_COMMAND]` and check the output — don't skip this
-- **Task docs:** check `docs/tasks/<name>/design.md` for an existing design before implementing
-- **The knowledge-base index:** `wiki/index.md` is the master catalog (if you use the wiki workflow); the session-start context is the auto-loaded cache
+Read directly by default. For substantial independent work or a justified independent review,
+follow `CLAUDE.md` and the relevant pattern in [`subagent-orchestration.md`](./subagent-orchestration.md).
+Do not delegate merely to avoid reading a small file.

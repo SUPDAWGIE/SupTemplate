@@ -31,7 +31,7 @@ The `validate-skill-prefix.sh` hook enforces it: a new `SKILL.md` whose `name:` 
 ```yaml
 ---
 name: skill-name
-description: "Use when the user wants to …"   # A TRIGGER, not a process summary
+description: "<when to open this skill: the situations and phrasings>"   # A TRIGGER, not a process summary
 argument-hint: "[optional arg hint]"
 allowed-tools: Read, Grep, Glob, Write, Edit, Bash
 ---
@@ -64,7 +64,7 @@ When invoked as `/skill-name [arg]`:
 
 ### `description` is a trigger
 
-This is the load-bearing authoring rule: the description answers "should the model open this skill now?" — not "what does it do?". Write it as `Use when the user wants to …`, naming the situations and phrasings that should trigger it. Every process step lives in the **body**, never the description. Full standard: [`.claude/docs/skill-authoring.md`](../../.claude/docs/skill-authoring.md) (also covers test-first authoring).
+This is the load-bearing authoring rule: the description answers "should the model open this skill now?" — not "what does it do?". Name the situations and phrasings that should trigger it (a `Use when …` prefix is fine but not required). Every process step lives in the **body**, never the description. Full standard: [`.claude/docs/skill-authoring.md`](../../.claude/docs/skill-authoring.md) (also covers test-first authoring).
 
 ---
 
@@ -163,7 +163,7 @@ The body can say: "Run `bash .claude/skills/my-skill/helper.sh` to do X."
 
 | Trap | Fix |
 |---|---|
-| Description summarizes process instead of triggering | Rewrite as `Use when the user wants to …` |
+| Description summarizes process instead of triggering | Rewrite it as the situations that should open the skill |
 | Skill does too much (3 jobs in 1) | Split into 3 skills |
 | Skill dumps a long output to conversation | Write to a file instead |
 | Skill asks multiple clarifying questions up front | Batch them or pick sensible defaults |

@@ -52,7 +52,8 @@ Separate the three phases with blank lines. One or two assertions per test; more
 - **Happy path**: the documented behaviour, for the most common input
 - **Boundary values**: empty, single-element, max-size, zero, negative, overflow
 - **Error paths**: invalid input, dependency failure, timeout, permission denied
-- **Regression**: when you fix a bug, add a test that would have caught it
+- **Regression**: when you fix a bug, add a test that would have caught it, pinned RED before the fix when practical
+- **Production cadence**: drive the component as often and in the order the real system does; once-only setup hides defects that only the repeat causes
 
 ### 4. What not to test
 
@@ -78,6 +79,18 @@ A test that fails 1% of the time is worse than no test. When you find one:
 5. **Re-enable** — and watch CI to confirm
 
 Never `sleep(N)` longer to "fix" a flake. That's treating the symptom.
+
+---
+
+## Trustworthy runs
+
+The full doctrine is in `.claude/rules/tests.md`; the parts you apply on every task:
+
+- **Never weaken an assertion** (or widen a tolerance, or skip a case) to make a run pass.
+- **A test must be able to fail on the real input.** One negative fixture per rule; fakes that are simpler or more capable than reality along the tested axis prove nothing; name the comparator for case, whitespace and float tolerance.
+- **"Matched nothing" is not a pass.** Check the selected count; `Ran 0 tests ... OK` and a no-match red both prove nothing.
+- **Run a new test alone first.** A crashing test silences every test after it while the run still looks complete.
+- **Two tiers:** the fast pure-logic tier when shared logic may be affected, the full integration tier for runtime risk or at milestones. Cadence is change-driven, not phase-driven.
 
 ---
 

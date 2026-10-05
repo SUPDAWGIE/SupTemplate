@@ -55,7 +55,7 @@ replace_in_file() {
 # Files we rewrite placeholders in. Add paths here if init misses something.
 file_targets() {
     find \
-        CLAUDE.md README.md START_HERE.md CHANGELOG.md \
+        CLAUDE.md AGENTS.md README.md START_HERE.md CHANGELOG.md \
         .claude wiki memory docs extras \
         -type f \
         \( -name "*.md" -o -name "*.sh" -o -name "*.ps1" -o -name "*.json" -o -name "*.txt" -o -name "*.example" \) \
@@ -153,6 +153,14 @@ fi
 if [ -f "memory/MEMORY.md" ]; then
     # Add a project-name line if it's still a placeholder after substitution
     say "memory/MEMORY.md in place."
+fi
+
+# -----------------------------------------------------------------------------
+# Agent mirrors (.agents/skills, .codex/agents) carry the substituted values too
+# -----------------------------------------------------------------------------
+
+if [ -x "scripts/sync-agent-skills.sh" ] || [ -f "scripts/sync-agent-skills.sh" ]; then
+    bash scripts/sync-agent-skills.sh >/dev/null && say "Regenerated .agents/skills and .codex/agents."
 fi
 
 # -----------------------------------------------------------------------------

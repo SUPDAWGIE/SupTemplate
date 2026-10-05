@@ -1,0 +1,8 @@
+# Project-scoped Codex settings. Keep per-machine values (model choice, MCP URLs with tokens,
+# local paths) in your user config (~/.codex/config.toml), never here.
+
+[agents]
+# A delegate cannot spawn its own delegates; finished agents still count against the
+# thread budget until closed.
+max_threads = 5
+max_depth = 1

@@ -40,13 +40,49 @@ if [ -d "docs/tasks" ]; then
     [ "$TASK_COUNT" -gt 0 ] && echo "In-flight tasks: $TASK_COUNT (in docs/tasks/)"
 fi
 
+# --- Field-report backlog: reports without a `processed:` frontmatter key ---
+# Counts docs/feedback/2*.md (dated reports) lacking a `processed:` line, so the
+# "time for a processing round" threshold fires on its own instead of being remembered.
+# Silent when docs/feedback/ is absent or nothing is pending.
+# Knob: FEEDBACK_ROUND_THRESHOLD (env, default 8). See docs/feedback/README.md.
+FEEDBACK_THRESHOLD="${FEEDBACK_ROUND_THRESHOLD:-8}"
+case "$FEEDBACK_THRESHOLD" in ''|*[!0-9]*) FEEDBACK_THRESHOLD=8 ;; esac
+if [ -d "docs/feedback" ]; then
+    UNPROCESSED=0
+    for f in docs/feedback/2*.md; do
+        [ -e "$f" ] || continue
+        grep -q "^processed:" "$f" 2>/dev/null || UNPROCESSED=$((UNPROCESSED + 1))
+    done
+    if [ "$UNPROCESSED" -ge "$FEEDBACK_THRESHOLD" ]; then
+        echo "Field reports: WARN $UNPROCESSED unprocessed in docs/feedback/ - at/over the threshold ($FEEDBACK_THRESHOLD); time for a processing round."
+    elif [ "$UNPROCESSED" -gt 0 ]; then
+        echo "Field reports: $UNPROCESSED unprocessed in docs/feedback/ (round triggers at $FEEDBACK_THRESHOLD)."
+    fi
+fi
+
+# --- Skill mirror drift: .agents/skills must stay a byte copy of .claude/skills ---
+# Report only - never auto-sync (a sync would overwrite mirror-side work nobody has landed
+# yet). Silent no-op when either directory is absent (projects without a Codex mirror).
+if [ -d ".claude/skills" ] && [ -d ".agents/skills" ]; then
+    DRIFT=$(diff -rq -x __pycache__ .claude/skills .agents/skills 2>/dev/null | wc -l | tr -d ' ')
+    if [ "${DRIFT:-0}" -gt 0 ] 2>/dev/null; then
+        echo "Skill mirror: WARN $DRIFT difference(s) between .claude/skills and .agents/skills; run scripts/sync-agent-skills.sh --check."
+    fi
+fi
+
 # --- Project critical rules ---
 # Replace with YOUR project's must-never-forget rules, or maintain them in a file.
 # Keep it to a handful of one-liners so it stays scannable at session start.
 echo ""
 echo "CRITICAL RULES (never forget these):"
 if [ -f ".claude/critical-rules.txt" ]; then
-    sed 's/^/  - /' ".claude/critical-rules.txt"
+    # Print every non-blank, non-comment line IN FULL (no truncation); strip CR from CRLF files.
+    RULES=$(tr -d '\015' < ".claude/critical-rules.txt" | grep -vE '^[[:space:]]*(#|$)')
+    if [ -n "$RULES" ]; then
+        echo "$RULES" | sed 's/^/  - /'
+    else
+        echo "  (.claude/critical-rules.txt has no active rules - add your project's invariants)"
+    fi
 else
     echo "  (Define your project's critical rules here or in .claude/critical-rules.txt)"
 fi

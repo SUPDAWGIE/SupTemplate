@@ -26,14 +26,14 @@ fi
 
 # --- Files modified this session ---
 # Optional filter for high-churn paths that bloat the compaction dump without
-# value. Default: a harmless placeholder that matches nothing real. Projects
-# with generated file churn (e.g. lockfiles, build/ output, Terraform state,
-# node_modules) can override by editing this regex.
+# value. Default: empty (no filter). Projects with generated file churn (e.g.
+# lockfiles, build/ output, Terraform state, node_modules) set the NOISE_RE env var
+# (e.g. in settings.json "env") or edit the default here.
 #   Example: NOISE_RE='package-lock\.yaml|/build/|\.tfstate|node_modules/'
 echo ""
 echo "## Files Modified (git working tree)"
 
-NOISE_RE='__NOISE_PLACEHOLDER_NEVER_MATCHES__'
+NOISE_RE="${NOISE_RE:-}"
 MAX_LIST=20
 
 summarize_filelist() {

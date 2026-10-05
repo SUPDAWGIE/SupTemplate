@@ -45,7 +45,12 @@ Build output is typically a cascade. The first error is usually the root cause; 
 | **Toolchain** | "requires version X, found Y" | Version-pin or upgrade / downgrade |
 | **Encoding** | "invalid character" in a file that looks fine | BOM or line-ending; add a BOM check to `.claude/hooks/optional/validate-bash.sh` for automatic detection on `git commit` |
 
-### 3. Reproduce locally
+### 3. Reproduce in the failing configuration
+
+Reproduce with the same target, configuration and toolchain that failed. Some failures appear only in
+an optimized / release / shipping configuration (an include or import masked by a precompiled or
+cached unit in debug, test-only code linked into the shipping module), so a green debug build proves
+nothing about them.
 
 If the error is "works on my machine":
 - Fresh clone + clean install
@@ -55,6 +60,7 @@ If the error is "works on my machine":
 ### 4. Fix
 
 - Make the minimal edit that resolves the root cause
+- Use the fastest rebuild that is valid for what changed (incremental for an implementation-only edit; a full rebuild when interfaces, generated code or build configuration changed), and match the binary you verify to the code you changed
 - Re-run the build to confirm — not just the single file, the full `[BUILD_COMMAND]` from `.claude/rules/build.md`
 - If the fix was non-obvious, leave a comment at the fix site explaining why
 
@@ -75,6 +81,7 @@ If the error is "works on my machine":
 - Classify it into one of the seven categories above
 - Propose the smallest fix that resolves the root cause
 - Confirm by re-running the build; don't declare victory from a diff alone
+- Report the build result separately from tests and runtime checks, and say how each was obtained (measured by which command, or inferred)
 - If the error is already a known pattern documented in `wiki/debug/` or `.claude/rules/`, reference the doc
 
 ---

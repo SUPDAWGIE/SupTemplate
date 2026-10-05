@@ -1,6 +1,6 @@
 ---
 name: sup-spec
-description: "Use when the user has an idea but isn't sure which design path it takes, e.g. \"/sup-spec <idea>\", \"help me spec this\", \"where does this go?\". The front door of the dev pipeline: it reads the project context, runs a short interview, and ROUTES to the right starting skill. It writes no design doc itself. For a known greenfield feature go straight to /sup-design-feature; a rework /sup-improve; a bug /sup-diagnose."
+description: "Use when the user has an idea but the path is unclear, e.g. \"/sup-spec <idea>\", \"help me spec this\", \"where does this go?\". Clarifies the idea and routes it; writes no design doc. A known greenfield feature goes to /sup-design-feature, a rework to /sup-improve, a bug to /sup-diagnose."
 argument-hint: "<one-line idea or goal> [--depth easy|medium|hard]"
 allowed-tools: Read, Grep, Glob, AskUserQuestion
 ---
@@ -8,34 +8,38 @@ allowed-tools: Read, Grep, Glob, AskUserQuestion
 When invoked as `/sup-spec <one-line idea>`:
 
 `/sup-spec` is a **thin interview-and-route** skill, the single front door the flow otherwise lacks.
-It is NOT a monolith that runs every phase: the phases are standalone, gated, and `/clear`-separated
-(see [`.claude/docs/development-workflow.md`](../../docs/development-workflow.md)). This skill's whole
-job is to read the context, ask enough to know the SHAPE of the work, and hand off to the one phase
-skill that should start it. **It writes no `design.md`, no fix-plan, nothing.** It picks the entry.
+It is NOT a monolith that runs every phase: the phases are standalone, and a context reset between
+them is optional (see [`.claude/docs/development-workflow.md`](../../docs/development-workflow.md)).
+This skill's whole job is to read the context, ask enough to know the SHAPE of the work, and hand off
+to the one phase skill that should start it. **It writes no `design.md`, no fix-plan, nothing.** It
+picks the entry.
 
 ## Phase 1: Read context FIRST (the read-context-then-interview inversion)
 
 Before asking anything, load the ground so every question is anchored in a real constraint (a mature
-codebase's best questions are context-grounded, not idea-only):
+codebase's best questions are context-grounded, not idea-only).
 
-1. Read the project's context anchor if present (e.g. `wiki/index.md`, a top-level README, or `production/session-state/active.md`).
-2. From the idea, guess the affected area(s) and read the relevant domain index / module docs. If unclear, skim the project map to find them.
-3. Skim `docs/tasks/` and any roadmap for an adjacent or in-flight feature this idea overlaps (so you route a rework to `/sup-improve`, not a greenfield design).
+Read the relevant system page or the current implementation. Use the wiki index (or semantic
+retrieval, when the project has it) only when the owning system is unclear. Check adjacent
+`docs/tasks/` records only when an overlap is plausible (so a rework routes to `/sup-improve`, not a
+greenfield design). Do not preload every index, the roadmap or recent-context caches for every idea.
 
 Capture the user's idea **verbatim** as the immutable baseline; do not paraphrase it into your own guess.
 
-## Phase 2: Resolve the depth dial (the opening question)
+## Phase 2: Resolve the depth dial
 
 Resolve the interview-depth level per [`.claude/docs/interview-depth.md`](../../docs/interview-depth.md):
-if `--depth=` was passed, use it silently; else ask ONE opening `AskUserQuestion` (phrased per
-[`.claude/docs/ask-style.md`](../../docs/ask-style.md), default medium). State what the level will do
-to the run. This level is passed through to whichever skill you route to (`--depth=<level>`).
+if `--depth=` was passed, use it silently; otherwise use medium unless the preference materially
+changes the work and is unclear. Ask only then, with one `AskUserQuestion` phrased per
+[`.claude/docs/ask-style.md`](../../docs/ask-style.md), and state what the level will do to the run.
+This level is passed through to whichever skill you route to (`--depth=<level>`).
 
 ## Phase 3: Interview to find the shape (short, grounded)
 
-Ask the minimum that disambiguates the ROUTE (not the full design, that's the routed skill's job). One
-question at a time, each grounded in a loaded constraint, each via `AskUserQuestion` with glossed
-options. You are deciding among five shapes:
+Ask the minimum that disambiguates the ROUTE (not the full design, that's the routed skill's job). Skip
+any question the user or the loaded evidence already answers. One question at a time, each grounded in
+a loaded constraint, each via `AskUserQuestion` with glossed options. You are deciding among five
+shapes:
 
 - **Greenfield feature** — a system that does not exist yet.
 - **Rework / extension** — an existing system gains or changes behavior (you found its `design.md` / doc in Phase 1).
@@ -55,22 +59,26 @@ Announce the chosen route in one line, then hand off by instructing the user / r
 | Shape | Route to | Why |
 |---|---|---|
 | Greenfield feature | `/sup-design-feature <name> --depth=<level>` | the design spine |
-| Rework / extension | `/sup-improve <feature + goal> --depth=<level>` | mandatory context preload, investigate-before-change |
+| Rework / extension | `/sup-improve <feature + goal> --depth=<level>` | relevant context, investigate-before-change |
 | Bug / suspicious behavior | `/sup-diagnose <behavior>` | spec-first, plan-only or land-it |
 | Standard content item | your project's scaffold skill (this template ships none) | the small-item implement endpoint |
-| Trivial mechanical edit | just do it, then `/sup-build` + `/sup-commit` | no spec |
+| Trivial mechanical edit | make the authorized edit and run the relevant checks; commit only when requested | no spec |
 
-If the route is non-trivial, remind the user that the routed skill STOPS for approval before any
-implementation, and that a `/clear` is appropriate before entering it (the next phase re-reads from
-disk, per the file-is-memory discipline).
+When the user asked for end-to-end delivery rather than a design stop, `/sup-autopilot` carries the
+routed lane. Honor the routed skill's plan-only boundary and semi-mode design approval, and preserve
+any implementation authorization the user already gave; do not ask for it again. A `/clear` before
+the next phase is optional, worth it when context pressure warrants a handoff (the next phase
+re-reads from disk).
 
 ## Rules
 
 - **Route, don't build.** This skill produces no `design.md`. If you find yourself writing design
   sections or calling a phase skill's internals, stop — you have drifted into the routed skill's job.
-- **Context before questions.** Always read the project context anchor + the relevant domain index
-  before the first question. An ungrounded interview asks generic questions and misses the constraints
-  where the valuable decisions live.
+- **Context before questions.** Read only what grounds the material unknowns. An ungrounded interview
+  asks generic questions and misses the constraints where the valuable decisions live; an
+  over-loaded one burns context on pages the idea never touches.
+- **No question quota.** Ask only what changes the route; skip what the user or the evidence already
+  settled.
 - **Capture the idea verbatim.** Persist the user's one-liner as given; the routed skill deep-dives
   from that baseline, not from your reconstruction.
 - **One question at a time**, each glossed and explained per `ask-style.md`. Depth tunes the count,

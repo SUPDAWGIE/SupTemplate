@@ -7,33 +7,92 @@ live in `.claude/docs/`. Read the indices, never snapshot rosters here (they dri
 
 ---
 
-## Reading order (always)
+## Read for the task
 
-1. **`.claude/critical-rules.txt`** — the always-on invariants (also printed by the session-start hook).
-2. **`.claude/docs/context-management.md`** — the "file is the memory" discipline: session-state, context budgets, incremental writing.
-3. **`production/session-state/active.md`** — the live session anchor. Check it for work in progress.
-4. **`wiki/index.md`** — master catalog for the durable knowledge base (if the wiki workflow is enabled).
-5. **The task doc you're about to touch** — `docs/tasks/<name>/` for working docs, or the relevant `wiki/` domain page.
+Use the smallest relevant source set. Do not load an index, a hot cache and a domain page as a
+compulsory sequence.
 
----
+| Need | Source |
+|---|---|
+| Exact symbol, filename or local edit | Search the named source directly; read nearby code and applicable rules |
+| Project decision or an unfamiliar system | `wiki/index.md` and the relevant domain page (or semantic retrieval, if the `ask-vault` extra is enabled); verify runtime claims in code |
+| Recent context or task resumption | The task's record in `docs/tasks/<name>/`; `production/session-state/active.md` only when it belongs to this task |
+| Feature/design or a multi-step improvement | Relevant sections of [`.claude/docs/development-workflow.md`](.claude/docs/development-workflow.md) |
 
-## The development flow
+The always-on invariants live in `.claude/critical-rules.txt` (printed by the session-start hook).
+Before writing, read the `.claude/rules/*.md` whose `paths:` match the output. Claude Code loads
+scoped rules automatically; other clients (see `AGENTS.md`) must read them explicitly. Do not reread
+unchanged rules already available in the session.
 
-`/sup-spec <idea>` is the front door: it reads context, runs a short interview, and routes to the right
-phase skill (`/sup-design-feature`, `/sup-improve`, `/sup-diagnose`, `/sup-design-review`). The full gated pipeline
-(read → interview → design → clarify → contract → task-map → implement → review → ship) and its two
-knobs (ceremony + interview-depth) are documented in
-[`.claude/docs/development-workflow.md`](.claude/docs/development-workflow.md).
+## Completion and authorization
 
----
+Agree or infer the deliverable and its verification boundary from the request. Carry authorized
+work through implementation, relevant checks, repair of failures caused by the change, and an honest
+completion report. Existing approval persists; do not ask again at each edit, retry or safe local
+check. A request for a plan or discussion ends at that artifact; it does not authorize
+implementation.
 
-## Scoped rules (auto-loaded by path)
+Ask when a missing decision changes scope or intent, or when an action exceeds authorization.
+Preserve other tasks' work. Publishing (push, release, deploy), destructive loss of someone else's
+uncommitted work, history rewrites and persisted-data/schema version changes require explicit
+authorization. A permission denial of a destructive command is project policy, not a glitch: never
+route around it through another shell, alias or tool; report it and ask. Owner taste approval stays
+distinct from technical validation.
 
-Coding standards live in `.claude/rules/*.md`. Claude Code auto-discovers them every session and
-`paths:`-scopes each, so a rule loads only when you touch a matching file. **No `@`-import needed.**
-See the roster and their scopes by listing `.claude/rules/`. The exception is the always-on
-invariants in `.claude/critical-rules.txt`, which apply on every change even when no path-scoped rule
-matches.
+## Execution and model selection
+
+Work in the existing checkout and current branch unless the owner asks for a branch or worktree.
+Parallel sessions on one checkout share the working tree and the git index: follow the git
+invariants in `.claude/critical-rules.txt`.
+
+Work directly by default. Delegate a substantial independent track that can run alongside useful
+local work, or a justified independent review. A deterministic script beats an agent for mechanical
+batches. Do not create an agent per phase or enforce a reviewer count.
+
+Independent review is required for high-risk changes (persisted state, concurrency, cross-system
+contracts), program-sized designs and explicitly requested deep review. Choose the reviewer for the
+failure mode; add another only for an uncovered risk. Keep the blind-acceptance check for
+substantial multi-step deliveries. Ordinary low-risk work gets a focused self-review.
+
+Keep the owner's selected model and effort for the main session. For delegation, prefer a
+lower-cost capable model for bounded implementation with clear acceptance criteria, and a stronger
+one for ambiguous decisions, hard diagnosis or high-risk review. Resolve concrete model IDs from the
+current host, not names embedded in shared skills. `crew: light | standard | heavy` describes
+workload intent, not a model pin or an agent count. For actual delegation read the relevant pattern
+in [`.claude/docs/subagent-orchestration.md`](.claude/docs/subagent-orchestration.md).
+
+## Verification
+
+Choose checks that can observe the changed behavior: build `[BUILD_COMMAND]` and run the affected
+tests (`[TEST_COMMAND]`) for code; check references, metadata and realistic behavior for
+docs/config. Never weaken a check to conceal a failure. Repeat a check only when changes, failures
+or unresolved risks invalidate earlier evidence, not because a phase ended. Report build, automated
+tests, runtime checks and owner-only validation separately.
+
+A number or mechanism claim given to the owner, a brief or a record says how it was obtained:
+**measured** (by what, when), **inherited** (from where) or **inferred**.
+
+## Project knowledge and artifacts
+
+- `docs/tasks/<name>/` holds a task's brief, design, plan and handoffs; one coherent record, not
+  duplicate ledgers. Rules: [`docs/README.md`](docs/README.md), `.claude/rules/repo-layout.md`.
+- `wiki/` holds durable knowledge. Fold durable outcomes into their owning page and archive closed
+  task records under `docs/_archive/tasks/`.
+- When tooling, workflow or verification friction causes retries, blocks evidence or needs a
+  workaround, file one short report in `docs/feedback/` at task completion
+  ([`docs/feedback/README.md`](docs/feedback/README.md)). Routine successful work needs none.
+- `.claude/skills/` is canonical; `.agents/skills/` is its byte-for-byte mirror for other clients.
+  After editing a skill run `scripts/sync-agent-skills.sh` (or `.ps1`), then `--check`.
+- Notes carry `type`, `status`, `created`, `updated`, `tags` frontmatter. **No em dashes** in wiki
+  content.
+
+## Several PCs and users
+
+When several people or PCs work in separate clones, Git is all they share. Never commit a
+per-machine value (install paths, credentials, personal agent settings, generated IDE files): use
+environment variables and ignored files. A change to a machine contract (a tool location, a
+required version) keeps the old behavior working or fails with the exact fix, and gets a line in
+the change log of [`.claude/docs/multi-pc-workflow.md`](.claude/docs/multi-pc-workflow.md).
 
 ---
 
@@ -44,42 +103,32 @@ matches.
 - **Tests:** `[TEST_COMMAND]` (see `.claude/rules/tests.md`)
 - **Log prefix:** `[LOG_CATEGORY_PREFIX]` — namespace all loggers with it.
 - **Commits:** conventional-commit style (see `.claude/rules/commits.md`).
-- **Repo layout:** working docs in `docs/` (task-first), durable knowledge in `wiki/`, gitignored scratch in `production/` (see `.claude/rules/repo-layout.md` and `docs/README.md`).
-- **No em dashes** in wiki content: use periods, commas, colons, parentheses.
+- **Repo layout:** working docs in `docs/` (task-first), durable knowledge in `wiki/`, gitignored scratch in `production/`.
 
----
+## The development flow
 
-## Agents & skills
+`/sup-spec <idea>` resolves an unclear request and routes it (`/sup-design-feature`,
+`/sup-improve`, `/sup-diagnose`, `/sup-design-review`). `/sup-autopilot [full|semi|manual]` carries
+a task end to end and only changes the approval cadence. The lifecycle is
+[`.claude/docs/development-workflow.md`](.claude/docs/development-workflow.md); read the sections
+the task needs.
 
-- **Agents** — `.claude/agents/` ([`_index.md`](.claude/agents/_index.md) is canonical). Dispatch via the `Agent` tool with `subagent_type: <name>`. Add domain specialists by copying `_template.md`.
-- **Skills** — `.claude/skills/` ([`README.md`](.claude/skills/README.md) is canonical). Invoke as slash commands (`/sup-spec`, `/sup-design-feature`, `/sup-build`, `/sup-commit`, …). Skills carry the `sup-` prefix by default (`[SKILL_PREFIX]`, set at init).
-- **Hooks** — `.claude/hooks/`, wired in `.claude/settings.json` ([`.claude/docs/hooks-reference.md`](.claude/docs/hooks-reference.md)).
-- **Reference docs** — `.claude/docs/` ([`README.md`](.claude/docs/README.md) indexes them): the question-engine spine, the dev-flow doctrine, and infra references.
+## Agents, skills, hooks
 
----
+- **Agents:** `.claude/agents/` ([`_index.md`](.claude/agents/_index.md)). Add domain specialists by copying `_template.md`.
+- **Skills:** `.claude/skills/` ([`README.md`](.claude/skills/README.md)). Prefix `[SKILL_PREFIX]` (default `sup-`).
+- **Hooks:** `.claude/hooks/`, wired in `.claude/settings.json` ([`hooks-reference.md`](.claude/docs/hooks-reference.md)).
+- **Reference docs:** `.claude/docs/` ([`README.md`](.claude/docs/README.md)).
+- **Other clients:** [`AGENTS.md`](AGENTS.md), `.agents/skills/`, `.codex/` ([`.codex/README.md`](.codex/README.md)).
 
-## Session workflow
+## Context and resumption
 
-1. The SessionStart hook prints a briefing (branch, recent commits, WIP tasks, critical rules, session state).
-2. Read `production/session-state/active.md` if work is in progress.
-3. Work the task; update `active.md` at each milestone (a decision made, a file created, tests run). It is capped at 24 KB and auto-trimmed on start / per turn (`trim-active-state.sh`), archiving any overflow to `production/session-logs/` — append freely, never hand-prune it.
-4. The Stop hook (`session-stop.sh`) archives state to `production/session-logs/` each turn — there is deliberately no SessionEnd hook (it silently fails on hard-kill / window-close).
-5. Near the context limit, the PreCompact hook dumps critical state so compaction preserves it.
-
+Keep a long task's decisions, evidence and next action in its `docs/tasks/<name>/` record at
+meaningful milestones. At a useful boundary prepare a handoff with `/sup-handoff`; the owner decides
+whether to start a fresh session. Details: [`.claude/docs/context-management.md`](.claude/docs/context-management.md).
 Persistent per-project memory lives in the user-scoped Claude directory (see `memory/README.md`).
-
----
 
 ## Opt-in extras
 
-See [`extras/README.md`](extras/README.md): the Obsidian wiki plugin, the shadow-branch commit
-workflow, MCP server wiring. Enable with `./scripts/enable-extra.sh <name>`.
-
----
-
-## When in doubt
-
-- Prefer reading current files over assuming from memory.
-- Update `production/session-state/active.md` at each milestone.
-- Don't add features, refactors, or abstractions beyond what the task requires.
-- Ask one focused question when ambiguous; don't enumerate options unless asked.
+See [`extras/README.md`](extras/README.md) (Obsidian wiki plugin, shadow-branch commits, MCP wiring,
+semantic vault search, run dashboard). Enable with `./scripts/enable-extra.sh <name>`.

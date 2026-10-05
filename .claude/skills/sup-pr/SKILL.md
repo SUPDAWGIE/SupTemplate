@@ -22,7 +22,7 @@ git diff --stat <base>...HEAD              # shape of the diff
 ```
 
 - If current branch equals base, report and exit
-- If uncommitted changes exist, ask the user: commit first, stash, or proceed with only committed changes
+- If uncommitted changes exist, ask the user: commit this task's files first (`/sup-commit`), or proceed with only committed changes. Never `git stash` or discard them: in a shared checkout they may belong to another session
 - If zero commits ahead, report and exit
 
 ## Phase 3: Read the full diff
@@ -60,7 +60,8 @@ Short, imperative, conventional-commit flavour matching the repo's commit style:
 <none, or list them>
 
 ## Test plan
-- [ ] <specific thing to verify — usually: [BUILD_COMMAND] passes, [TEST_COMMAND] passes, manual smoke test>
+- [x] <check already run, with its result — e.g. [BUILD_COMMAND] passes, [TEST_COMMAND] <filter>: N passed>
+- [ ] <check still to do — e.g. manual smoke test, owner-only check>
 
 ## Rollback
 <how to revert if this goes wrong — usually: git revert <sha>, or disable feature flag>
@@ -74,7 +75,9 @@ set with `git log --grep Spec <base>..HEAD` and list them under **Related**.
 
 ## Phase 5: Confirm and open
 
-Show the draft to the user. On confirmation:
+Pushing and opening a PR is publishing, a separate authorization from committing. Show the draft
+to the user and get an explicit yes for this push + PR (an earlier approval to commit does not
+cover it). On confirmation:
 
 ```bash
 # Push the branch if needed
@@ -100,7 +103,7 @@ If `gh` isn't installed, print the title+body and direct the user to open the PR
 
 - **No force-push.** If the branch has been pushed and needs changes, amend locally and use `git push --force-with-lease` only if the user confirms
 - **No secrets.** Scan the diff for credentials before drafting
-- **Honest test plan.** Don't generate plausible-sounding test items; base them on the actual diff. Always include `[BUILD_COMMAND]` + `[TEST_COMMAND]` as verification if any code changed
+- **Honest test plan.** Don't generate plausible-sounding test items; base them on the actual diff. Tick only checks that actually ran, with their result; build, automated tests, runtime checks and owner-only checks are separate items, and an owner-only check is never ticked on their behalf. Always include `[BUILD_COMMAND]` + `[TEST_COMMAND]` as verification if any code changed
 - **Link the design doc.** If there's a `docs/tasks/<name>/design.md`, link it in "Related"
 - **Match commit style.** The PR title should match the conventional-commit format used in the repo
 - **Respect protected-branch warnings.** If a push hook warns about the target branch, heed it

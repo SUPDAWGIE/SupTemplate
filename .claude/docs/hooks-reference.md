@@ -10,11 +10,11 @@ Hooks are configured in `.claude/settings.json` and fire automatically at specif
 
 | Hook | Event | Trigger | Action |
 |---|---|---|---|
-| `session-start.sh` | `SessionStart` | Session begins | Trims active.md to a small checkpoint (trim-on-read), then prints git context, code health, critical rules, previews active session state, bootstraps the state file if missing |
-| `pre-compact.sh` | `PreCompact` | Context compression | Dumps session state, modified files (with optional noise filter), WIP docs, recovery instructions into the conversation |
-| `session-stop.sh` | `Stop` | Claude turn ends | Archives active.md to session log, caps active.md at 24 KB (per-turn safety net), records recent git activity, rotates `session-log.md` at 1 MB |
+| `session-start.sh` | `SessionStart` | Session begins | Trims active.md to a small checkpoint (trim-on-read), then prints git context, code health, a field-report backlog warning (`docs/feedback/2*.md` lacking `processed:`; threshold env knob `FEEDBACK_ROUND_THRESHOLD`, default 8), a skill-mirror drift warning (`.agents/skills` vs `.claude/skills`; report-only, silent when `.agents/skills` is absent), critical rules, previews active session state, bootstraps the state file if missing |
+| `pre-compact.sh` | `PreCompact` | Context compression | Dumps session state, modified files (with optional noise filter, env `NOISE_RE`), WIP docs, recovery instructions into the conversation |
+| `session-stop.sh` | `Stop` | Claude turn ends | Archives active.md to session log (once per session ID; 60 s debounce when stdin carries no ID), caps active.md at 24 KB (per-turn safety net, runs even on a duplicate Stop), records recent git activity, rotates `session-log.md` at 1 MB (env `SESSION_LOG_ROTATE_BYTES`). Optional churn filter via env `NOISE_RE` (default none) |
 | `trim-active-state.sh` | (helper) | Called by `session-start.sh` + `session-stop.sh` | Caps `active.md` at 24 KB. On overflow, archives the full file losslessly to `production/session-logs/active-archive.YYYY-MM.md`, then rewrites active.md to its skeleton (STATUS block + the single newest `>>>` pointer + empty section headers). Fast-path no-op when the file is already small; `mkdir` mutex serializes parallel sessions |
-| `log-agent.sh` | `SubagentStop` | Subagent finishes | Audit trail of subagent invocations with timestamps; rotates `agent-audit.log` at 1 MB |
+| `log-agent.sh` | `SubagentStop` | Subagent finishes | Audit trail of subagent invocations with timestamps (identity parsed from top-level, `tool_input` or `params` keys, jq or grep fallback; raw payload kept in `agent-audit-raw.log` when it stays `unknown`); rotates `agent-audit.log` at 1 MB |
 | `log-skill.sh` | `PreToolUse` (Skill) + `UserPromptSubmit` | Skill invoked / `/slash` typed | Skill-usage telemetry to `production/session-logs/skill-usage.log`; scopes to `[SKILL_PREFIX]` when set |
 | `validate-bash.sh` | `PreToolUse` (Bash) | `git commit` / `git push` | Git safety: warns on possible secrets, force-push, and push to protected branches |
 | `validate-skill-prefix.sh` | `PostToolUse` (Edit / MultiEdit / Write) | A `SKILL.md` is written | Nudges when a skill `name:` lacks the `sup-` prefix (the default). No-ops when the prefix is set empty |
@@ -33,6 +33,17 @@ long session. It is the single source of truth for the active.md cap.
 | `notify-build-done.sh` | `PostToolUse` (Bash) | Configured build / test commands complete | Windows desktop toast on completion. Default matches nothing (no-op); set `BUILD_COMMANDS` or edit the regex. Windows-only |
 
 `optional/` also carries fuller variants of some default hooks (e.g. a full-fat `claude-checkpoint.sh` and `validate-bash.sh`). Enable any opt-in hook by wiring it into `settings.json` (the `extras/` walkthroughs do this for you).
+
+### Hook env knobs
+
+Set in `settings.json` `"env"` (project-wide) or the shell (per user). Every default is a safe no-op.
+
+| Knob | Hook | Default | Effect |
+|---|---|---|---|
+| `FEEDBACK_ROUND_THRESHOLD` | `session-start.sh` | `8` | Unprocessed `docs/feedback/2*.md` count at which the banner switches to a WARN |
+| `NOISE_RE` | `session-stop.sh`, `pre-compact.sh` | empty | ERE of high-churn paths to hide from file lists |
+| `SESSION_LOG_ROTATE_BYTES` | `session-stop.sh` | `1048576` | Size at which `session-log.md` rolls into a monthly archive |
+| `BUILD_COMMANDS` | `optional/notify-build-done.sh` | `^$` | ERE of commands that trigger a toast |
 
 ---
 
@@ -123,7 +134,8 @@ Fires on system notifications (tool rejection, idle timeout). Rarely used by pro
 8. **Early-exit expensive work.** If a PostToolUse hook does git operations, check `tool_input.file_path` extension first and skip if not applicable. `claude-shadow-commit.sh` saves ~3s/call doing this
 9. **Prefer targeted operations over `-A`/`-a` walks.** Single-file `git add -- <path>` is ~20x faster than `git add -A <pathspec>` on a large repo
 10. **Consolidate matchers** when possible. Two separate hooks on the same matcher (e.g. two PreToolUse scripts on Bash) each pay a bash startup; merge them into one script if they share the same stdin parse. `validate-bash.sh` merged `validate-commit.sh` + `validate-push.sh` to save ~220 ms per Bash tool call
-11. **Log rotation.** Hooks that append to a file (`session-stop.sh`, `log-agent.sh`) check the file size up-front and roll over at 1 MB into a monthly archive (`$name.YYYY-MM.log`). Keeps grep / shadow-commit / statusline fast as the project ages
+11. **Per-turn hooks must be idempotent.** `Stop` fires every turn, not once per session. `session-stop.sh` dedupes on `session_id` (60 s debounce fallback) so the session log does not collect duplicate blocks, while cheap bounding work (the active.md cap) still runs each turn
+12. **Log rotation.** Hooks that append to a file (`session-stop.sh`, `log-agent.sh`) check the file size up-front and roll over at 1 MB into a monthly archive (`$name.YYYY-MM.log`). Keeps grep / shadow-commit / statusline fast as the project ages
 
 ---
 

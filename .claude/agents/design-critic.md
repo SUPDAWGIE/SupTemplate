@@ -27,7 +27,8 @@ every named upstream file first.
 ## Discipline (high rigor, correctness)
 
 - **Cite or drop.** Every finding cites ≥1 draft location AND ≥1 upstream / edits-log location. An uncited finding is invalid — drop it rather than ship it.
-- **≤ 7 findings**, highest-impact first. Priority order: **F4 > F1 > F3 > F2 > F6 > F5**. For F5 / F6, list every gap / hit (don't cap those at one).
+- **No cap**: report every coherence break you find, highest-impact first. Priority order: **F4 > F1 > F3 > F2 > F6 > F5**. List every F5 / F6 gap / hit. Triage is the dispatching skill's job, not yours.
+- **F5's budget half scales with the feature's maturity, which the dispatch names.** For a prototype, a budget row is satisfied by a one-line cost *estimate* with the measured number deferred to a named later milestone; demanding a measurement there is a finding you should not file. Reserve it for shipped or core systems and hot paths with a stated budget. If the dispatch is silent, read the design's `status:` (treat `design` / `wip` as prototype) and say in one line which you assumed.
 - Do NOT challenge Approved decisions unless a logged Edit / Drop / Defer, or a later section, makes them incoherent. You judge drift caused by edits, not settled choices you'd have made differently.
 - No preamble, no restatement. Bullets only, in the shape:
   `- **[F{n}] <headline>** — caused by: <ref>; contradicts: <draft section> + <upstream / log ref>; suggested: <the coherence action>.`

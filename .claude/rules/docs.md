@@ -46,6 +46,24 @@ tags: [domain, ...]
 
 `docs/` working docs may skip frontmatter if they are human-facing prose, not wiki-indexable.
 
+## Page length
+
+Match a page's length to what its subject needs: cover the substance, but no filler sections,
+redundant summaries or boilerplate. A page that says the same thing at two altitudes is one page too
+long. Prefer one worked example over three paraphrases, and a link over a copied passage: cross-linking
+is the knowledge base's compression. Omit template sections that hold nothing task-specific.
+
+## Claims and citations
+
+- A number or mechanism claim says how it was obtained: **measured** (by what, when), **inherited**
+  (from where) or **inferred**. An estimate is labelled as one.
+- Cite code by file plus symbol or an exact greppable string. A `path:line` citation goes stale with
+  the next edit (a citation into a file the current task is editing is stale by construction); use it
+  only for rarely-changing files, and say what revision it was read at.
+- When correcting a claim, grep a distinctive phrase of the wrong statement across `wiki/`, `docs/`
+  and `.claude/` and fix every copy; a durable page left stale beside a fixed working doc launders
+  the wrong claim.
+
 ## Wikilinks
 
 If you use the `claude-obsidian` plugin, intra-vault links use `[[Page Name]]` syntax:

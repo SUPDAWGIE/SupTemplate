@@ -6,6 +6,15 @@
 > context coherence critic ([`../agents/design-critic.md`](../agents/design-critic.md)) consumes the
 > edits-log this loop produces.
 
+## When to use this protocol
+
+Use the section-by-section protocol below only when the owner explicitly asks for that style of
+interactive design review. It is not a required stage for ordinary design work or full
+`/sup-autopilot`. Otherwise resolve material unknowns directly under `CLAUDE.md` and
+[`interview-depth.md`](./interview-depth.md), honor prior approval, and persist at meaningful
+milestones. The section cadence below applies only inside the chosen sitting; it adds no approval or
+commit gates to the wider task.
+
 ## What it is
 
 The Socratic loop is a structured dialogue with the owner over each **section / group** of the

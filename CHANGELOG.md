@@ -11,6 +11,160 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.3.0-alpha] — 2026-10-05
+
+Harvest of the source project's `.claude/` evolution from 2026-07-20 to 2026-10-05, plus first-class
+support for Codex and other `AGENTS.md` clients. The doctrine shift underneath: read the smallest
+relevant source set, size ceremony by risk, keep existing approval, review independently only where
+the risk calls for it, and say how every claim was obtained.
+
+### Added
+
+- **`/sup-autopilot`** — carries a task through design, implementation and verification in
+  `full` / `semi` / `manual` mode. It changes approval cadence only; reading, delegation, model and
+  verification policy stay in `CLAUDE.md`. Repair-handoff and resume rules included.
+- **Codex / `AGENTS.md` parity.** `AGENTS.md` is a portable entry point that points at `CLAUDE.md`
+  and tells other clients to read the path-scoped rules explicitly. `scripts/sync-agent-skills.sh`
+  (+ `.ps1` twin, byte-identical output) mirrors `.claude/skills/` into `.agents/skills/` and
+  generates `.codex/agents/*.toml` from `.claude/agents/*.md`; `--check` reports drift. `init`
+  regenerates both mirrors after substitution. `.codex/config.toml` sets agent thread limits;
+  `.codex/README.md` explains why no Codex hooks ship (bare `bash` resolves to WSL on Windows, and
+  hook execution on Codex Desktop was never verified).
+- **Field-report channel** `docs/feedback/README.md`: file one short report when friction cost
+  retries; processing rounds at a threshold, refute-first discipline, rules-corpus weight check.
+  The session-start banner counts unprocessed reports (`FEEDBACK_ROUND_THRESHOLD`, default 8).
+- **`.claude/docs/multi-pc-workflow.md`** — several PCs or people on separate clones: what Git
+  shares, per-PC values, daily routine, machine-contract change log.
+- **Run-dashboard extra** (`extras/run-dashboard.md`, `extras/run-dashboard/`): a static,
+  stdlib-only live view of a long run with per-run IDs (`RUN_DASHBOARD_ID`), served over http;
+  60 unit tests.
+- **Optional `/sup-claude-checkpoint-doctor`** — diagnoses the checkpoint hook and stale
+  file-history data (sandboxed `HOME` in its tests).
+- **`ELI5` output style** (language-neutral, optional).
+
+### Changed
+
+- **`CLAUDE.md`** restructured around the source project's compact policy: *Read for the task*
+  table, *Completion and authorization*, *Execution and model selection* (capability-based model
+  choice, `crew` = workload intent), *Verification* (with measured / inherited / inferred
+  provenance), *Project knowledge*, *Several PCs and users*.
+- **`.claude/critical-rules.txt`** now ships two enabled generic invariants: commit by exact
+  pathspec on the commit itself, and no stash or bulk discard in a shared checkout.
+- **Docs:** `development-workflow.md` (risk-sized lifecycle, brief + requirement manifest, blind
+  acceptance, evidence-by-change table), `context-management.md` (proactive handoff points,
+  `active.md` optional and ownership-checked), `subagent-orchestration.md` (2.5 → 12 KB: delegation
+  gate, briefs, disjoint outputs, repair handoffs, cold-read, model by capability),
+  `ask-style.md` and `interview-depth.md` (compacted: no quotas, no depth question by default),
+  `socratic-loop.md`, `skill-authoring.md`, `hooks-reference.md`, `template-backport.md` (new
+  guardrail rows: policy sections, critical rules, generated mirrors, feedback channel, tooling as
+  extras; pathspec commit step).
+- **Skills:** `sup-spec`, `sup-design-feature`, `sup-improve`, `sup-diagnose`, `sup-design-review`,
+  `sup-code-review`, `sup-commit`, `sup-build`, `sup-test`, `sup-pr`, `sup-handoff` and
+  `optional/sup-hook-check` merged with the source project's generic improvements (requirement
+  manifests, risk-chosen reviewers, pathspec-on-commit and `index.lock` handling, zero tests run is
+  not a pass, proactive handoffs). `sup-template-sync` no longer demands a clean tree (it refuses
+  only when a file it must change is dirty), commits by pathspec on the commit, and regenerates the
+  agent mirrors.
+- **Agents:** all six generic agents plus `_index.md`, `README.md`, `_template.md`: body
+  structure (Responsibility / Context / Deliverable / Constraints), `inherit` by default, no
+  hard-coded model IDs, no minimum review panel.
+- **Rules:** `docs.md` (page length, claims and citations), `repo-layout.md` (working-doc length),
+  `tests.md` (two tiers, RED before fix, never weaken, "matched nothing" is not a pass).
+- **Hooks:** `session-start.sh` (feedback count, skill-mirror drift, critical rules printed in
+  full without comments), `session-stop.sh` (per-session dedupe with a `jq`-free fallback,
+  `NOISE_RE` and `SESSION_LOG_ROTATE_BYTES` knobs, fixed an always-false header check),
+  `pre-compact.sh` (`NOISE_RE` knob), `log-agent.sh` (wider agent-identity lookup, raw-payload log
+  when unknown).
+- `init.sh`, `init.ps1` and `scripts/find-placeholders.sh` include `AGENTS.md`;
+  `scripts/enable-extra.sh` lists `run-dashboard`; `README.md`, `docs/README.md`,
+  `docs/guide/customizing-skills.md`, `extras/README.md`, `.claude/output-styles/terse.md` updated
+  to match.
+
+### Not ported (stays in the source project)
+
+Engine and editor tooling with its lease, the work-claims registry (engine-coupled; its generic part
+landed as the git invariants), domain skills and specialists, `sup-vision` (external API),
+`sup-video-review`, `sup-scripts-audit`, `context-audit`, Codex hooks.
+
+### Files
+
+- `AGENTS.md` — new
+- `.codex/README.md` — new
+- `.codex/config.toml` — new
+- `.codex/agents/*.toml` — new (generated by `scripts/sync-agent-skills.sh`; regenerate, never merge)
+- `.agents/skills/**` — new (generated mirror of `.claude/skills/`; regenerate, never merge)
+- `scripts/sync-agent-skills.sh` — new
+- `scripts/sync-agent-skills.ps1` — new
+- `.claude/skills/sup-autopilot/SKILL.md` — new
+- `.claude/skills/optional/sup-claude-checkpoint-doctor/SKILL.md` — new
+- `.claude/docs/multi-pc-workflow.md` — new
+- `.claude/output-styles/ELI5.md` — new
+- `docs/feedback/README.md` — new
+- `extras/run-dashboard.md` — new
+- `extras/run-dashboard/README.md` — new
+- `extras/run-dashboard/run_state.py` — new
+- `extras/run-dashboard/dashboard.html` — new
+- `extras/run-dashboard/index.html` — new
+- `extras/run-dashboard/tests/test_run_dashboard.py` — new
+- `CLAUDE.md` — modified
+- `README.md` — modified
+- `.claude/critical-rules.txt` — modified (header + two generic rules; on forward-port ADD the two git lines, never overwrite the project's own rules)
+- `.claude/agents/README.md` — modified
+- `.claude/agents/_index.md` — modified
+- `.claude/agents/_template.md` — modified
+- `.claude/agents/build-debugger.md` — modified
+- `.claude/agents/design-clarifier.md` — modified
+- `.claude/agents/design-critic.md` — modified
+- `.claude/agents/llm-ai-specialist.md` — modified
+- `.claude/agents/software-architect.md` — modified
+- `.claude/agents/test-automation.md` — modified
+- `.claude/docs/README.md` — modified
+- `.claude/docs/ask-style.md` — modified
+- `.claude/docs/context-management.md` — modified
+- `.claude/docs/development-workflow.md` — modified
+- `.claude/docs/hooks-reference.md` — modified
+- `.claude/docs/interview-depth.md` — modified
+- `.claude/docs/skill-authoring.md` — modified
+- `.claude/docs/socratic-loop.md` — modified
+- `.claude/docs/subagent-orchestration.md` — modified
+- `.claude/docs/template-backport.md` — modified
+- `.claude/hooks/log-agent.sh` — modified
+- `.claude/hooks/pre-compact.sh` — modified
+- `.claude/hooks/session-start.sh` — modified
+- `.claude/hooks/session-stop.sh` — modified
+- `.claude/output-styles/terse.md` — modified
+- `.claude/rules/docs.md` — modified
+- `.claude/rules/repo-layout.md` — modified
+- `.claude/rules/tests.md` — modified
+- `.claude/skills/README.md` — modified
+- `.claude/skills/optional/sup-hook-check/SKILL.md` — modified
+- `.claude/skills/sup-build/SKILL.md` — modified
+- `.claude/skills/sup-code-review/SKILL.md` — modified
+- `.claude/skills/sup-commit/SKILL.md` — modified
+- `.claude/skills/sup-design-feature/SKILL.md` — modified
+- `.claude/skills/sup-design-review/SKILL.md` — modified
+- `.claude/skills/sup-diagnose/SKILL.md` — modified
+- `.claude/skills/sup-handoff/SKILL.md` — modified
+- `.claude/skills/sup-improve/SKILL.md` — modified
+- `.claude/skills/sup-pr/SKILL.md` — modified
+- `.claude/skills/sup-spec/SKILL.md` — modified
+- `.claude/skills/sup-template-sync/SKILL.md` — modified
+- `.claude/skills/sup-test/SKILL.md` — modified
+- `docs/README.md` — modified
+- `docs/guide/customizing-skills.md` — modified (template guide; not forward-ported)
+- `extras/README.md` — modified
+- `init.sh` — modified (template-only; not forward-ported)
+- `init.ps1` — modified (template-only; not forward-ported)
+- `scripts/enable-extra.sh` — modified
+- `scripts/find-placeholders.sh` — modified
+- `docs/tasks/v2.3-harvest/README.md` — new (the work record; template-local, not forward-ported)
+
+(`template-version.txt` → `2.3.0-alpha` and this entry are release mechanics. A project whose
+untracked `AGENTS.md`, `.agents/` or `.codex/` came from a client's automatic import should back
+those up to `production/backups/` and take the generated versions.)
+
+---
+
 ## [2.2.0-alpha] — 2026-07-20
 
 New opt-in extra: **Ask-Your-Vault**, local semantic RAG search over the project's markdown vault

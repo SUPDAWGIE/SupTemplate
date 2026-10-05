@@ -12,6 +12,7 @@ Features that add value but impose setup cost. Each has a one-page enable guide.
 | [shadow-branch.md](shadow-branch.md) | Auto-commit Claude-authored edits to a `claude-shadow` git branch for per-edit review | Wire `claude-shadow-commit.sh` hook + a git UI to browse the branch |
 | [mcp-servers.md](mcp-servers.md) | Register project-specific MCP servers for custom tool access | Copy `.claude/.mcp.json.example` → `.claude/.mcp.json` + configure |
 | [ask-vault.md](ask-vault.md) | Local semantic RAG search over `wiki/` + `docs/` — cited, page-anchored answers via a `/sup-ask` skill | Copy `ask-vault/` → `Tools/`, pip install (~2 GB model, GPU strongly recommended), author a gold set + calibrate |
+| [run-dashboard.md](run-dashboard.md) | Live per-run dashboard for long `/sup-autopilot` runs: stages, waves, task coverage, debt; one state file per run ID | Copy `run-dashboard/` → `tools/run_dashboard/` (Python 3.10+ stdlib only), gitignore `production/`, serve over http |
 
 ---
 

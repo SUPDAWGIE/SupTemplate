@@ -63,7 +63,7 @@ Write-Host ""
 Say "Substituting placeholders..."
 
 $targets = @()
-$rootFiles = @("CLAUDE.md", "README.md", "START_HERE.md", "CHANGELOG.md")
+$rootFiles = @("CLAUDE.md", "AGENTS.md", "README.md", "START_HERE.md", "CHANGELOG.md")
 foreach ($f in $rootFiles) { if (Test-Path $f) { $targets += $f } }
 foreach ($dir in @(".claude", "wiki", "memory", "docs", "extras")) {
     if (Test-Path $dir) {
@@ -91,6 +91,11 @@ if ((Test-Path ".claude/settings.local.json.example") -and -not (Test-Path ".cla
     Say "Seeded .claude/settings.local.json from example."
 } else {
     Say ".claude/settings.local.json already exists or example missing. Skipping."
+}
+
+if (Test-Path "scripts/sync-agent-skills.ps1") {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File "scripts/sync-agent-skills.ps1" | Out-Null
+    Say "Regenerated .agents/skills and .codex/agents."
 }
 
 Write-Host ""

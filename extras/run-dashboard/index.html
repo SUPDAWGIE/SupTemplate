@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runs</title>
+<style>
+  :root {
+    --bg:#f6f5f2; --panel:#fffefb; --line:#e2ded4; --ink:#22201c; --muted:#6f6a60;
+    --accent:#7a5c2e; --ok:#3f7d4e; --warn:#b07a1e; --bad:#a8402f; --busy:#3d6a9c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#16151a; --panel:#1e1d23; --line:#33313a; --ink:#eceaf0; --muted:#9b96a4;
+      --accent:#d6ad63; --ok:#67ad78; --warn:#d6a54a; --bad:#d4705e; --busy:#6f9fd0;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#16151a; --panel:#1e1d23; --line:#33313a; --ink:#eceaf0; --muted:#9b96a4;
+    --accent:#d6ad63; --ok:#67ad78; --warn:#d6a54a; --bad:#d4705e; --busy:#6f9fd0;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; padding:20px; background:var(--bg); color:var(--ink);
+    font:15px/1.5 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+  }
+  .wrap { max-width:1080px; margin:0 auto; }
+  h1 { font-size:20px; margin:0 0 4px; font-weight:650; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 18px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+  section > h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 12px; font-weight:600; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; padding:0 10px 7px 0; }
+  td { padding:8px 10px 8px 0; border-top:1px solid var(--line); vertical-align:top; }
+  td.num { font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--muted); }
+  a { color:var(--accent); text-decoration:none; font-weight:600; }
+  a:hover { text-decoration:underline; }
+  .runid { font-family:ui-monospace,Consolas,monospace; font-size:11px; color:var(--muted); word-break:break-all; }
+  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; border:1px solid; white-space:nowrap; }
+  .pill.active { color:var(--busy); border-color:var(--busy); }
+  .pill.finished { color:var(--ok); border-color:var(--ok); }
+  .pill.stale { color:var(--warn); border-color:var(--warn); }
+  .empty { color:var(--muted); font-size:13px; margin:0; }
+  .notice { background:var(--panel); border:1px solid var(--warn); border-left:4px solid var(--warn);
+            border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px; }
+  footer { color:var(--muted); font-size:12px; text-align:center; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Runs</h1>
+  <p class="sub">Each run has its own state. A click opens its dashboard, and that dashboard never switches to another run.</p>
+  <div id="root"><p class="empty">The registry has not been read yet.</p></div>
+  <footer>updates itself every 10 s</footer>
+</div>
+
+<script>
+// ── DECISIONS-BEGIN ─────────────────────────────────────────────────────────
+// Pure and DOM-free so a node test can execute it; sliced out by these markers.
+const MAX_FINISHED = 20;      // the same bound `prune --keep` enforces on disk
+const REG_FAIL_LIMIT = 3;
+const STALE_MS = 24 * 3600 * 1000;
+
+// A run nobody has written to in a day is almost certainly abandoned, not working.
+// Saying so keeps the CLI's refusal ("2 runs are active") from looking like a bug.
+function isStale(entry, nowMs) {
+  const t = Date.parse((entry && (entry.updatedAt || entry.startedAt)) || "");
+  return Number.isNaN(t) || (nowMs - t) > STALE_MS;
+}
+
+// The list is only as true as its last successful load. Once the registry stops loading
+// we are showing a remembered page, and saying "no runs" would be a fresh-looking lie.
+function registryStatus(everLoaded, fails) {
+  if (fails >= REG_FAIL_LIMIT) return everLoaded ? "stale" : "unavailable";
+  return "ok";
+}
+
+// Active first, newest first; finished newest first and bounded.
+function partition(runs, nowMs) {
+  const list = (runs || []).slice();
+  const key = r => Date.parse(r.startedAt || "") || 0;
+  const end = r => Date.parse(r.finishedAt || "") || key(r);
+  return {
+    live: list.filter(r => r.status !== "finished").sort((a, b) => key(b) - key(a)),
+    done: list.filter(r => r.status === "finished")
+              .sort((a, b) => end(b) - end(a)).slice(0, MAX_FINISHED),
+  };
+}
+// ── DECISIONS-END ───────────────────────────────────────────────────────────
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ms = iso => { const t = Date.parse(iso ?? ""); return Number.isNaN(t) ? null : t; };
+
+function when(iso) {
+  const t = ms(iso); if (t === null) return "—";
+  const d = new Date(t);
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function ago(iso) {
+  const t = ms(iso); if (t === null) return "—";
+  const s = Math.round((Date.now() - t) / 1000);
+  if (s < 60) return `${s} s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  return h < 48 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`;
+}
+
+const stale = entry => isStale(entry, Date.now());
+
+function row(entry) {
+  const id = String(entry.runId ?? "");
+  const finished = entry.status === "finished";
+  const cls = finished ? "finished" : (stale(entry) ? "stale" : "active");
+  const label = finished ? "finished" : (stale(entry) ? "silent" : "running");
+  return `<tr>
+    <td><a href="dashboard.html?run=${encodeURIComponent(id)}">${esc(entry.title || entry.slug || id)}</a>
+      <div class="runid">${esc(id)}</div></td>
+    <td><span class="pill ${cls}">${label}</span></td>
+    <td class="num">${when(entry.startedAt)}</td>
+    <td class="num">${ago(entry.finishedAt ?? entry.updatedAt)}</td>
+  </tr>`;
+}
+
+function table(title, rows) {
+  return `<section><h2>${title}</h2><div class="scroll"><table>
+    <tr><th>Run</th><th>Status</th><th>Started</th><th>Updated</th></tr>
+    ${rows}</table></div></section>`;
+}
+
+let EVER_LOADED = false;
+let REG_FAILS = 0;
+
+function notice(status) {
+  if (status === "ok") return "";
+  const text = status === "stale"
+    ? "The registry cannot be read. The list below shows the last good snapshot and may be out of date."
+    : "The registry cannot be read. If no runs exist yet, that is normal; otherwise check that the server serves the same folder.";
+  return `<div class="notice">${text}</div>`;
+}
+
+function render() {
+  const status = registryStatus(EVER_LOADED, REG_FAILS);
+  const { live, done } = partition(window.REGISTRY?.runs, Date.now());
+  const root = document.getElementById("root");
+  if (!live.length && !done.length) {
+    root.innerHTML = notice(status) + `<section><p class="empty">No run has been created yet.
+      <code>run_state.py init --slug &lt;slug&gt;</code> creates the first one.</p></section>`;
+    return;
+  }
+  root.innerHTML = notice(status) +
+    (live.length ? table("Active", live.map(row).join(""))
+                 : `<section><h2>Active</h2><p class="empty">Nothing is running right now.</p></section>`) +
+    (done.length ? table("Finished", done.map(row).join("")) : "");
+}
+
+// Same mechanism as the dashboard: a cache-busted <script> re-read rather than an XHR,
+// so the page works over file:// as well as over http and needs no build step.
+function pull() {
+  const s = document.createElement("script");
+  s.src = "registry.js?t=" + Date.now();
+  s.onload  = () => { s.remove(); EVER_LOADED = true; REG_FAILS = 0; render(); };
+  // a failed load leaves the LAST registry in window.REGISTRY, so the list stays on
+  // screen — but it is a remembered list, and after REG_FAIL_LIMIT the page says so
+  s.onerror = () => { s.remove(); REG_FAILS += 1; render(); };
+  document.head.appendChild(s);
+}
+pull();
+setInterval(pull, 10000);
+setInterval(render, 30000);   // repaint the "N min ago" column between polls
+</script>
+</body>
+</html>

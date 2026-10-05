@@ -33,7 +33,7 @@ enable it. The folder ships empty in the template.
 
 1. Copy `_template.md` to `<agent-name>.md`
 2. Fill in frontmatter (`name`, `description`, `model`, `tools`)
-3. Write the system-prompt body
+3. Write the body: Responsibility, Context, Deliverable, Unique constraints (see `_template.md`)
 4. Add a row to `_index.md` **and** this README
 5. (Optional) Add a one-line dispatch tip to `CLAUDE.md` if the agent is high-frequency
 
@@ -44,10 +44,15 @@ should route to this agent, not a summary of its process.
 
 ## Model selection
 
-- `opus` — architectural decisions, complex multi-system reasoning, high-stakes adversaries
-- `sonnet` — most implementation work
-- `haiku` — simple content generation, template filling
-- `inherit` — tracks the session's active model (recommended default)
+- **`inherit` is the default**: the agent tracks the session's active model.
+- **Pin a tier alias** (`opus`, `sonnet`, `haiku`) only for an explicit owner choice or a measured
+  quality / cost need, e.g. a high-stakes adversary that must not silently drop tier. Never embed a
+  concrete model ID.
+- `model:` is Claude Code metadata; other clients (see `AGENTS.md`) configure models in their own
+  adapters.
+- When a skill or session delegates, it picks the model per unit by capability: a lower-cost capable
+  model for bounded work with clear acceptance criteria, a stronger one for ambiguity, hard
+  diagnosis or high-risk review. `crew: light | standard | heavy` is workload intent, not a model pin.
 
 ---
 
@@ -70,7 +75,7 @@ Typical minimums:
 |---|---|
 | Route a rough idea | `/sup-spec` skill → the right design path |
 | Design a new feature | `/sup-design-feature` skill (runs `design-clarifier` inline) → specialist implements |
-| Multi-perspective review | `/sup-design-review` skill (dispatches `software-architect` + `test-automation` + `design-critic` in parallel) |
+| Independent design review | `/sup-design-review` skill (selects reviewers for the design's actual risks; no minimum panel) |
 | Fix a build error | `/sup-build` skill → `build-debugger` |
 | Add tests | `test-automation` (or the `/sup-test` skill to run the suite) |
 | Evolve `.claude/` scaffolding | `llm-ai-specialist` |

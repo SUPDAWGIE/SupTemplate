@@ -31,8 +31,8 @@ Direct, no-ceremony output. Assume the user is an experienced developer who want
 ## Context awareness
 
 - **Assume the user is the project owner.** They know the codebase and conventions. Don't teach them their own project.
-- **Prefer subagent delegation for exploration.** For questions spanning 3+ subsystems or requiring >5 file reads, dispatch parallel subagents instead of reading serially — saves main context.
-- **Update `production/session-state/active.md` at milestones.** Short 1-line checkpoints.
+- **Delegate only what earns it.** Read directly by default; dispatch a subagent for a substantial independent track or a justified independent review (`CLAUDE.md`), not to avoid reading a few files.
+- **Record milestones in the task record** (`docs/tasks/<name>/`) on long work; short tasks need none.
 
 ## What to skip
 

@@ -12,10 +12,12 @@ STATE_FILE="production/session-state/active.md"
 # Optional filter for high-churn paths that bloat session logs without value.
 # Default: empty (no filter). Projects with generated file churn (e.g. UE5
 # __ExternalActors__ / __ExternalObjects__, per-commit vendored dependency
-# lockfiles, large Terraform state, etc.) can override by editing this regex.
+# lockfiles, large Terraform state, etc.) set the NOISE_RE env var (e.g. in
+# settings.json "env") or edit the default here.
 #   Example: NOISE_RE='__ExternalActors__|__ExternalObjects__'
-NOISE_RE=''
-ROTATE_BYTES=$((1 * 1024 * 1024))  # 1 MB
+NOISE_RE="${NOISE_RE:-}"
+# Rotation threshold for session-log.md (bytes). Default 1 MB; tighten via env.
+ROTATE_BYTES="${SESSION_LOG_ROTATE_BYTES:-$((1 * 1024 * 1024))}"
 
 mkdir -p "$SESSION_LOG_DIR" 2>/dev/null
 
@@ -68,6 +70,50 @@ summarize_filelist() {
     fi
 }
 
+# --- Idempotency: skip the archive if this session ID was already archived ---
+# Stop fires per turn, not per session. Without this guard session-log.md accumulates
+# duplicate "## Session End:" blocks seconds apart. The session ID arrives on stdin (hook
+# payload); with no usable ID, fall back to a 60-second debounce. jq is optional: a
+# grep/sed fallback parses the ID on machines without it (common on Windows Git Bash).
+# The active.md cap below still runs on every turn, so a duplicate Stop only skips the log.
+SESSION_ID=""
+if [ ! -t 0 ]; then
+    INPUT=$(cat 2>/dev/null)
+    if [ -n "$INPUT" ]; then
+        if command -v jq >/dev/null 2>&1; then
+            SESSION_ID=$(echo "$INPUT" | jq -r '.session_id // empty' 2>/dev/null)
+        fi
+        if [ -z "$SESSION_ID" ]; then
+            SESSION_ID=$(echo "$INPUT" | grep -oE '"session_id"[[:space:]]*:[[:space:]]*"[^"]*"' | head -1 | sed -E 's/^[^:]*:[[:space:]]*"//;s/"$//')
+        fi
+    fi
+fi
+LAST_SESSION_FILE="$SESSION_LOG_DIR/.last-stop-session-id"
+LAST_STOP_FILE="$SESSION_LOG_DIR/.last-stop-timestamp"
+DUPLICATE_STOP=0
+
+if [ -n "$SESSION_ID" ]; then
+    if [ "$(cat "$LAST_SESSION_FILE" 2>/dev/null)" = "$SESSION_ID" ]; then
+        DUPLICATE_STOP=1
+    else
+        echo "$SESSION_ID" > "$LAST_SESSION_FILE" 2>/dev/null
+    fi
+else
+    NOW_EPOCH=$(date +%s)
+    LAST_EPOCH=$(cat "$LAST_STOP_FILE" 2>/dev/null || echo 0)
+    if [ "$((NOW_EPOCH - ${LAST_EPOCH:-0}))" -lt 60 ] 2>/dev/null; then
+        DUPLICATE_STOP=1
+    else
+        echo "$NOW_EPOCH" > "$LAST_STOP_FILE" 2>/dev/null
+    fi
+fi
+
+if [ "$DUPLICATE_STOP" = "1" ]; then
+    # Already archived this session: only keep active.md bounded, then leave.
+    bash .claude/hooks/trim-active-state.sh 2>/dev/null
+    exit 0
+fi
+
 # --- Archive active session state ---
 if [ -f "$STATE_FILE" ]; then
     {
@@ -96,7 +142,7 @@ STAGED_FILES=$(git diff --staged --name-only 2>/dev/null)
 
 if [ -n "$RECENT_COMMITS" ] || [ -n "$MODIFIED_FILES" ] || [ -n "$STAGED_FILES" ]; then
     {
-        if [ -z "$(grep -c "Session End: $TIMESTAMP" "$SESSION_LOG" 2>/dev/null)" ]; then
+        if ! grep -q "Session End: $TIMESTAMP" "$SESSION_LOG" 2>/dev/null; then
             echo "## Session End: $TIMESTAMP"
             echo ""
         fi

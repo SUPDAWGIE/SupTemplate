@@ -20,8 +20,11 @@ is the guardrail for what is even allowed to flow.
 
 ## Phase 0: Preconditions (guard, don't guess)
 
-1. **Clean working tree.** Run `git status --short`. If dirty, stop and ask the user to commit or
-   stash first — this skill commits by pathspec and a dirty tree makes that unsafe.
+1. **No collision with uncommitted work.** Run `git status --short`. Unrelated dirty files (the
+   owner's notes, another session's work) are fine: this skill commits by exact pathspec and never
+   touches them. If a file the sync must change is itself dirty or untracked, stop and show it: the
+   owner decides whether to commit it first or let the sync merge over it (back it up to
+   `production/backups/` before any overwrite). Never stash.
 2. **Confirm this is a template instance.** `template-version.txt` must exist at the repo root. If
    it's missing, this project wasn't initialized from SupTemplate; stop and say so.
 
@@ -131,11 +134,16 @@ says (a correct upstream entry never lists them, but guard anyway):
 3. **Add a `CHANGELOG.md` entry to THIS project** under `## [unreleased]` recording the
    forward-port (what you took, what you deliberately skipped) — the pattern in
    `docs/guide/back-port-from-upstream.md` §5.
-4. **Commit by explicit pathspec — NEVER `git add -A`.** Stage only the files you actually changed:
-   `git add -- <file1> <file2> … template-version.txt CHANGELOG.md`, then
-   `git commit -m "chore: forward-port from SupTemplate <target-version> — <summary>"`. Show the
-   draft and the exact pathspec to the user before committing.
-5. Re-run the project's own tests / hooks (and `./scripts/find-placeholders.sh`) to confirm nothing
+4. **Regenerate the agent mirrors** if any skill or agent changed and the project has
+   `scripts/sync-agent-skills.sh`: run it, then `--check`. Mirror files go into the commit.
+5. **Commit by exact pathspec on the commit — NEVER `git add -A`, never `git add … && git commit`**
+   (the bare commit sweeps whatever a parallel session staged). New files need `git add -- <new>`
+   first; then
+   `git commit -F - -- <file1> <file2> … template-version.txt CHANGELOG.md` with the message
+   `chore: forward-port from SupTemplate <target-version> — <summary>`, chained with
+   `&& git show --stat HEAD`. Show the draft and the exact pathspec to the user before committing
+   unless the run is pre-authorized (e.g. `/sup-autopilot full`).
+6. Re-run the project's own tests / hooks (and `./scripts/find-placeholders.sh`) to confirm nothing
    regressed. Report the result. Do NOT push unless the user asks.
 
 ## Rules
@@ -146,8 +154,9 @@ says (a correct upstream entry never lists them, but guard anyway):
   spelunking for changes it didn't declare), no less. A missing list is a hard stop, not a guess.
 - **Guardrail table wins.** `.claude/docs/template-backport.md` decides what may flow; when in doubt,
   skip and tell the user.
-- **Pathspec commits only.** Never `git add -A` / `git add .` — an instance's working tree has
-  local churn this skill must not sweep in.
+- **Pathspec commits only.** Never `git add -A` / `git add .`, and the pathspec goes on the
+  `git commit` itself — an instance's working tree and index have local churn this skill must not
+  sweep in.
 - **One direction.** This skill only forward-ports (template → project). Harvesting a generic
   improvement the other way (project → template) is the manual ritual in
   `docs/guide/back-port-from-upstream.md`.

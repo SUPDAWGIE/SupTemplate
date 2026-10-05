@@ -1,11 +1,17 @@
 ---
 name: sup-handoff
-description: "Use when the user says \"prep for /clear\", \"clear preparation\", \"handoff\", \"start a new session\", \"wrap this up so I can continue later\", or before any context clear at a phase boundary. Produces a self-contained handoff doc plus a ready-to-paste resume prompt so a fresh session continues where this one left off."
+description: "Prepare a compact handoff and resume prompt on request (\"handoff\", \"prep for /clear\", \"start a new session\", \"wrap this up so I can continue later\") or proactively at a useful boundary in a long task."
 argument-hint: "[short-topic-label]"
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
 When invoked as `/sup-handoff [topic]`:
+
+Also use proactively at a useful boundary in a long task, under
+`.claude/docs/context-management.md`. Prepare the record and say why a fresh session would help,
+without waiting for the user to notice context pressure. Do not start a new session, clear the
+conversation, or stop authorized work just because a handoff is ready. Keep an ongoing creative
+comparison together until the chosen direction is clear.
 
 Goal: the user is about to `/clear` or open a new session. Produce everything a FRESH
 session (zero memory of this conversation) needs to continue seamlessly, and give the
@@ -63,15 +69,30 @@ the files it links) and can continue. Include, in this order:
    not the folder").
 6. **Deep-doc links** — links to the canonical docs.
 
+For visual work, include the current editable source and its generator, a small set of approved
+reference renders, approved and rejected choices with their reasons, and the next open visual
+question. Separate locked choices from experiments, and owner taste approval from technical
+verification. Link images directly; prose alone does not preserve a visual target. Record
+uncommitted work accurately rather than implying a handoff needs a commit.
+
+Match the length to what a fresh session needs in order to resume: the six items above, filled with
+real hashes, paths and next steps, and nothing more. No narrative recap of the session, no
+re-explanation of what the linked docs already hold. A bloated handoff spends the fresh session's
+context instead of saving it, but never trim a commit hash, a path or an exact next step to hit
+brevity. Never put secrets in a handoff.
+
 Frontmatter: `type:`, `status: wip`, `created`/`updated` (today), `tags`. Preserve any BOM on
 files that have one (prefer Edit over Write when appending to existing docs).
 
 ## 4. Drop the START-HERE pointer into active.md — BELOW the STATUS block
 
-Insert a one-line `>>> NEXT-SESSION START HERE <<<` pointer immediately AFTER the
+Check that `active.md` belongs to this task first. With parallel sessions a shared filename is not
+permission to overwrite another task's anchor: if identity does not match, keep the pointer in the
+task's handoff record and leave the anchor alone. Otherwise insert a one-line
+`>>> NEXT-SESSION START HERE <<<` pointer immediately AFTER the
 `<!-- /STATUS -->` marker of `production/session-state/active.md` — NOT inside the
-`<!-- STATUS -->`…`<!-- /STATUS -->` block (that block must stay 3 lines: `Feature:` /
-`Task:`, which the statusline parses). Point it at the handoff doc path + the one-line goal,
+`<!-- STATUS -->`…`<!-- /STATUS -->` block (between its markers it holds exactly the `Feature:` and
+`Task:` lines the statusline parses). Point it at the handoff doc path + the one-line goal,
 keep it to ONE physical line, and also refresh the `Feature:`/`Task:` lines inside the STATUS
 block.
 

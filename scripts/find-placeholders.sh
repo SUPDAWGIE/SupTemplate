@@ -16,7 +16,7 @@ PATTERNS=(
 )
 
 TARGETS=$(find \
-    CLAUDE.md README.md START_HERE.md CHANGELOG.md \
+    CLAUDE.md AGENTS.md README.md START_HERE.md CHANGELOG.md \
     .claude wiki memory docs extras \
     -type f \
     \( -name "*.md" -o -name "*.sh" -o -name "*.ps1" -o -name "*.json" -o -name "*.example" -o -name "*.txt" \) \

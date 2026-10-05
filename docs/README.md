@@ -49,6 +49,7 @@ tags: [<area>, ...]
 docs/
   README.md            this rule
   guide/               how to use THIS template (delete once onboarded)
+  feedback/            field reports on workflow/tooling friction (one channel; see its README)
   tasks/
     README.md          in-flight task table
     _template/         copy this to start a task (design.md OR README.md anchor)

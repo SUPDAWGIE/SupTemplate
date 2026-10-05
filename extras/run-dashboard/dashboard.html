@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run</title>
+<style>
+  :root {
+    --bg:#f6f5f2; --panel:#fffefb; --line:#e2ded4; --ink:#22201c; --muted:#6f6a60;
+    --accent:#7a5c2e; --ok:#3f7d4e; --warn:#b07a1e; --bad:#a8402f; --busy:#3d6a9c;
+    --track:#e8e4da;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#16151a; --panel:#1e1d23; --line:#33313a; --ink:#eceaf0; --muted:#9b96a4;
+      --accent:#d6ad63; --ok:#67ad78; --warn:#d6a54a; --bad:#d4705e; --busy:#6f9fd0;
+      --track:#2a2930;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#16151a; --panel:#1e1d23; --line:#33313a; --ink:#eceaf0; --muted:#9b96a4;
+    --accent:#d6ad63; --ok:#67ad78; --warn:#d6a54a; --bad:#d4705e; --busy:#6f9fd0;
+    --track:#2a2930;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; padding:20px; background:var(--bg); color:var(--ink);
+    font:15px/1.5 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+  }
+  .wrap { max-width:1080px; margin:0 auto; }
+  header { display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; margin-bottom:4px; }
+  h1 { font-size:20px; margin:0; font-weight:650; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-left:auto; }
+  .chip {
+    font-size:11px; letter-spacing:.04em; text-transform:uppercase; padding:3px 8px;
+    border:1px solid var(--line); border-radius:99px; color:var(--muted); background:var(--panel);
+  }
+  .chip b { color:var(--ink); font-weight:600; }
+  .runid { font-family:ui-monospace,Consolas,monospace; font-size:12px; color:var(--muted); }
+  .fatal { background:var(--panel); border:1px solid var(--bad); border-left:4px solid var(--bad);
+           border-radius:10px; padding:16px 18px; }
+  .fatal h1 { font-size:17px; margin:0 0 6px; color:var(--bad); }
+  .fatal p { margin:0 0 6px; font-size:13px; color:var(--ink); }
+  .fatal p.hint { color:var(--muted); }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 18px; }
+  .sub .stale { color:var(--warn); font-weight:600; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .card .label { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .card .value { font-size:26px; font-weight:650; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .card .value small { font-size:13px; font-weight:500; color:var(--muted); }
+  .card .foot { font-size:12px; color:var(--muted); margin-top:2px; }
+  .bar { height:8px; border-radius:99px; background:var(--track); overflow:hidden; margin-top:8px; }
+  .bar > i { display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .4s; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+  section > h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 12px; font-weight:600; }
+  .stages { display:flex; flex-wrap:wrap; gap:8px; }
+  .stage { flex:1 1 100px; min-width:100px; border:1px solid var(--line); border-left:3px solid var(--line); border-radius:6px; padding:7px 9px; }
+  .stage.done   { border-left-color:var(--ok); }
+  .stage.active { border-left-color:var(--busy); background:color-mix(in srgb, var(--busy) 8%, transparent); }
+  .stage.skipped{ border-left-color:var(--muted); opacity:.62; }
+  .stage.failed { border-left-color:var(--bad); }
+  .stage .n { font-size:13px; font-weight:600; }
+  .stage .t { font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; padding:0 10px 7px 0; }
+  td { padding:7px 10px 7px 0; border-top:1px solid var(--line); vertical-align:top; }
+  td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .wave-row td { border-top:1px solid var(--line); padding-top:12px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; border:1px solid; white-space:nowrap; }
+  .pill.done { color:var(--ok); border-color:var(--ok); }
+  .pill.in-progress { color:var(--warn); border-color:var(--warn); }
+  .pill.review { color:var(--busy); border-color:var(--busy); }
+  .pill.repair { color:var(--warn); border-color:var(--warn); }
+  .pill.failed { color:var(--bad); border-color:var(--bad); }
+  .pill.pending { color:var(--muted); border-color:var(--line); }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:12px; color:var(--muted); }
+  ul.plain { margin:0; padding-left:18px; }
+  ul.plain li { margin-bottom:3px; }
+  .empty { color:var(--muted); font-size:13px; }
+  .drift { color:var(--bad); font-weight:600; }
+  footer { color:var(--muted); font-size:12px; text-align:center; margin-top:20px; }
+  footer button { font:inherit; font-size:12px; color:var(--muted); background:none; border:1px solid var(--line); border-radius:6px; padding:2px 8px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <p class="empty">The dashboard has not read any state yet. If the run just started, it will appear on its own.</p>
+</div>
+
+<script>
+const STAGE_LABELS = {
+  context:"Context", interview:"Interview", design:"Design", clarify:"Clarify",
+  contract:"Contract", taskmap:"Task map", implement:"Implement",
+  review:"Review", ship:"Ship",
+};
+const STAGE_WEIGHT = {
+  context:1, interview:1, design:2, clarify:1, contract:1,
+  taskmap:1, implement:6, review:2, ship:1,
+};
+const TASK_LABELS = {
+  pending:"not started", "in-progress":"in progress", review:"in review",
+  repair:"repairing", done:"done", failed:"failed",
+};
+const MODE_LABELS = { full:"full auto", semi:"semi-auto", manual:"manual" };
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ms = iso => { const t = Date.parse(iso ?? ""); return Number.isNaN(t) ? null : t; };
+// Counters come out of a JSON file anything can write, so they are numbers by coercion,
+// not by trust — an unescaped string here would be raw markup in the page.
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+
+function dur(fromIso, toIso, nowMs) {
+  const a = ms(fromIso); if (a === null) return "";
+  const b = toIso ? ms(toIso) : nowMs;
+  if (b === null) return "";
+  let s = Math.max(0, Math.round((b - a) / 1000));
+  const h = Math.floor(s / 3600); s -= h * 3600;
+  const m = Math.floor(s / 60); s -= m * 60;
+  return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`
+           : `${m}:${String(s).padStart(2,"0")}`;
+}
+
+function ago(iso, nowMs) {
+  const t = ms(iso); if (t === null) return "—";
+  const s = Math.round((nowMs - t) / 1000);
+  if (s < 60) return `${s} s ago`;
+  const m = Math.floor(s / 60);
+  return m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ago`;
+}
+
+// Progress is the road travelled, weighted by how long stages actually take, with the
+// implement stage moving on its share of finished tasks. It is NOT brief coverage —
+// one measures effort spent, the other value delivered, and they diverge on purpose.
+function progress(state) {
+  const tasks = state.tasks ?? [];
+  const share = tasks.length ? tasks.filter(t => t.status === "done").length / tasks.length : 0;
+  let got = 0, total = 0;
+  for (const stage of state.stages ?? []) {
+    const w = STAGE_WEIGHT[stage.id] ?? 1;
+    total += w;
+    if (stage.status === "done" || stage.status === "skipped") got += w;
+    else if (stage.status === "active") got += w * (stage.id === "implement" ? share : 0.5);
+  }
+  return total ? Math.round((got / total) * 100) : 0;
+}
+
+// Coverage counts only LIVE requirements: dropped ones the owner cancelled and deferred
+// ones were consciously postponed, so leaving them in the denominator would make an
+// honest run look unfinished for ever.
+function coverage(r) {
+  if (!r || !r.total) return null;
+  const live = r.total - (r.dropped ?? 0) - (r.deferred ?? 0);
+  if (live <= 0) return null;
+  return { pct: Math.round(((r.done ?? 0) / live) * 100), done: r.done ?? 0, live };
+}
+
+function card(label, value, foot, barPct) {
+  return `<div class="card"><div class="label">${esc(label)}</div>
+    <div class="value">${value}</div>
+    ${foot ? `<div class="foot">${foot}</div>` : ""}
+    ${barPct != null ? `<div class="bar"><i style="width:${barPct}%"></i></div>` : ""}</div>`;
+}
+
+function render(state) {
+  const nowMs = state.finishedAt ? ms(state.finishedAt) : Date.now();
+  const stages = state.stages ?? [];
+  const tasks = state.tasks ?? [];
+  const active = stages.find(s => s.status === "active");
+  const doneCount = stages.filter(s => s.status === "done" || s.status === "skipped").length;
+  const cov = coverage(state.requirements);
+  const running = tasks.filter(t => ["in-progress","review","repair"].includes(t.status));
+  const debt = state.debt ?? {};
+  const debtN = (debt.placeholders?.length ?? 0) + (debt.assumptions?.length ?? 0) + (debt.ownerDeferred?.length ?? 0);
+  const silentMin = (Date.now() - (ms(state.updatedAt) ?? Date.now())) / 60000;
+
+  const chips = [
+    ["mode", MODE_LABELS[state.mode] ?? state.mode],
+    ["size", state.size], ["crew", state.crew],
+  ].filter(([, v]) => v).map(([k, v]) => `<span class="chip">${k} <b>${esc(v)}</b></span>`).join("");
+
+  const cards = [
+    card("Progress", `${progress(state)}<small>%</small>`, "stages + share of tasks", progress(state)),
+    cov ? card("Task coverage", `${cov.pct}<small>%</small>`, `${cov.done} of ${cov.live} requirements closed`, cov.pct)
+        : card("Task coverage", "—", "manifest not filled in yet"),
+    card("Stage", active ? esc(STAGE_LABELS[active.id] ?? active.id) : (state.finishedAt ? "finished" : "—"),
+         active ? `${doneCount + 1} of ${stages.length} · ${dur(active.startedAt, null, nowMs)}` : `${doneCount} of ${stages.length}`),
+    card("Time", dur(state.startedAt, state.finishedAt, nowMs) || "—",
+         state.finishedAt ? "run closed" : "running"),
+    tasks.length
+      ? card("Tasks", `${tasks.filter(t => t.status === "done").length}<small> / ${tasks.length}</small>`,
+             running.length ? `${running.length} running` : "nothing in flight")
+      : card("Tasks", "—", "no breakdown"),
+    card("Debt", String(debtN), debtN ? "placeholders · assumptions · owner-deferred" : "empty"),
+  ].join("");
+
+  const stageRibbon = stages.map(s => {
+    const t = s.status === "active" ? dur(s.startedAt, null, nowMs)
+            : (s.finishedAt ? dur(s.startedAt, s.finishedAt, nowMs) : "");
+    return `<div class="stage ${esc(s.status)}">
+      <div class="n">${esc(STAGE_LABELS[s.id] ?? s.id)}</div>
+      <div class="t">${s.note ? esc(s.note) : (t || (s.status === "pending" ? "ahead" : esc(s.status)))}</div>
+    </div>`;
+  }).join("");
+
+  let taskBlock = `<p class="empty">No tasks: either the plan is not sliced yet, or the size does not call for it.</p>`;
+  if (tasks.length) {
+    const waves = [...new Set(tasks.map(t => t.wave ?? 1))].sort((a, b) => a - b);
+    const rows = waves.map(w => {
+      const inWave = tasks.filter(t => (t.wave ?? 1) === w);
+      const head = `<tr class="wave-row"><td colspan="5">Wave ${w}${inWave.length > 1 ? ` — ${inWave.length} in parallel` : ""}</td></tr>`;
+      return head + inWave.map(t => `<tr>
+        <td class="num"><code>${esc(t.id)}</code></td>
+        <td>${esc(t.title)}${t.zone?.length ? `<br><code>${esc(t.zone.join(" · "))}</code>` : ""}</td>
+        <td><span class="pill ${esc(t.status)}">${esc(TASK_LABELS[t.status] ?? t.status)}</span></td>
+        <td class="num">${t.status === "pending" ? "" : dur(t.startedAt, t.finishedAt, nowMs)}</td>
+        <td class="num">${t.tests ? `${num(t.tests.passed)}✓${num(t.tests.failed) ? ` ${num(t.tests.failed)}✗` : ""}` : ""}
+          ${(t.repairs || t.handoffs) ? `<br><span class="foot">${t.repairs ? `repairs ${t.repairs}` : ""}${t.repairs && t.handoffs ? " · " : ""}${t.handoffs ? `handoffs ${t.handoffs}` : ""}</span>` : ""}</td>
+      </tr>`).join("");
+    }).join("");
+    taskBlock = `<div class="scroll"><table>
+      <tr><th>#</th><th>Task · zone</th><th>Status</th><th>Time</th><th>Tests</th></tr>${rows}</table></div>`;
+  }
+
+  const blind = state.blind
+    ? `<ul class="plain">${(state.blind.findings ?? []).map(f =>
+        `<li${f.drift ? ' class="drift"' : ""}>${esc(f.text ?? f)}</li>`).join("")
+        || `<li>No discrepancies: the blind check matched the manifest.</li>`}</ul>`
+    : `<p class="empty">Blind acceptance has not run yet. It reads the owner's brief and is not shown the design.</p>`;
+
+  const debtList = debtN
+    ? `<ul class="plain">${[
+        ...(debt.placeholders ?? []).map(x => `placeholder — ${esc(x)}`),
+        ...(debt.assumptions ?? []).map(x => `assumed for you — ${esc(x)}`),
+        ...(debt.ownerDeferred ?? []).map(x => `owner-deferred — ${esc(x)}`),
+      ].map(x => `<li>${x}</li>`).join("")}</ul>`
+    : `<p class="empty">No debt.</p>`;
+
+  return `
+    <header><h1>${esc(state.title ?? state.slug ?? "run")}</h1>
+      ${state.runId ? `<span class="runid">${esc(state.runId)}</span>` : ""}
+      <div class="chips">${chips}</div></header>
+    <p class="sub">
+      <code>${esc(state.slug ?? "")}</code> ·
+      updated <span class="${silentMin > 5 && !state.finishedAt ? "stale" : ""}">${ago(state.updatedAt, Date.now())}</span>
+      ${state.finishedAt ? " · run finished" : ""}
+      ${state.tests ? ` · tests ${num(state.tests.passed)}✓${num(state.tests.failed) ? ` ${num(state.tests.failed)}✗` : ""}` : ""}
+    </p>
+    <div class="cards">${cards}</div>
+    <section><h2>Stages</h2><div class="stages">${stageRibbon}</div></section>
+    <section><h2>Progress of work</h2>${taskBlock}</section>
+    <section><h2>Blind acceptance — checked against the brief</h2>${blind}</section>
+    <section><h2>Debt — what separates "works" from "works for you"</h2>${debtList}</section>
+    <footer>
+      updates itself every 10 s ·
+      <button onclick="POLL=!POLL;this.textContent=POLL?'pause':'resume'">pause</button>
+    </footer>`;
+}
+
+// ── DECISIONS-BEGIN ─────────────────────────────────────────────────────────
+// Pure, DOM-free, no globals: every routing and identity decision this page makes lives
+// here so it can be executed by a test instead of eyeballed. Scripts/tests slices this
+// block out by these markers and runs it under node. Keep it pure or the tooth rots.
+const POLL_FAIL_LIMIT = 3;
+
+// The page is opened for ONE run and polls only that run's state file. Showing another
+// run's data under this run's URL is the exact failure this rework exists to kill.
+function identityVerdict(state, runId) {
+  if (!state) return "missing";
+  if (!runId) return "ok";                    // legacy singleton carries no runId to check
+  return state.runId === runId ? "ok" : "mismatch";
+}
+
+// One failure is a poll landing mid-replace; keep the last good state. Three in a row is
+// the file being gone, and a frozen page that still looks live is the lie to avoid.
+function pollFatal(fails) { return fails >= POLL_FAIL_LIMIT; }
+
+// No ?run= is ambiguous by construction: with runs registered it can only mean "I lost
+// the URL", so hand over the list rather than guess. Only a tree that never ran the
+// per-run writer — no registry entries AND a root state.js — renders the old singleton.
+function shouldRedirect(registry, hasLegacyState) {
+  const runs = registry && registry.runs ? registry.runs.length : 0;
+  if (runs > 0) return true;
+  return !hasLegacyState;                     // nothing anywhere: the list page explains it
+}
+// ── DECISIONS-END ───────────────────────────────────────────────────────────
+
+const RUN_ID = new URLSearchParams(location.search).get("run");
+let POLL = true;
+let STATE_URL = null;    // set by boot(): per-run path, or the legacy singleton
+let FAILS = 0;           // consecutive poll failures; POLL_FAIL_LIMIT in a row blocks
+let FATAL = false;
+let LEGACY_PROBE = false;   // true while the first legacy state.js load is still unproven
+
+const mount = () => document.getElementById("root");
+
+function fatal(title, detail, hint) {
+  FATAL = true;
+  mount().innerHTML = `<div class="fatal"><h1>${title}</h1><p>${detail}</p>
+    ${hint ? `<p class="hint">${hint}</p>` : ""}</div>`;
+}
+
+function paint() {
+  if (FATAL) return;                       // the blocking error owns the page from here
+  if (window.STATE) mount().innerHTML = render(window.STATE);
+}
+
+// A state that loads but belongs to somebody else is worse than no state at all.
+function accept() {
+  const st = window.STATE;
+  const verdict = identityVerdict(st, RUN_ID);
+  if (verdict === "missing") return miss();
+  if (verdict === "mismatch") {
+    fatal("Wrong run",
+          `the page was opened for <span class="runid">${esc(RUN_ID)}</span>, ` +
+          `but the state in the file belongs to <span class="runid">${esc(st.runId ?? "—")}</span>.`,
+          "Not showing the data. Open index.html and pick the run again.");
+    return;
+  }
+  FAILS = 0;
+  LEGACY_PROBE = false;   // the singleton is real; later blips are ordinary poll failures
+  paint();
+}
+
+function miss() {
+  FAILS += 1;
+  if (LEGACY_PROBE && FAILS === 1) {          // no registry AND no singleton: go to the list
+    LEGACY_PROBE = false;
+    location.replace("index.html");
+    return;
+  }
+  if (pollFatal(FAILS) && !FATAL) {
+    fatal("Run state cannot be read",
+          `<span class="runid">${esc(STATE_URL ?? "state.js")}</span> did not load ` +
+          `${FAILS} times in a row.`,
+          "The run may have been pruned, or the server is serving a different folder.");
+  }
+}
+
+// In-app panes silence location.reload() and <meta refresh>, but they do not touch
+// sub-resource loading — so pull a fresh state by appending a cache-busted <script>
+// rather than reloading the page. Scroll position and selection survive, and it behaves
+// identically in a real browser.
+function pull() {
+  if (FATAL || !POLL || !STATE_URL || window.STATE?.finishedAt) return;
+  const s = document.createElement("script");
+  s.src = STATE_URL + "?t=" + Date.now();
+  s.onload  = () => { s.remove(); accept(); };
+  s.onerror = () => { s.remove(); miss(); };
+  document.head.appendChild(s);
+}
+
+function start(url) {
+  STATE_URL = url;
+  pull();
+  setInterval(paint, 1000);   // the clocks tick locally; only the data waits for the poll
+  setInterval(pull, 10000);
+}
+
+function boot() {
+  if (RUN_ID) return start("runs/" + encodeURIComponent(RUN_ID) + "/state.js");
+  const s = document.createElement("script");
+  s.src = "registry.js?t=" + Date.now();
+  s.onload = s.onerror = () => {
+    s.remove();
+    // hasLegacyState is unknown until we try: assume it is there, and let the first
+    // failed load re-decide with the answer (see miss()).
+    if (shouldRedirect(window.REGISTRY, true)) { location.replace("index.html"); return; }
+    LEGACY_PROBE = true;
+    start("state.js");
+  };
+  document.head.appendChild(s);
+}
+boot();
+</script>
+</body>
+</html>
