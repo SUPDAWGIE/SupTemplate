@@ -147,7 +147,7 @@ Enable with `./scripts/enable-extra.sh <name>`.
 
 - **Add a rule:** copy `.claude/rules/_template.md`, set its `paths:` glob. No `@`-import needed. See [writing-rules.md](writing-rules.md).
 - **Add an agent:** copy `.claude/agents/_template.md`, pick a model, write a trigger-style description, list minimal tools. See [customizing-agents.md](customizing-agents.md).
-- **Add a skill:** copy `.claude/skills/_template/SKILL.md`. Skills carry the `sup-` prefix by default. See [customizing-skills.md](customizing-skills.md).
+- **Add a skill:** copy `.claude/skills/_template/SKILL.md.template`. Skills carry the `sup-` prefix by default. See [customizing-skills.md](customizing-skills.md).
 - **Promote an optional skill or agent:** move it from `optional/` up into `.claude/skills/` or `.claude/agents/`.
 
 ### Output styles

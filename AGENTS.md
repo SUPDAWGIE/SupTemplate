@@ -15,7 +15,8 @@ to reach the same rules.
 - **Always-on invariants:** `.claude/critical-rules.txt`. They apply to every change.
 - **Skills:** canonical in `.claude/skills/`; `.agents/skills/` is a byte-for-byte mirror generated
   by `scripts/sync-agent-skills.sh` (or `.ps1`). Never edit the mirror; edit the canonical skill and
-  re-run the script.
+  re-run the script. Relative links inside a skill resolve from `.claude/skills/<name>/`, so
+  `../../docs/x.md` means `.claude/docs/x.md`, not a path under `.agents/`.
 - **Agents:** canonical in `.claude/agents/*.md`; `.codex/agents/*.toml` is generated from them by
   the same script. Provider-specific model metadata in an agent file does not configure other
   clients; inherit the session model.

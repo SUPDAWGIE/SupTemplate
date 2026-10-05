@@ -11,6 +11,41 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.3.2-alpha] — 2026-10-05
+
+Fixes from the blind acceptance check of 2.3.0/2.3.1.
+
+### Fixed
+
+- **`settings.json` now enforces the git invariants it states:** `deny` covers `git stash` (all
+  writing forms), `git checkout -- .`, `git restore .` / `git restore -- .`, and the PowerShell
+  variants plus `git reset --hard`. `git stash list` / `show` stay under `ask`.
+- **The skill scaffold no longer registers as a live skill:** `.claude/skills/_template/SKILL.md`
+  → `SKILL.md.template` (also no longer mirrored as a Codex skill).
+- `AGENTS.md` explains that relative links inside a mirrored skill resolve from `.claude/skills/`.
+- `init.sh` / `init.ps1` next-step hints list every extra and say to commit by pathspec after the
+  first commit.
+
+### Not ported (recorded)
+
+- The source project's `run_project_hook.py` launcher (find Git Bash, run from the repo root). It
+  exists for Codex hooks, which the template does not ship; Claude Code runs the template's hooks
+  through its own Bash.
+
+### Files
+
+- `.claude/settings.json` — modified (deny entries only; on forward-port add the missing entries, keep the project's own)
+- `.claude/skills/_template/SKILL.md` — renamed to `.claude/skills/_template/SKILL.md.template`
+- `.claude/skills/README.md` — modified
+- `AGENTS.md` — modified
+- `docs/guide/customizing-skills.md` — modified (template guide; not forward-ported)
+- `docs/guide/getting-started.md` — modified (template guide; not forward-ported)
+- `init.sh` — modified (template-only)
+- `init.ps1` — modified (template-only)
+- `.agents/skills/_template/**` — regenerated mirror
+
+---
+
 ## [2.3.1-alpha] — 2026-10-05
 
 Two fixes found while forward-porting 2.3.0 into a live instance.

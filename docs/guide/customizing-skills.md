@@ -118,7 +118,7 @@ Don't let the skill crash on missing inputs.
 
 ## Adding a new skill
 
-1. Copy `.claude/skills/_template/SKILL.md` to `.claude/skills/<your-name>/SKILL.md`
+1. Copy `.claude/skills/_template/SKILL.md.template` to `.claude/skills/<your-name>/SKILL.md`
 2. Fill in frontmatter + phased body — the `description` must be a **trigger** (see the authoring standard)
 3. Add a row to `.claude/skills/README.md`
 4. (Optional) Provide supporting scripts alongside `SKILL.md`
@@ -183,7 +183,7 @@ When Claude invokes a skill, it follows the phases. When Claude dispatches an ag
 
 ## Related
 
-- `.claude/skills/_template/SKILL.md` — starter scaffold
+- `.claude/skills/_template/SKILL.md.template` — starter scaffold
 - [`.claude/skills/README.md`](../../.claude/skills/README.md) — full registry + naming convention
 - [`.claude/docs/skill-authoring.md`](../../.claude/docs/skill-authoring.md) — the authoring standard (description-is-a-trigger, test-first)
 - [customizing-agents.md](customizing-agents.md) — for agents
