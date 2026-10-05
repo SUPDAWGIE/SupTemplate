@@ -79,7 +79,8 @@ if [ -f ".claude/critical-rules.txt" ]; then
     # Print every non-blank, non-comment line IN FULL (no truncation); strip CR from CRLF files.
     RULES=$(tr -d '\015' < ".claude/critical-rules.txt" | grep -vE '^[[:space:]]*(#|$)')
     if [ -n "$RULES" ]; then
-        echo "$RULES" | sed 's/^/  - /'
+        # An indented line continues the rule above it; everything else starts a new bullet.
+        echo "$RULES" | sed -e 's/^[[:space:]]\{1,\}/      /' -e 't' -e 's/^/  - /'
     else
         echo "  (.claude/critical-rules.txt has no active rules - add your project's invariants)"
     fi

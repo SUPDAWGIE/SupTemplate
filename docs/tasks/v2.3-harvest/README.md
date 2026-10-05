@@ -26,7 +26,7 @@ working directory into SupTemplate to write here, and later into SupBrain.
 
 | ID | Requirement | Status |
 |---|---|---|
-| R1 | Template gains the generic infra improvements SupProject accrued since template 2.2.0 | |
+| R1 | Template gains the generic infra improvements SupProject accrued since template 2.2.0 | done (2.3.0) |
 | R2 | New generic skills (autopilot and peers) land in the template | |
 | R3 | Template stays domain-neutral: no UE5/game payload, placeholders intact, `find-placeholders` clean on a fresh init | |
 | R4 | CHANGELOG entry with a complete `### Files` list, version bump | |
@@ -71,3 +71,17 @@ working directory into SupTemplate to write here, and later into SupBrain.
   measured: every shared doc/skill/agent/hook diverged; `subagent-orchestration.md` 2.5 KB → 27.5 KB,
   `rules/tests.md` 3.3 KB → 29 KB (mostly UE content), `context-management.md` 5.5 KB → 2.3 KB
   (deliberate compaction in SupProject).
+- 2026-10-05 W1–W3 done. Delegated tracks (inherited from their reports, spot-checked by reading):
+  skills (12 files), agents/docs/rules (18), hooks (5; smoke-tested on scratch copies), run-dashboard
+  extra (60 unit tests, `unittest discover`, measured by the worker). Main session measured:
+  `sync-agent-skills.sh` and `.ps1` produce byte-identical mirrors (cross `--check` exit 0, repair
+  path exercised); generated TOML parses (`tomllib`); fresh `init.sh` in a scratch copy exits 0,
+  `find-placeholders.sh` clean, mirrors in sync after init, session-start prints the rules.
+  Released as `2.3.0-alpha` (local commit, not pushed).
+- 2026-10-05 W4 SupBrain: 3-way merge (base = template@6a3b42e with SupBrain's placeholder values,
+  theirs = 2.3.0) → 15 new, 38 take-theirs (instance copy equal to the substituted base), 5 clean
+  merges, 1 conflict (`_template.md`: SupBrain's commented-out `name:` fix won and was back-ported
+  as 2.3.1-alpha with a session-start continuation-line fix). `CLAUDE.md`, `AGENTS.md`,
+  `critical-rules.txt`, `docs/README.md` merged by hand. `extras/ask-vault/` deliberately not copied
+  (SupBrain runs the installed origin at `scripts/ask_vault/`).
+

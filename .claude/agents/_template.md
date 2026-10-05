@@ -1,5 +1,7 @@
 ---
-name: agent-name
+# Uncomment `name:` in your COPY of this file. Left commented here so the template
+# itself does not register as a live agent in every session's roster.
+# name: agent-name
 description: "One-line trigger: the situations that should route here, and the result"
 model: inherit
 tools: Read, Edit, Write, Grep, Glob

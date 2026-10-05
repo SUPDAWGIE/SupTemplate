@@ -11,6 +11,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.3.1-alpha] — 2026-10-05
+
+Two fixes found while forward-porting 2.3.0 into a live instance.
+
+### Fixed
+
+- **`.claude/agents/_template.md` no longer registers as a live agent.** Its `name:` line is
+  commented out (uncomment it in your copy), so `agent-name` stops appearing in every session's
+  agent roster. The fix came from an instance that had already made it.
+- **`session-start.sh` prints multi-line critical rules readably:** an indented line continues the
+  rule above it instead of becoming its own bullet.
+
+### Files
+
+- `.claude/agents/_template.md` — modified
+- `.claude/hooks/session-start.sh` — modified
+- `.codex/agents/*.toml` — unchanged (`_template.md` is skipped by the generator)
+- `docs/tasks/v2.3-harvest/README.md` — modified (work record; template-local, not forward-ported)
+
+---
+
 ## [2.3.0-alpha] — 2026-10-05
 
 Harvest of the source project's `.claude/` evolution from 2026-07-20 to 2026-10-05, plus first-class
