@@ -74,7 +74,7 @@ Live in `.claude/skills/optional/`. Move a folder up into `.claude/skills/` to e
 
 ## Adding a new skill
 
-1. Copy `_template/SKILL.md` to `<your-name>/SKILL.md`
+1. Copy `_template/SKILL.md.template` to `<your-name>/SKILL.md` (the `.template` suffix keeps the scaffold from registering as a live skill)
 2. Fill in frontmatter (`name`, `description`, `argument-hint`, `allowed-tools`) — the `description`
    must be a **trigger**, not a process summary (see the authoring standard)
 3. Write phased steps in the body — every process step lives here, not in the description
