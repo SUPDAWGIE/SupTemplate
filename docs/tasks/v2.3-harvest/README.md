@@ -1,6 +1,6 @@
 ---
 type: meta
-status: wip
+status: shipped
 created: 2026-10-05
 updated: 2026-10-05
 tags: [back-port, forward-port, template, codex, autopilot]
@@ -27,11 +27,11 @@ working directory into SupTemplate to write here, and later into SupBrain.
 | ID | Requirement | Status |
 |---|---|---|
 | R1 | Template gains the generic infra improvements SupProject accrued since template 2.2.0 | done (2.3.0) |
-| R2 | New generic skills (autopilot and peers) land in the template | |
-| R3 | Template stays domain-neutral: no UE5/game payload, placeholders intact, `find-placeholders` clean on a fresh init | |
-| R4 | CHANGELOG entry with a complete `### Files` list, version bump | |
-| R5 | SupBrain forward-ported to the new template version, its own customizations preserved | |
-| R6 | Other sessions' and the owner's uncommitted work in both repos preserved | |
+| R2 | New generic skills (autopilot and peers) land in the template | done |
+| R3 | Template stays domain-neutral: no UE5/game payload, placeholders intact, `find-placeholders` clean on a fresh init | done (fresh-init smoke, leak grep) |
+| R4 | CHANGELOG entry with a complete `### Files` list, version bump | done (2.3.0, 2.3.1, 2.3.2) |
+| R5 | SupBrain forward-ported to the new template version, its own customizations preserved | done (SupBrain at 2.3.2-alpha) |
+| R6 | Other sessions' and the owner's uncommitted work in both repos preserved | done (owner content untouched, Codex import backed up) |
 
 ## Assumptions (full mode)
 
@@ -84,4 +84,13 @@ working directory into SupTemplate to write here, and later into SupBrain.
   as 2.3.1-alpha with a session-start continuation-line fix). `CLAUDE.md`, `AGENTS.md`,
   `critical-rules.txt`, `docs/README.md` merged by hand. `extras/ask-vault/` deliberately not copied
   (SupBrain runs the installed origin at `scripts/ask_vault/`).
+- 2026-10-05 W5 blind acceptance (clean-context checker, measured by its own runs: fresh init exit 0,
+  `find-placeholders` 0, mirrors `--check` 0 in both repos, TOML parses, CHANGELOG Files lists match
+  the commits): ACCEPT WITH FIXES. Fixed as 2.3.2-alpha: settings `deny` for the destructive git
+  forms, skill scaffold renamed to `SKILL.md.template`, mirror-link note in `AGENTS.md`, init hints.
+  Recorded as not ported: `run_project_hook.py`. SupBrain forward-ported to 2.3.2 (plus a local BEL
+  fix in `sup-course-video`).
+- Open, owner's call: at 19:26 something (most likely Codex Desktop opening SupBrain) re-created the
+  untracked `.codex/hooks.json` + `.codex/hooks/` auto-import with absolute paths and bare `bash`.
+  Left untouched. Options: gitignore those two paths in instances, or turn off the client's import.
 
