@@ -21,9 +21,21 @@ answers; existing approval persists, so do not re-ask what is already decided.
 - **Ask about the product, not the bookkeeping.** Do not present internal agent mechanics as the
   owner's choice, and ask about behavior before implementation detail ("Should the cache expire
   after a few minutes, or only on write?" before "Which cache class?").
-- **Bundle only genuinely related decisions**, and match the format to the host's question tool.
+- **Match the format to the host's question tool** (`AskUserQuestion` in Claude Code).
 - **Language:** the owner's conversation-language preference applies to questions; repository
   documents and identifiers keep the language the repo requires.
+
+## Ask in rounds
+
+One round carries the current frontier: every open decision whose answer does not depend on another
+unanswered one, up to four. Each round is one interruption instead of several.
+
+- Put the recommended option first with a half-line reason, so one reply can accept them all.
+- Look facts up instead of asking them (what the repository uses, what a file or log says). Ask only
+  decisions.
+- Blocking externals go in the first round: accounts, paid services, data only the owner has.
+- Build the next round from the answers, and only for what they opened. With nothing open, say so
+  and continue. A `semi` run usually needs one or two rounds.
 
 ## When the record and the code disagree
 

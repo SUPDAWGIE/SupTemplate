@@ -29,11 +29,11 @@ WARNINGS=()
 # git commit path — secret scan + build reminder
 # ============================================================================
 if echo "$COMMAND" | grep -qE '(^|[[:space:]&|;])git[[:space:]]+commit'; then
-    STAGED_ANY=$(git diff --cached --name-only 2>/dev/null)
+    STAGED_ANY=$(git --no-optional-locks diff --cached --name-only 2>/dev/null)
 
     if [ -n "$STAGED_ANY" ]; then
         # Shallow secret heuristic — low false-positive patterns only.
-        SECRET_HIT=$(git diff --cached -U0 2>/dev/null | grep -E '^\+' | grep -vE '^\+\+\+ ' | grep -iE '(aws_secret_access_key|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|OPENSSH|EC) PRIVATE KEY-----|password\s*=\s*["\x27][^"\x27]{8,})' | head -3 || true)
+        SECRET_HIT=$(git --no-optional-locks diff --cached -U0 2>/dev/null | grep -E '^\+' | grep -vE '^\+\+\+ ' | grep -iE '(aws_secret_access_key|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|OPENSSH|EC) PRIVATE KEY-----|password\s*=\s*["\x27][^"\x27]{8,})' | head -3 || true)
         if [ -n "$SECRET_HIT" ]; then
             WARNINGS+=("Potential secret in staged diff:")
             while IFS= read -r HIT; do

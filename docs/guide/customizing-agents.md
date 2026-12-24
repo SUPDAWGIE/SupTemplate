@@ -4,9 +4,9 @@ Agents are specialized personas Claude dispatches for specific tasks via the `Ag
 
 ---
 
-## The 6 default agents
+## The 7 default agents
 
-The template ships **6 generic, domain-agnostic agents** ([`.claude/agents/_index.md`](../../.claude/agents/_index.md) is canonical; [`README.md`](../../.claude/agents/README.md) covers authoring):
+The template ships **7 generic, domain-agnostic agents** ([`.claude/agents/_index.md`](../../.claude/agents/_index.md) is canonical; [`README.md`](../../.claude/agents/README.md) covers authoring):
 
 | Agent | Model | Use for |
 |---|---|---|
@@ -16,8 +16,11 @@ The template ships **6 generic, domain-agnostic agents** ([`.claude/agents/_inde
 | `llm-ai-specialist` | `inherit` | Maintaining Claude Code infra — agents, skills, hooks, prompts. |
 | `design-clarifier` | `opus` | Clean-context adversary — ambiguity hunt over a design doc (Mode A) or failure-mode hunt over a raw idea (Mode B). Read-only. |
 | `design-critic` | `opus` | Clean-context coherence critic — cross-section drift, edit damage, structural gaps, invariant leaks. Read-only. |
+| `design-paraphraser` | `inherit` | Clean-context reader — restates a design from the document alone, so a gap between it and the brief shows. Read-only. |
 
-The two adversaries are **not** invoked directly — the design skills dispatch them (`/sup-design-feature` runs `design-clarifier` inline; `/sup-design-review` fans out `software-architect` + `test-automation` + `design-critic` in parallel).
+The clean-context readers are **not** invoked directly — the design skills dispatch them. Every written `design.md` gets `design-paraphraser`; the other reviewers are picked for the design's actual risks.
+
+One more ships in `.claude/agents/optional/`: `frame-describer`, a blind describer of screenshots. Move it up to enable it.
 
 The template ships **no project-specific specialists on purpose** — you add your own as the domain grows.
 
@@ -177,7 +180,7 @@ Claude should invoke the agent (or explain why the task doesn't fit its scope �
 
 ## Promoting an optional agent
 
-`optional/` ships empty. If you park an agent there, enable it by moving it up:
+`optional/` ships `frame-describer`. Enable it, or any agent you park there, by moving it up:
 
 ```bash
 mv .claude/agents/optional/<name>.md .claude/agents/<name>.md

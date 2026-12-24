@@ -70,9 +70,15 @@ summarize_filelist() {
     fi
 }
 
-CHANGED=$(git diff --name-only 2>/dev/null)
-STAGED=$(git diff --staged --name-only 2>/dev/null)
-UNTRACKED=$(git ls-files --others --exclude-standard 2>/dev/null | head -n "$MAX_LIST")
+# Read-only git that never takes .git/index.lock: this hook is killed at its timeout, and a git
+# killed while it holds the lock leaves a stale 0-byte index.lock that blocks every commit.
+# `git diff` refreshes the index through that lock even under GIT_OPTIONAL_LOCKS, and with
+# diff.autoRefreshIndex=false it lists stat-only changes, so the worktree list comes from a
+# lock-free `status` (second column) instead.
+git_ro() { git --no-optional-locks -c diff.autoRefreshIndex=false "$@"; }
+CHANGED=$(git_ro status --porcelain --untracked-files=no 2>/dev/null | awk 'substr($0,2,1) != " " { p = substr($0,4); gsub(/^"|"$/, "", p); print p }')
+STAGED=$(git_ro diff --staged --name-only 2>/dev/null)
+UNTRACKED=$(git_ro ls-files --others --exclude-standard 2>/dev/null | head -n "$MAX_LIST")
 
 if [ -n "$CHANGED" ]; then summarize_filelist "Unstaged changes" "$CHANGED"; fi
 if [ -n "$STAGED" ]; then summarize_filelist "Staged changes" "$STAGED"; fi

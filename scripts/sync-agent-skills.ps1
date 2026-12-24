@@ -71,15 +71,15 @@ if (Test-Path -LiteralPath $srcAgents -PathType Container) {
             $desc = $desc.Substring(1, $desc.Length - 2).Replace('\"', '"')
         }
         if (-not $name) { throw "No name: in frontmatter of $($md.FullName)" }
-        $bodyLines = @()
-        if ($end + 1 -lt $lines.Count) { $bodyLines = $lines[($end + 1)..($lines.Count - 1)] }
-        $body = ($bodyLines -join "`n").TrimStart("`n").TrimEnd("`n")
-        if ($body.Contains("'''")) { throw "$($md.FullName) contains ''' which cannot go in a TOML literal string" }
         $relMd = ".claude/agents/$($md.Name)"
         $text = "# GENERATED from $relMd by scripts/sync-agent-skills.sh. Edit the source, then re-run.`n" +
             "name = `"$(ConvertTo-TomlBasic $name)`"`n" +
             "description = `"$(ConvertTo-TomlBasic $desc)`"`n" +
-            "developer_instructions = '''`n$body`n'''`n"
+            "developer_instructions = '''`n" +
+            "Read and follow the role in $relMd first. Its frontmatter applies to Claude Code only.`n" +
+            "Follow AGENTS.md and CLAUDE.md, and read the scoped rules for your outputs before writing.`n" +
+            "Use only the inputs the dispatch and the role allow. Return further review needs to the parent.`n" +
+            "'''`n"
         $expectedAgents["$base.toml"] = $utf8.GetBytes($text)
     }
 }

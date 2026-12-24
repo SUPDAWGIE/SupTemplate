@@ -1,11 +1,12 @@
 # Extra: Run dashboard (live view of a long run)
 
 A glanceable, auto-refreshing page for a long run: `/sup-autopilot` flight, multi-wave
-implementation, or any phase-gated program. It shows progress, stages, tasks grouped by wave, task
+implementation, or any phase-gated program. It shows progress, stages, tasks grouped by wave, a journal,
+whether the run waits for you, task
 coverage, the blind-acceptance result and the debt (placeholders, assumed decisions, owner-deferred
 items) while the work is still happening.
 
-One small writer script (`run_state.py`), two static HTML pages, no build step, no dependencies, no
+One small writer script (`run_state.py`), a `flows.json` of stage lists, two static HTML pages, no build step, no dependencies, no
 network. Every run owns an ID and its own state file, so two parallel runs can never overwrite each
 other's telemetry. Full mechanics: [run-dashboard/README.md](run-dashboard/README.md).
 
@@ -31,7 +32,7 @@ other's telemetry. Full mechanics: [run-dashboard/README.md](run-dashboard/READM
   nothing is pip-installed.
 - A browser (or an in-app browser pane) that can open `http://localhost:<port>/`.
 - `production/` gitignored (this template ships that). State lives in `production/run-dashboard/`.
-- Optional: `node` on `PATH`, used only by two of the tests.
+- Optional: `node` on `PATH`, used by the tests that execute the pages' scripts.
 
 ---
 
@@ -69,12 +70,12 @@ Nothing is generated until the first `init`; it creates `production/run-dashboar
 Add one line to the project's `CLAUDE.md` (or wherever your workflow section lives):
 
 ```markdown
-A long multi-wave run, or an owner request, may use the run dashboard
+Every AutoPilot run, and any other run the owner asks to track, starts the run dashboard
 (`tools/run_dashboard/run_state.py`; guide: `extras/run-dashboard.md`). Keep the run ID and pass
-`--run <id>` on every update.
+`--run <id>` on every update. Run `ask <kind>` before ending a turn on a question to the owner.
 ```
 
-`/sup-autopilot` already mentions the extra as optional ("when it is enabled").
+`/sup-autopilot` and the design skills already do this once the extra is installed.
 
 ---
 
@@ -87,6 +88,9 @@ A long multi-wave run, or an owner request, may use the run dashboard
    #   RUN_ID=<slug>--20260820T114233--9f0c
    ```
 
+   Other skills pick their own stage list with `--flow improve|diagnose|feature|review`
+   (`flows.json`; see the tool README).
+
 2. **Keep the `RUN_ID`** and pass `--run <id>` on **every** later call (or `export RUN_DASHBOARD_ID=<id>`
    once for the shell). Without it, a write is routed to the single unfinished run updated in the last
    24 hours and refused, with the candidate IDs listed, if that is ambiguous.
@@ -97,6 +101,10 @@ A long multi-wave run, or an owner request, may use the run dashboard
    python tools/run_dashboard/run_state.py task 04 --title "Filter panel" --wave 3 --zone src/ui --status in-progress --run $RUN
    python tools/run_dashboard/run_state.py task 04 --status done --tests 431/0 --commit d4e5f6a --run $RUN
    python tools/run_dashboard/run_state.py set requirements.done 11 --run $RUN
+   python tools/run_dashboard/run_state.py task 04 --did "..." --checked "..." --run $RUN
+   python tools/run_dashboard/run_state.py log "what happened, in a sentence" --run $RUN
+   python tools/run_dashboard/run_state.py ask plan --note "plan is in the chat" --run $RUN
+   python tools/run_dashboard/run_state.py answered --run $RUN
    ```
 
    Record a task's start when it starts, not when it ends; a column of times that all end in `:00`
@@ -112,6 +120,7 @@ A long multi-wave run, or an owner request, may use the run dashboard
 5. **finish** when the run, including its repairs and required checks, is done:
 
    ```bash
+   python tools/run_dashboard/run_state.py check --run $RUN
    python tools/run_dashboard/run_state.py finish --run $RUN
    ```
 
@@ -119,7 +128,8 @@ A long multi-wave run, or an owner request, may use the run dashboard
    `run_state.py stop` does.
 
 Housekeeping: `list` shows every registered run, `prune --keep 20` deletes the oldest finished runs,
-`prune --close-stale 24` closes abandoned ones. `init` auto-prunes to 20 finished runs.
+`finish-stale --older-than 24` (or
+`prune --close-stale 24`) closes abandoned ones. `init` auto-prunes to 20 finished runs.
 
 ---
 
@@ -132,7 +142,7 @@ python -m unittest discover -s tools/run_dashboard/tests -p "test_*.py"
 
 The tests are stdlib `unittest` (pytest also runs them). They need no network and no browser: every
 case repoints `run_state.BASE` at a temp dir, and the pages' decision logic runs under `node` when
-`node` is on `PATH` (those two cases skip otherwise). From a checkout of the template itself, point
+`node` is on `PATH` (those cases skip otherwise). From a checkout of the template itself, point
 `-s` at `extras/run-dashboard/tests`.
 
 Then a live smoke test: `init` a throwaway run, `serve`, open the printed URL, and confirm the run

@@ -1,0 +1,9 @@
+{
+  "name": "sup-backlog",
+  "version": "0.2.0",
+  "description": "/sup-backlog panel: feedback reports without processed:, task records in progress, each with a button that takes it into work",
+  "author": {
+    "name": "project-mods"
+  },
+  "types": "./types/index.d.ts"
+}

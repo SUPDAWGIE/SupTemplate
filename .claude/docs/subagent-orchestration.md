@@ -16,7 +16,8 @@ units of work (`/sup-design-review`, `/sup-improve`, `/sup-autopilot`, any futur
   the reason the previous step answered as it did, so keep it local.
 - **"I already know how to do this" is not "this is quick".** A self-contained, fully specified
   feature can still cost an order of magnitude more calls than expected; that is delegable work.
-- Keep a run to about three concurrent subagents unless the owner asks for more.
+- Keep a run to about three concurrent subagents unless the owner asks for more. Prefer fewer, fuller
+  units; size, review and tier per unit are in [`development-workflow.md`](./development-workflow.md) §5.
 
 ## 1. The brief
 
@@ -38,6 +39,14 @@ let it run to completion instead of checking in:
      proposes the alternative.
 - **Permitted surface:** name what the delegate may read, write and run. Do not infer tool
   permission from an agent's title.
+- **No nested workflows.** An implementation delegate does not invoke the Skill or Agent tools: a
+  nested workflow multiplies agents and can stop to wait for an owner the delegate cannot reach. It
+  reads a skill file by path when it needs one.
+- **Callers' tests.** A delegate that changes a module runs every test module that imports it, not only
+  the suite named after it.
+- **Return means finished.** It stops or hands over every background job before returning and names any
+  that must keep running. Leftover wait loops otherwise run for hours.
+- **Windows shell work** links [`windows-shell-traps.md`](./windows-shell-traps.md) in the brief.
 - **Dictated requests** get one transcription-glossary line near the top of the brief mapping each
   speech-to-text artifact to the term it meant, so no delegate designs around a homonym. The
   owner's verbatim brief is never edited; the glossary sits beside it.
@@ -53,6 +62,11 @@ resolving. Prefer completion notifications to status polling.
 - **Decide zones in the plan.** A zone is the directories or modules a unit owns. Waves fall out
   mechanically: `wave = 1 + max(wave of its blockers)`, then split each wave by zone; same zone
   means serialize. Re-check the intersection at launch, since a re-cut unit may have moved.
+- **Scratch counts as output.** Give each parallel file-producing delegate its own scratch root and
+  script names, and end with a controller check that every promised file really changed. Workers sharing
+  one scratch tree silently revert each other.
+- **A shared file two tracks need** gets one owner: either that track adds every change up front, or the
+  other track's brief names the file and says to stop when it needs it.
 - **Launch a wave in ONE message**, one Agent call per unit. Calls sent in separate messages run
   serially and throw away the planned parallelism without any visible symptom.
 - **A wave is not a barrier.** When one unit returns, launch the next unit whose blockers are done,
@@ -68,12 +82,17 @@ full reports flood back burns it in proportion to fan-out width.
 - **Brief once, pass the path.** Write the shared context to one file (`<scratch>/<slug>/brief.md`)
   and give each unit that path plus its mandate, pointing at the sections it needs. Workers still pay
   to read it; the gain is a stable source and a bounded controller.
-- **Findings out to files.** Each unit writes its full findings to
-  `<scratch>/<slug>/<role>-findings.md` and RETURNS only a 3-line summary plus that path. Match the
-  file's length to the substance: no restated brief, no summary that duplicates the return.
-- **If the write is refused** (some hosts block subagent file writes), the unit returns its findings
-  inline and the controller writes the durable copy. Prefer copying a file the delegate produced in
-  a gitignored scratch path over retyping a long return by hand.
+- **Findings come back as compact text by default.** Hosts often refuse a findings file from a
+  subagent, and read-only agent types have no write tool at all. Ask for an inline return sized to the
+  finding; the controller saves it to `<scratch>/<slug>/<role>-findings.md`.
+- **Ask for a file only from an agent that can write**, at a gitignored scratch path, for output too long
+  to return: it writes the full findings there and returns a 3-line summary plus the path. Match the
+  file's length to the substance, and copy the file rather than retyping a long return.
+- **An implementation delegate returns a fixed contract**, inline, at most 25 lines, no code and no
+  diffs: `STATUS` (`DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT`), `FILES`, `CHECKS` (command and
+  result, with counts before and after), `REDPROOF` (each new test and why it failed before the code),
+  `INTERFACES`, `CONCERNS`, `BLOCKERS`. A longer return is re-read on every later controller turn.
+  `NEEDS_CONTEXT` is a defect of the brief; two in one run mean the units are cut too thin.
 - **Never make a structured-output schema the only exit.** A unit whose findings exist nowhere else
   loses everything when the schema never validates. Keep schemas shallow; when a unit dies on
   schema retries, suspect the schema before the question.
@@ -105,6 +124,10 @@ brief: <scratch>/<slug>/brief.md   (written: yes)
 - [ ] test-automation    -> (pending)
 synthesis: (not started)
 ```
+
+A reviewer that times out, fails, returns nothing or returns only a blocked marker did not review:
+retry it once, then record it `NOT RUN` with the reason. Never count it as a reviewer with zero
+findings, and never call a review clean while one of its reviewers is `NOT RUN`.
 
 Optional for a one-shot fan-out; required for a run that outlives its context window. Clean up
 scratch when the synthesis is delivered unless the findings were filed into the task folder.
@@ -158,6 +181,10 @@ second, stricter list here.
   out false, you repair rather than accept, you are about to commit). A few sentences, not a status
   table or a question; long silence is worse than an interruption, and saying the thread aloud
   keeps it out of tool results that compaction will eat.
+- **One event, one message.** Every controller call re-reads the controller's whole context, so what one
+  event needs goes out together: the progress mark, the commit, the next launch and the line to the
+  owner. Waiting for background work ends the turn, because its completion wakes the controller; never
+  launch an agent only to wait for others.
 - **The delegate is mortal, and that must be a non-event.** For a long program of like-shaped
   waves, each wave brief points at on-disk records, never at conversation; the test is whether a
   delegate that never saw the conversation can run it. Carry earlier waves' recorded results as a

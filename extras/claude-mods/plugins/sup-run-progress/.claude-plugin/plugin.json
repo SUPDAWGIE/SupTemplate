@@ -1,0 +1,9 @@
+{
+  "name": "sup-run-progress",
+  "version": "0.5.0",
+  "description": "Autopilot run progress above the prompt and a panel with stages and units, read from production/run-dashboard",
+  "author": {
+    "name": "project-mods"
+  },
+  "types": "./types/index.d.ts"
+}

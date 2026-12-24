@@ -91,7 +91,17 @@ def _unseen_gate_rejects(conn, query: str, best_dense: float, params: dict) -> b
     terms = _content_terms(query, frozenset(params["unseen_gate_stopwords"].split()))
     if len(terms) < params["unseen_gate_min_query_terms"]:
         return False
-    return len(Store.unseen_terms(conn, terms)) >= params["unseen_gate_min_terms"]
+    need = params["unseen_gate_min_terms"]
+    unseen = Store.unseen_terms(conn, terms)
+    if len(unseen) >= need:
+        return True
+    # A never-seen word plus a word found on only one page also counts (see
+    # params.unseen_gate_rare_max_pages). Without a never-seen word, rare words alone never reject.
+    max_pages = params.get("unseen_gate_rare_max_pages", 0)
+    if not unseen or max_pages <= 0:
+        return False
+    rare = Store.rare_terms(conn, [t for t in terms if t not in unseen], max_pages)
+    return len(unseen) + len(rare) >= need
 
 
 def _area_matches(chunk_area: str, wanted: str) -> bool:

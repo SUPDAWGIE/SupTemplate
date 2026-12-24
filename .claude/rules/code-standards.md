@@ -32,6 +32,19 @@ element.style.color = theme.colors.accent;
 
 Acceptable inline values: genuinely dynamic runtime layout, data-driven mappings already authored elsewhere, and animation parameters.
 
+## File size
+
+A source file over the project's size limit does not grow without a note naming the extraction it
+defers. Pick the limit once (for example 600 to 1500 lines, by language) and write it here. If files are
+already over it, freeze today's counts in a baseline that may shrink and never grow, so the rule applies
+from the next edit without a big-bang refactor.
+
+## Temporary switches
+
+A compile-time or environment switch that changes what ships has ONE definition, in one shared place. A
+temporary one names its owner and an expiry date beside that definition. Tuning values belong in data,
+not in a switch.
+
 ## Logging
 
 - Log through a **named category/logger**, not raw `print`/`console.log` in shipping code.

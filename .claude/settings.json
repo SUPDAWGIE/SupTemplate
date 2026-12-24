@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "env": {},
+  "attribution": { "commit": "", "pr": "", "sessionUrl": false },
+  "env": { "PYTHONUTF8": "1" },
   "permissions": {
     "allow": [
       "Bash(git status:*)",
@@ -35,7 +36,15 @@
       "Bash(del /s /q *)",
       "Bash(git push --force*)",
       "Bash(git push -f *)",
+      "Bash(git push *--force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
       "Bash(git push --mirror*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f *)",
+      "PowerShell(git push *--force*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git push * +*)",
       "Bash(git reset --hard*)",
       "Bash(git stash)",
       "Bash(git stash push*)",
@@ -43,6 +52,7 @@
       "Bash(git stash -*)",
       "Bash(git stash drop*)",
       "Bash(git stash clear*)",
+      "Bash(git checkout .)",
       "Bash(git checkout -- .)",
       "Bash(git restore .)",
       "Bash(git restore -- .)",
@@ -58,6 +68,9 @@
       "PowerShell(git restore .)",
       "PowerShell(git restore -- .)",
       "Bash(git clean -f*)",
+      "Bash(git clean *f*)",
+      "PowerShell(git clean -f*)",
+      "PowerShell(git clean *f*)",
       "Bash(git filter-branch*)",
       "Bash(*>.env*)",
       "Bash(type *.env*)",
@@ -85,12 +98,13 @@
       { "matcher": "", "hooks": [{ "type": "command", "command": "bash .claude/hooks/pre-compact.sh", "timeout": 15 }] }
     ],
     "PreToolUse": [
-      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "bash .claude/hooks/validate-bash.sh", "timeout": 15 }] },
+      { "matcher": "Bash|PowerShell", "hooks": [{ "type": "command", "command": "bash .claude/hooks/validate-bash.sh", "timeout": 15 }] },
       { "matcher": "Edit|MultiEdit|Write", "hooks": [{ "type": "command", "command": "bash .claude/hooks/claude-checkpoint.sh", "timeout": 15 }] },
       { "matcher": "Skill", "hooks": [{ "type": "command", "command": "bash .claude/hooks/log-skill.sh", "timeout": 5 }] }
     ],
     "PostToolUse": [
-      { "matcher": "Edit|MultiEdit|Write", "hooks": [{ "type": "command", "command": "bash .claude/hooks/validate-skill-prefix.sh", "timeout": 10 }] }
+      { "matcher": "Edit|MultiEdit|Write", "hooks": [{ "type": "command", "command": "bash .claude/hooks/validate-skill-prefix.sh", "timeout": 10 }] },
+      { "matcher": "Edit|MultiEdit|Write", "hooks": [{ "type": "command", "command": "bash .claude/hooks/bat-crlf.sh", "timeout": 10 }] }
     ],
     "UserPromptSubmit": [
       { "matcher": "", "hooks": [{ "type": "command", "command": "bash .claude/hooks/log-skill.sh", "timeout": 5 }] }

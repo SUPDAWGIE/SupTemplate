@@ -12,12 +12,20 @@ When invoked as `/sup-code-review [optional file/scope]`:
 Determine what to review:
 
 - A specific file/glob/PR was provided → review that
-- No arg → staged changes (`git diff --cached --name-only`), else the working tree (`git diff --name-only HEAD`)
+- A revision range or a request for the whole working tree → honor it
+- No arg → the current task's own files, from the task record, the author's list or this session's edits;
+  in a shared checkout the working tree also holds other sessions' work, so do not review everything dirty
+- No task files known → staged changes, else the working tree, and say which
 
-In a shared checkout, the working tree can hold other sessions' edits: when the task's own file list
-is known (task record, the author's list), review those files, not everything dirty.
+```bash
+git --literal-pathspecs status --short --untracked-files=all -- <files...>
+git --literal-pathspecs diff HEAD -- <files...>
+```
 
-If nothing to review, report and exit.
+Include new files, deletions and both sides of renames. `git diff` does not show untracked files, and a
+new file can be the only implementation of a required behavior: read it on disk. Never stage files to
+reveal their diff. If staged and unstaged edits differ, inspect both. If the scope cannot be recovered,
+state the gap or ask one focused question. If nothing to review, report and exit.
 
 ## Phase 2: Read files + existing diagnostics
 
@@ -112,32 +120,18 @@ delete categories that don't apply.
 
 ## Phase 5: Report
 
+Lead with the actionable findings, ordered by severity. Each one cites the location, the observable
+failure, the evidence and the remedy:
+
 ```
-## Code Review: <scope>
-
-### Design-behavior trace (Phase 3)
-- [doc sentence] → traced at path/to/file.ext:123, pinned by [test or check]
-- [doc sentence] → FALSE: code does [X] at path/to/file.ext:45
-- [doc sentence] → never reached the diff
-
-### Critical (blocking — crash, data loss, security, ship-break)
-1. path/to/file.ext:123 — <issue> — <fix>
-
-### Warnings (violates a convention or may cause a bug)
-1. path/to/file.ext:45 — <issue> — <fix>
-
-### Suggestions (optional improvement / nit)
-1. path/to/file.ext:67 — <issue> — <fix>
-
-### Passes
-- Thread safety: OK
-- Resource safety: OK
-- [etc.]
-
-### Verdict: APPROVE | APPROVE WITH CHANGES | RETHINK
+1. [Critical] path/to/file.ext:123 — <what goes wrong, for which input> — <fix>
 ```
 
-Omit the trace section when no design or plan exists, and say so in one line.
+Then the design-behavior trace (only the false and never-reached rows, plus anything unverified), and the
+residual risk. When there are no findings, say so. Skip empty headings and lists of routine passes. Omit
+the trace when no design or plan exists, and say so in one line.
+
+End with `### Verdict: APPROVE`, `### Verdict: APPROVE WITH CHANGES` or `### Verdict: RETHINK`.
 
 Severity:
 - **Critical**: will cause a crash, a ship/build failure, data loss, or a security hole

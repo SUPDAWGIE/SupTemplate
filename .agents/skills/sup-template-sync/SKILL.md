@@ -1,6 +1,6 @@
 ---
 name: sup-template-sync
-description: "Use when the user wants to pull template updates into THIS project — forward-port from SupTemplate, sync from upstream, or upgrade to a newer template version, e.g. \"/sup-template-sync\", \"sync from the template\", \"forward-port the template changes\", \"bring us up to template 2.1.0\". Applies each CHANGELOG entry newer than this project's template-version.txt, semantically (preserving your placeholders and renamed prefixes). For the reverse direction (harvesting YOUR generic improvement back into the template) use the manual back-port ritual in docs/guide/back-port-from-upstream.md."
+description: "Use when the user wants to pull template updates into THIS project, e.g. \"sync from the template\", \"forward-port the template changes\", \"bring us up to the latest template version\". Applies each CHANGELOG entry newer than this project's template-version.txt, semantically (preserving placeholders and renamed prefixes). For the reverse direction use the back-port ritual in docs/guide/back-port-from-upstream.md."
 argument-hint: "[optional: target version, or TEMPLATE_PATH=... / UPSTREAM_URL=...]"
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write, Agent
 ---

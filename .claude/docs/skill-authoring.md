@@ -25,6 +25,10 @@ description: "Investigates code and docs, writes a fix doc, runs a subagent revi
 description: "Investigate a bug and produce a fix plan; implement only when the owner asks to land the fix."
 ```
 
+Some clients list skills by name and location alone, so choose a clear capability name and keep the
+important distinctions discoverable there or in a short routing table. Aim for a description of 500
+characters or fewer; the listing cuts it at 1,536.
+
 ## Body and references
 
 - State the desired outcome, the project context the model cannot infer, the meaningful decision
@@ -36,6 +40,10 @@ description: "Investigate a bug and produce a fix plan; implement only when the 
   per procedure and link it at the point of need.
 - Large mode-specific schemas or examples go in linked references with an explicit when-to-read
   condition. Do not turn a short self-contained skill into a router.
+- Keep `SKILL.md` under 500 lines and name every reference from it by path. References stay one level
+  deep: a file reached only through another reference may be previewed rather than read. A reference
+  over 100 lines opens with a `## Contents` list right under its title, because a client may preview
+  only its first ~100 lines; `SKILL.md` loads whole and needs none.
 - Inherit the session model unless a supported host-specific exception is justified; never embed
   concrete model IDs. Respect plan-only intent and prior authorization.
 - Define completion and the relevant verification, including what to report when a check is
@@ -43,6 +51,11 @@ description: "Investigate a bug and produce a fix plan; implement only when the 
 
 ## Validation
 
+- **Shape:** `python scripts/skill_shape_check.py` checks the length, contents-list and reference rules
+  above; it exits 1 on an error and prints warnings.
+- **Routing:** try realistic requests in the owner's language with no skill name, plus explicit
+  invocations. A prompt mention and a recorded tool call are different signals and neither covers
+  every implicit choice, so do not prune skills from usage counts alone.
 - **Small wording or metadata edit:** valid frontmatter, supported fields preserved, `name:` matches
   the folder and carries the project's skill prefix (see [`../skills/README.md`](../skills/README.md)),
   links resolve, the trigger still discriminates. Re-sync the mirror (`scripts/sync-agent-skills.sh`,

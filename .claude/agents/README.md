@@ -6,7 +6,7 @@ one.
 
 ---
 
-## The 6 generic agents
+## The 7 generic agents
 
 | Agent | Model | Use for |
 |---|---|---|
@@ -16,6 +16,7 @@ one.
 | `llm-ai-specialist` | `inherit` | Maintaining Claude Code infra (agents, skills, hooks, prompts) for this project |
 | `design-clarifier` | `opus` | Clean-context adversary — ambiguity hunt over a design doc (Mode A) or failure-mode hunt over a raw idea (Mode B). Read-only |
 | `design-critic` | `opus` | Clean-context coherence critic — cross-section drift, edit damage, structural gaps, invariant leaks. Read-only |
+| `design-paraphraser` | `inherit` | Clean-context reader — restates a design from the document alone, so a gap between it and the brief shows. Read-only |
 
 These are all **domain-agnostic**. This template ships no project-specific specialists on purpose —
 add your own (see below).
@@ -25,7 +26,7 @@ add your own (see below).
 ## `optional/`
 
 Experimental or not-yet-enabled agents live in `optional/`. Move a file up to `.claude/agents/` to
-enable it. The folder ships empty in the template.
+enable it. The template ships one: `frame-describer`, a blind describer of screenshots.
 
 ---
 
@@ -74,8 +75,8 @@ Typical minimums:
 | Task | Agents / skills involved |
 |---|---|
 | Route a rough idea | `/sup-spec` skill → the right design path |
-| Design a new feature | `/sup-design-feature` skill (runs `design-clarifier` inline) → specialist implements |
-| Independent design review | `/sup-design-review` skill (selects reviewers for the design's actual risks; no minimum panel) |
+| Design a new feature | `/sup-design-feature` skill (runs `design-paraphraser`, and `design-clarifier` when ambiguity is the risk) → specialist implements |
+| Independent design review | `/sup-design-review` skill (the paraphrase check plus reviewers for the design's actual risks) |
 | Fix a build error | `/sup-build` skill → `build-debugger` |
 | Add tests | `test-automation` (or the `/sup-test` skill to run the suite) |
 | Evolve `.claude/` scaffolding | `llm-ai-specialist` |

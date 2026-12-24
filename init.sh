@@ -62,6 +62,11 @@ file_targets() {
         2>/dev/null
 }
 
+# Keep only the files that hold a placeholder: eight sed runs per file are slow on Windows.
+with_placeholders() {
+    tr '\n' '\0' | xargs -0 grep -lE '\[(PROJECT_NAME|PROJECT_DESCRIPTION|BUILD_COMMAND|TEST_COMMAND|PRIMARY_LANGUAGE|LOG_CATEGORY_PREFIX|SKILL_PREFIX|CLASS_PREFIX)\]' || true
+}
+
 # -----------------------------------------------------------------------------
 # Banner
 # -----------------------------------------------------------------------------
@@ -130,7 +135,7 @@ while IFS= read -r target; do
     replace_in_file '\[LOG_CATEGORY_PREFIX\]' "$LOG_CATEGORY_PREFIX" "$target"
     replace_in_file '\[SKILL_PREFIX\]'        "$SKILL_PREFIX"        "$target"
     replace_in_file '\[CLASS_PREFIX\]'        "$CLASS_PREFIX"        "$target"
-done < <(file_targets)
+done < <(file_targets | with_placeholders)
 
 say "Substitutions complete."
 echo ""
@@ -172,7 +177,7 @@ say "Init complete."
 echo ""
 echo "Next:"
 echo "  1. Review .claude/settings.json (permissions, hooks)"
-echo "  2. Optional: ./scripts/enable-extra.sh obsidian-plugin  # or shadow-branch, mcp-servers, ask-vault, run-dashboard"
+echo "  2. Optional: ./scripts/enable-extra.sh obsidian-plugin  # or shadow-branch, mcp-servers, ask-vault, run-dashboard, claude-mods"
 echo "  3. Optional: set an output style — inside Claude, run /output-style terse"
 echo "  4. Launch: claude"
 echo "  5. First commit (fresh repo, no parallel sessions yet): git add . && git commit -m 'chore: initialize from SupTemplate v$TEMPLATE_VERSION'"

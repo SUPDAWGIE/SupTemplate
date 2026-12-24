@@ -1,11 +1,11 @@
 # Agent roster — [PROJECT_NAME]
 
 Specialized subagents dispatched via the `Agent` tool (`subagent_type: <name>`). This template ships
-**6 generic, domain-agnostic agents**: three coding specialists, one infrastructure specialist, and
-two clean-context design adversaries. Everything project-specific is intentionally left out — add your
+**7 generic, domain-agnostic agents**: three coding specialists, one infrastructure specialist, and
+three clean-context design readers. Everything project-specific is intentionally left out — add your
 own domain specialists as the project grows (see below).
 
-## The 6 generic agents
+## The 7 generic agents
 
 | Agent | When to dispatch | Model |
 |---|---|---|
@@ -15,6 +15,10 @@ own domain specialists as the project grows (see below).
 | `llm-ai-specialist` | Claude Code infrastructure work — creating / improving agent files, writing skills, configuring hooks, optimizing prompts, managing knowledge infrastructure. | `inherit` |
 | `design-clarifier` | Clean-context adversary dispatched by the design skills. **Mode A:** ambiguity hunt over a written `design.md`. **Mode B:** failure-mode hunt over a raw idea. Read-only; surfaces problems, does not resolve them. | `opus` |
 | `design-critic` | Clean-context coherence critic dispatched by `/sup-design-review` after a clarify pass. Probes a draft for cross-section drift, coherence damage from edits, structural gaps, and invariant leaks (the F1–F6 pass). Read-only. | `opus` |
+| `design-paraphraser` | Clean-context reader dispatched before a design is approved. Restates what the design proposes and how the existing system works, from the design alone; the controller compares it with the brief. Read-only. | `inherit` |
+
+**Optional** (`optional/`, move up to enable): `frame-describer`, a blind describer of screenshots and
+captures. Use it when a visual claim must be decided by someone who does not know the expected answer.
 
 **Model rationale.** `software-architect`, `design-clarifier`, and `design-critic` are pinned to
 Claude Code's `opus` tier alias: high-stakes reasoning that must not silently drop to a cheaper tier.
@@ -24,14 +28,15 @@ model-selection guide.
 
 ## Design-flow wiring
 
-The two adversaries are not invoked directly by the user — the design skills dispatch them:
+The clean-context readers are not invoked directly by the user — the design skills dispatch them:
 
-- **`/sup-design-feature`** runs the clarify pass (`design-clarifier`) inline while authoring the doc.
-- **`/sup-improve`** dispatches `design-clarifier` the same way for a change to an existing system.
+- **`/sup-design-feature`** always runs `design-paraphraser` on the written doc, and the clarify pass
+  (`design-clarifier`) when ambiguity is the risk.
+- **`/sup-improve`** dispatches both the same way for a change to an existing system.
 - **`/sup-design-review`** selects the reviewers the design's actual risks call for (often
   `design-clarifier` and `design-critic`, plus `software-architect` or `test-automation` when the risk
-  is architectural or about testability), then synthesizes a unified verdict. There is no minimum
-  panel.
+  is architectural or about testability), then synthesizes a unified verdict. Beyond the paraphrase
+  check there is no minimum panel.
 
 The ambiguity taxonomy the clarifier sweeps lives in
 [`.claude/docs/ambiguity-checks.md`](../docs/ambiguity-checks.md); the end-to-end pipeline is described

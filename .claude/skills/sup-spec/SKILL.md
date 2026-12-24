@@ -37,9 +37,10 @@ This level is passed through to whichever skill you route to (`--depth=<level>`)
 ## Phase 3: Interview to find the shape (short, grounded)
 
 Ask the minimum that disambiguates the ROUTE (not the full design, that's the routed skill's job). Skip
-any question the user or the loaded evidence already answers. One question at a time, each grounded in
-a loaded constraint, each via `AskUserQuestion` with glossed options. You are deciding among five
-shapes:
+any question the user or the loaded evidence already answers. Ask in rounds (`ask-style.md`): questions
+whose answers do not depend on each other go together, up to four; one that depends on an earlier answer
+waits for the next round. Each is grounded in a loaded constraint and asked via `AskUserQuestion` with
+glossed options. You are deciding among five shapes:
 
 - **Greenfield feature** — a system that does not exist yet.
 - **Rework / extension** — an existing system gains or changes behavior (you found its `design.md` / doc in Phase 1).
@@ -81,6 +82,6 @@ re-reads from disk).
   settled.
 - **Capture the idea verbatim.** Persist the user's one-liner as given; the routed skill deep-dives
   from that baseline, not from your reconstruction.
-- **One question at a time**, each glossed and explained per `ask-style.md`. Depth tunes the count,
+- **Ask in rounds**, each question glossed and explained per `ask-style.md`. Depth tunes the count,
   never the clarity.
 - **Pass the depth through.** Whatever level you resolved goes to the routed skill as `--depth=`.

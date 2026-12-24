@@ -8,16 +8,19 @@
   :root {
     --bg:#f6f5f2; --panel:#fffefb; --line:#e2ded4; --ink:#22201c; --muted:#6f6a60;
     --accent:#7a5c2e; --ok:#3f7d4e; --warn:#b07a1e; --bad:#a8402f; --busy:#3d6a9c;
+    --wait:#7a4bb0;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg:#16151a; --panel:#1e1d23; --line:#33313a; --ink:#eceaf0; --muted:#9b96a4;
       --accent:#d6ad63; --ok:#67ad78; --warn:#d6a54a; --bad:#d4705e; --busy:#6f9fd0;
+      --wait:#b892e8;
     }
   }
   :root[data-theme="dark"] {
     --bg:#16151a; --panel:#1e1d23; --line:#33313a; --ink:#eceaf0; --muted:#9b96a4;
     --accent:#d6ad63; --ok:#67ad78; --warn:#d6a54a; --bad:#d4705e; --busy:#6f9fd0;
+    --wait:#b892e8;
   }
   * { box-sizing:border-box; }
   body {
@@ -41,16 +44,32 @@
   .pill.active { color:var(--busy); border-color:var(--busy); }
   .pill.finished { color:var(--ok); border-color:var(--ok); }
   .pill.stale { color:var(--warn); border-color:var(--warn); }
+  .pill.waiting { color:var(--bg); background:var(--wait); border-color:var(--wait); font-weight:600; }
   .empty { color:var(--muted); font-size:13px; margin:0; }
   .notice { background:var(--panel); border:1px solid var(--warn); border-left:4px solid var(--warn);
             border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px; }
   footer { color:var(--muted); font-size:12px; text-align:center; margin-top:20px; }
+  p.say { margin:0 0 14px; padding:10px 14px; font-size:16px; background:var(--panel);
+          border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; }
+  /* a phone: each run is a small stacked card, no sideways scroll */
+  @media (max-width:600px) {
+    body { padding:12px; }
+    section { padding:12px; }
+    table.runs, table.runs tbody, table.runs tr, table.runs td { display:block; width:100%; }
+    table.runs tr.head { display:none; }
+    table.runs tr { border-top:1px solid var(--line); padding:8px 0; }
+    table.runs tr:first-of-type { border-top:0; }
+    table.runs td { border-top:0; padding:2px 0; }
+    table.runs td:nth-child(3)::before { content:"started "; }
+    table.runs td:nth-child(4)::before { content:"updated "; }
+    table.runs td a { display:inline-block; padding:2px 0; font-size:15px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Runs</h1>
-  <p class="sub">Each run has its own state. A click opens its dashboard, and that dashboard never switches to another run.</p>
+  <p class="sub">Each run has its own state. Click a run to open its page.</p>
   <div id="root"><p class="empty">The registry has not been read yet.</p></div>
   <footer>updates itself every 10 s</footer>
 </div>
@@ -61,6 +80,21 @@
 const MAX_FINISHED = 20;      // the same bound `prune --keep` enforces on disk
 const REG_FAIL_LIMIT = 3;
 const STALE_MS = 24 * 3600 * 1000;
+const STALE_BADGE_MS = 2 * 3600 * 1000;    // the same 2 h as the dashboard and `run_state.py check`
+
+// A finished run has travelled the whole road, so its row says so in full.
+const ROW_STATE = {
+  finished: ["finished", "Finished · 100 %"], waiting: ["waiting", "waiting for you"],
+  stale: ["stale", "silent"], active: ["active", "running"],
+};
+
+// An open run with no update for more than 2 h carries the dashboard's badge.
+function staleBadge(entry, nowMs) {
+  if (!entry || entry.status === "finished") return null;
+  const t = Date.parse(entry.updatedAt || entry.startedAt || "");
+  if (Number.isNaN(t) || nowMs - t <= STALE_BADGE_MS) return null;
+  return `not updated for ${Math.floor((nowMs - t) / 3600000)} h`;
+}
 
 // A run nobody has written to in a day is almost certainly abandoned, not working.
 // Saying so keeps the CLI's refusal ("2 runs are active") from looking like a bug.
@@ -87,6 +121,51 @@ function partition(runs, nowMs) {
               .sort((a, b) => end(b) - end(a)).slice(0, MAX_FINISHED),
   };
 }
+
+// One word per row. A run that asked the owner something says so even after a day of
+// silence: that silence is the owner's turn, not an abandoned run. The registry mirrors
+// the open wait (`run_state.py ask`), so the list needs no per-run state file.
+function runState(entry, nowMs) {
+  if (entry && entry.status === "finished") return "finished";
+  const w = entry && entry.waiting;
+  if (w && typeof w === "object" && Object.keys(w).length) return "waiting";
+  return isStale(entry, nowMs) ? "stale" : "active";
+}
+
+// With a run waiting on the owner, the tab says so first even while the list is hidden.
+function listTitle(runs, nowMs, base) {
+  const waiting = (runs || []).some(r => runState(r, nowMs) === "waiting");
+  return waiting ? `● Waiting for you — ${base}` : base;
+}
+
+// English counting: 1 run, 0 or 2 runs.
+function plural(n, one, many) {
+  return Math.abs(n) === 1 ? one : many;
+}
+
+// The one plain line at the top: how many runs go, how many wait for the owner, how many
+// went silent. A waiting run is still a run that goes.
+function listSummary(runs, nowMs) {
+  const all = runs || [];
+  if (!all.length) return "No runs yet.";
+  const states = all.map(r => runState(r, nowMs)).filter(s => s !== "finished");
+  if (!states.length) return "Nothing is running right now.";
+  const n = states.length;
+  const out = [`${n} ${plural(n, "run", "runs")} in progress.`];
+  const waiting = states.filter(s => s === "waiting").length;
+  const stale = states.filter(s => s === "stale").length;
+  if (waiting) out.push(`${waiting} ${plural(waiting, "is", "are")} waiting for you.`);
+  if (stale) out.push(`${stale} ${plural(stale, "has", "have")} been silent for a long time.`);
+  return out.join(" ");
+}
+
+// A short word for the kind of run, beside its state; AutoPilot's runs, every older run
+// and an unknown kind get none.
+const FLOW_TAGS = { improve:"Improvement", diagnose:"Fix", feature:"New design", review:"Review" };
+function flowTag(entry) {
+  const flow = entry && entry.flow;
+  return typeof flow === "string" && Object.prototype.hasOwnProperty.call(FLOW_TAGS, flow) ? FLOW_TAGS[flow] : "";
+}
 // ── DECISIONS-END ───────────────────────────────────────────────────────────
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -109,30 +188,29 @@ function ago(iso) {
   return h < 48 ? `${h} h ago` : `${Math.floor(h / 24)} d ago`;
 }
 
-const stale = entry => isStale(entry, Date.now());
-
 function row(entry) {
   const id = String(entry.runId ?? "");
-  const finished = entry.status === "finished";
-  const cls = finished ? "finished" : (stale(entry) ? "stale" : "active");
-  const label = finished ? "finished" : (stale(entry) ? "silent" : "running");
+  const [cls, label] = ROW_STATE[runState(entry, Date.now())];
+  const badge = staleBadge(entry, Date.now());
+  const tag = flowTag(entry);
   return `<tr>
     <td><a href="dashboard.html?run=${encodeURIComponent(id)}">${esc(entry.title || entry.slug || id)}</a>
       <div class="runid">${esc(id)}</div></td>
-    <td><span class="pill ${cls}">${label}</span></td>
+    <td>${tag ? `<span class="pill">${esc(tag)}</span> ` : ""}<span class="pill ${cls}">${label}</span>${badge ? ` <span class="pill stale">${esc(badge)}</span>` : ""}</td>
     <td class="num">${when(entry.startedAt)}</td>
     <td class="num">${ago(entry.finishedAt ?? entry.updatedAt)}</td>
   </tr>`;
 }
 
 function table(title, rows) {
-  return `<section><h2>${title}</h2><div class="scroll"><table>
-    <tr><th>Run</th><th>Status</th><th>Started</th><th>Updated</th></tr>
+  return `<section><h2>${title}</h2><div class="scroll"><table class="runs">
+    <tr class="head"><th>Run</th><th>Status</th><th>Started</th><th>Updated</th></tr>
     ${rows}</table></div></section>`;
 }
 
 let EVER_LOADED = false;
 let REG_FAILS = 0;
+const BASE_TITLE = document.title;
 
 function notice(status) {
   if (status === "ok") return "";
@@ -143,6 +221,7 @@ function notice(status) {
 }
 
 function render() {
+  document.title = listTitle(window.REGISTRY?.runs, Date.now(), BASE_TITLE);
   const status = registryStatus(EVER_LOADED, REG_FAILS);
   const { live, done } = partition(window.REGISTRY?.runs, Date.now());
   const root = document.getElementById("root");
@@ -151,7 +230,8 @@ function render() {
       <code>run_state.py init --slug &lt;slug&gt;</code> creates the first one.</p></section>`;
     return;
   }
-  root.innerHTML = notice(status) +
+  const said = listSummary(window.REGISTRY?.runs, Date.now());
+  root.innerHTML = notice(status) + `<p class="say">${esc(said)}</p>` +
     (live.length ? table("Active", live.map(row).join(""))
                  : `<section><h2>Active</h2><p class="empty">Nothing is running right now.</p></section>`) +
     (done.length ? table("Finished", done.map(row).join("")) : "");

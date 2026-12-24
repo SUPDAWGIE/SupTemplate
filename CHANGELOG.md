@@ -11,6 +11,165 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.4.0-alpha] — 2026-12-24
+
+Harvest of the source project's `.claude/` evolution from 2026-10-05 to 2026-12-24. The themes: a fresh
+reader checks every design before it is approved, reviews go where they pay, a check must be able to
+fail, and long runs show themselves and hand off early.
+
+### Added
+
+- **`design-paraphraser` agent** and the paraphrase check: a clean-context reader restates every written
+  `design.md` before approval; a gap between its paraphrase and the brief is a finding.
+- **`frame-describer` agent** (optional): a blind describer of screenshots for visual claims.
+- **`/sup-autopilot review=deep`**: design review in rounds until two clean rounds in a row, three at most.
+- **Claude Code mods extra** (`extras/claude-mods.md`): `sup-handoff` (offers a handoff at a context
+  threshold and carries the work into a fresh context), `sup-run-progress`, `sup-decide`, `sup-backlog`,
+  `sup-gauge`. Their on-screen text is Ukrainian; the READMEs name the files that hold it.
+- **Helper scripts with unit tests:** `agent_rules.py` (which scoped rules apply to a path),
+  `skill_shape_check.py` (length, contents-list and reference rules for skills), `git_index_lock.py`
+  (moves a provably stale `index.lock` aside), `measure_run.py` (token use of a session by role).
+- **`.claude/docs/windows-shell-traps.md`**: Git Bash and PowerShell 5.1 traps that fail quietly.
+- **`bat-crlf.sh` hook**: gives a `.bat` / `.cmd` written by an agent the CRLF endings cmd.exe needs.
+- **`wiki/ideas.md`, `wiki/known-issues.md`**: parking lists for "good, but not now".
+- **`.gitattributes`**: LF for `.sh` and `.py`, CRLF for batch files, so a Windows clone with
+  `core.autocrlf=true` no longer breaks the hooks.
+
+### Changed
+
+- **No AI attribution by default** in commits and pull requests: `attribution` in `settings.json`,
+  `rules/commits.md`, `sup-commit`, `sup-pr`. A project that wants it deletes the block and says so.
+- **`CLAUDE.md` / `AGENTS.md`**: a suggested cause is a hypothesis; a failed approach is changed, not
+  repeated; a broken control is inconclusive. `AGENTS.md` gains a routing table.
+- **`development-workflow.md`**: questions in rounds, findings sorted as fix / contest / escalate /
+  decline, settled and churn rules, three-step contract migration, unit size and capability tier, point
+  review for foundation and risky units plus one final review, two re-reviews at most, and Settled / Not
+  done / Known bugs lists at delivery.
+- **`subagent-orchestration.md`**: findings come back as text by default, a fixed return contract for
+  implementation delegates, separate scratch roots, `NOT RUN` for a reviewer with no result.
+- **Skills:** `sup-diagnose` rewritten around evidence and controls (about half the length);
+  `sup-autopilot`, `sup-design-review`, `sup-design-feature`, `sup-improve`, `sup-code-review`,
+  `sup-spec`, `sup-test`, `sup-commit`, `sup-pr`, `sup-handoff` and `sup-template-sync` updated to match.
+- **Rules:** `tests.md` (red control for every driver, one quarantine list with expiry dates, test hooks
+  behind a seam), `code-standards.md` (file size, temporary switches), `docs.md` (reader first).
+- **Hooks:** `session-stop.sh` and `pre-compact.sh` read git without taking `index.lock`;
+  `validate-bash.sh` also covers the PowerShell tool, blocks three Windows shapes that run nothing or
+  damage a commit message, and sends its warnings to the model as well as the user.
+- **`settings.json` sets `PYTHONUTF8=1`**, so Python prints non-Latin text on Windows.
+- **`init.sh`** rewrites only files that hold a placeholder (54 s instead of over two minutes on the
+  Windows PC it was measured on).
+- **Closed work records** of earlier template releases moved to `docs/_archive/tasks/`, so a fresh project
+  no longer starts with them in its in-flight count.
+- **`settings.json` deny list**: force-push with the flag or a `+refspec` anywhere in the command, and
+  every forced `git clean`, for Bash and PowerShell. `--force-with-lease` is denied too.
+- **`.codex/agents/*.toml`** are thin adapters that point at the shared role file instead of copying it.
+- **Run dashboard:** per-skill flows (`init --flow improve|diagnose|feature|review`), `--what` / `--did`
+  / `--checked`, a journal, `ask` / `answered` with a paused clock, `check`, plain-word pages.
+- **Ask vault:** a page that is not UTF-8 is skipped by name instead of stopping the update; the
+  off-domain gate counts a single-page word beside a never-seen one.
+
+### Not ported (stays in the source project)
+
+Engine and editor tooling, the work-claims registry (still engine-coupled), art, narrative, publishing
+and playtest skills, the shared media repository layout with its `production/_local/` state path, and the
+checks behind three of the ported rules (file-size baseline, test quarantine, red-control list) plus the
+check selector and the release gate: they are written against that project's runners and source layout, so
+a project builds its own. Also the
+`sup-ship`, `sup-workspace`, `sup-lens` and `sup-quest-loop` mods (tied to those tools).
+
+### Files
+
+- `.claude/agents/README.md` — modified
+- `.claude/agents/_index.md` — modified
+- `.claude/agents/design-paraphraser.md` — new
+- `.claude/agents/optional/frame-describer.md` — new
+- `.claude/docs/README.md` — modified
+- `.claude/docs/ask-style.md` — modified
+- `.claude/docs/context-management.md` — modified
+- `.claude/docs/development-workflow.md` — modified
+- `.claude/docs/hooks-reference.md` — modified
+- `.claude/docs/skill-authoring.md` — modified
+- `.claude/docs/subagent-orchestration.md` — modified
+- `.claude/docs/template-backport.md` — modified
+- `.claude/docs/windows-shell-traps.md` — new
+- `.claude/hooks/bat-crlf.sh` — new
+- `.claude/hooks/optional/validate-bash.sh` — modified
+- `.claude/hooks/pre-compact.sh` — modified
+- `.claude/hooks/session-stop.sh` — modified
+- `.claude/hooks/validate-bash.sh` — modified
+- `.claude/rules/code-standards.md` — modified
+- `.claude/rules/commits.md` — modified
+- `.claude/rules/docs.md` — modified
+- `.claude/rules/tests.md` — modified
+- `.claude/settings.json` — modified (on forward-port add the missing deny entries, the two hook lines, `env.PYTHONUTF8` and `attribution`; keep the project's own)
+- `.claude/skills/README.md` — modified
+- `.claude/skills/optional/sup-hook-check/SKILL.md` — modified
+- `.claude/skills/sup-autopilot/SKILL.md` — modified
+- `.claude/skills/sup-code-review/SKILL.md` — modified
+- `.claude/skills/sup-commit/SKILL.md` — modified
+- `.claude/skills/sup-design-feature/SKILL.md` — modified
+- `.claude/skills/sup-design-review/SKILL.md` — modified
+- `.claude/skills/sup-diagnose/SKILL.md` — modified
+- `.claude/skills/sup-handoff/SKILL.md` — modified
+- `.claude/skills/sup-improve/SKILL.md` — modified
+- `.claude/skills/sup-pr/SKILL.md` — modified
+- `.claude/skills/sup-spec/SKILL.md` — modified
+- `.claude/skills/sup-template-sync/SKILL.md` — modified
+- `.claude/skills/sup-test/SKILL.md` — modified
+- `.codex/README.md` — modified
+- `.gitattributes` — new (merge the four lines into an existing file)
+- `AGENTS.md` — modified (policy sections only; keep the project's own content)
+- `CLAUDE.md` — modified (policy sections only; keep the project's own content)
+- `README.md` — modified (template-only)
+- `START_HERE.md` — modified (template-only)
+- `docs/guide/customizing-agents.md` — modified (template guide; not forward-ported)
+- `docs/guide/customizing-skills.md` — modified (template guide; not forward-ported)
+- `docs/guide/getting-started.md` — modified (template guide; not forward-ported)
+- `extras/README.md` — modified
+- `extras/ask-vault.md` — modified (only where the extra is installed)
+- `extras/ask-vault/README.md` — modified (only where the extra is installed)
+- `extras/ask-vault/corpus.py` — modified (only where the extra is installed)
+- `extras/ask-vault/eval.py` — modified (only where the extra is installed)
+- `extras/ask-vault/params.py` — modified (only where the extra is installed)
+- `extras/ask-vault/search.py` — modified (only where the extra is installed)
+- `extras/ask-vault/store.py` — modified (only where the extra is installed)
+- `extras/ask-vault/tests/test_ask_vault.py` — modified (only where the extra is installed)
+- `extras/claude-mods.md` — new (only where the extra is installed)
+- `extras/run-dashboard.md` — modified (only where the extra is installed)
+- `extras/run-dashboard/README.md` — modified (only where the extra is installed)
+- `extras/run-dashboard/dashboard.html` — modified (only where the extra is installed)
+- `extras/run-dashboard/flows.json` — new (only where the extra is installed)
+- `extras/run-dashboard/index.html` — modified (only where the extra is installed)
+- `extras/run-dashboard/run_state.py` — modified (only where the extra is installed)
+- `extras/run-dashboard/tests/test_run_dashboard.py` — modified (only where the extra is installed)
+- `init.ps1` — modified (template-only)
+- `init.sh` — modified (template-only)
+- `scripts/agent_rules.py` — new
+- `scripts/bat_crlf_hook.py` — new
+- `scripts/enable-extra.sh` — modified
+- `scripts/git_index_lock.py` — new
+- `scripts/measure_run.py` — new
+- `scripts/skill_shape_check.py` — new
+- `scripts/sync-agent-skills.ps1` — modified
+- `scripts/sync-agent-skills.sh` — modified
+- `scripts/tests/test_agent_rules.py` — new
+- `scripts/tests/test_bat_crlf_hook.py` — new
+- `scripts/tests/test_git_index_lock.py` — new
+- `scripts/tests/test_measure_run.py` — new
+- `scripts/tests/test_skill_shape_check.py` — new
+- `scripts/tests/test_validate_bash_hook.py` — new
+- `wiki/README.md` — modified
+- `wiki/ideas.md` — new (skip when the project already keeps such a list)
+- `wiki/index.md` — modified
+- `wiki/known-issues.md` — new (skip when the project already keeps such a list)
+- `extras/claude-mods/**` — new (opt-in extra)
+- `.codex/agents/*.toml` — regenerated by `scripts/sync-agent-skills.sh` (now thin adapters)
+- `.agents/skills/**` — regenerated mirror
+- `docs/_archive/tasks/{ask-vault-extra,v2.3-harvest}/README.md` — moved from `docs/tasks/` (template-local, not forward-ported)
+- `docs/_archive/tasks/v2.4-harvest/README.md` — new (work record; template-local, not forward-ported)
+
+---
+
 ## [2.3.2-alpha] — 2026-10-05
 
 Fixes from the blind acceptance check of 2.3.0/2.3.1.

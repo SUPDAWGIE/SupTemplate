@@ -21,6 +21,10 @@ engine from `.claude/docs/` (do not re-implement it):
 [`interview-depth.md`](../../docs/interview-depth.md) (the easy/medium/hard dial),
 [`ambiguity-checks.md`](../../docs/ambiguity-checks.md) (the probing frames + ambiguity classes).
 
+**Dashboard (when the `run-dashboard` extra is installed):** unless the whole answer fits in one reply,
+start a run with `--flow feature` and move its stages as the phases below begin and end
+(`development-workflow.md` §5).
+
 ## Phase 1: Capture + read context
 
 1. Capture the feature ask **verbatim** as the immutable baseline (the documented anti-pattern is
@@ -153,7 +157,12 @@ sound decision. Batch-veto and per-section approval are tools, not automatic gat
   (by what, when), inherited (from where) or inferred. Never present an estimate as a measurement.
 - **The smallest design that hits the goals.** Don't spec aspirational features with no backing system.
 
-## Phase 4: Clarify sweep (clean-context, when the risk warrants it)
+## Phase 4: Paraphrase check, then a clarify sweep when the risk warrants it
+
+**Always:** dispatch [`design-paraphraser`](../../agents/design-paraphraser.md) with the `design.md` path
+alone. Compare its paraphrase with the brief yourself; a mismatch or a section it cannot restate is a
+finding to fix before the owner sees the design. Show the paraphrase at the approval stop. Sort findings
+as fix, contest, escalate or decline (`development-workflow.md` §3).
 
 Independent review is required for high-risk changes (persisted state, concurrency, cross-system
 contracts), program-sized designs and explicit deep-review requests. For other designs, review

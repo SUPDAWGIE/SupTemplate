@@ -127,7 +127,8 @@ def cmd_run(args, params):
         "floors": {"score_floor": params["score_floor"],
                    "lexical_corroboration_floor": params["lexical_corroboration_floor"],
                    "unseen_gate_cosine": params["unseen_gate_cosine"],
-                   "unseen_gate_min_terms": params["unseen_gate_min_terms"]},
+                   "unseen_gate_min_terms": params["unseen_gate_min_terms"],
+                   "unseen_gate_rare_max_pages": params.get("unseen_gate_rare_max_pages", 0)},
         "misses": misses,
     }
     if off_rate is not None:

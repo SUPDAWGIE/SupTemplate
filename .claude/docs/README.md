@@ -13,7 +13,7 @@ clean-context adversary agents.
 
 | Doc | What it defines |
 |---|---|
-| [`ask-style.md`](./ask-style.md) | How to ask the owner a real unresolved decision: plain-language trade-off, gloss terms that matter, no question quotas, never re-ask what is decided. |
+| [`ask-style.md`](./ask-style.md) | How to ask the owner a real unresolved decision: plain-language trade-off, rounds of up to four with a recommended answer first, look facts up, never re-ask what is decided. |
 | [`socratic-loop.md`](./socratic-loop.md) | The per-section batch walk: the 4-state machine (Approve / Edit / Save-as-OQ / Drop), the mandatory edits-log, disk-write cadence. |
 | [`interview-depth.md`](./interview-depth.md) | The depth dial (easy / medium / hard): question volume + autonomy + which adversarial passes fire. The depth-independent coverage floor. |
 | [`ambiguity-checks.md`](./ambiguity-checks.md) | The content layer: probing frames, the eight ambiguity classes, the forbidden-token (implementation-leak) list, the 3-state finding close. |
@@ -39,4 +39,5 @@ clean-context adversary agents.
 | [`subagent-orchestration.md`](./subagent-orchestration.md) | Fanning out the Agent tool: file-handoff (brief in, report out) + the durable resume ledger. |
 | [`live-tool-orchestration.md`](./live-tool-orchestration.md) | Driving an external live/stateful tool over MCP or CLI: single-driver, verify-don't-trust, persist-before-restart, handback schema. |
 | [`multi-pc-workflow.md`](./multi-pc-workflow.md) | Several PCs or people on separate clones: what Git shares and what stays per-PC, the daily routine, the machine-contract change log. |
+| [`windows-shell-traps.md`](./windows-shell-traps.md) | Git Bash and PowerShell 5.1 traps that fail quietly on Windows: lost backslashes, BOMs, bare `.bat` names, masked exit codes. |
 | [`template-backport.md`](./template-backport.md) | The back-port / forward-port ritual for flowing generic infra improvements between a live project and this template. |

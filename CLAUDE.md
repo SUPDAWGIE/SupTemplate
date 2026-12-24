@@ -18,6 +18,9 @@ compulsory sequence.
 | Project decision or an unfamiliar system | `wiki/index.md` and the relevant domain page (or semantic retrieval, if the `ask-vault` extra is enabled); verify runtime claims in code |
 | Recent context or task resumption | The task's record in `docs/tasks/<name>/`; `production/session-state/active.md` only when it belongs to this task |
 | Feature/design or a multi-step improvement | Relevant sections of [`.claude/docs/development-workflow.md`](.claude/docs/development-workflow.md) |
+| An idea the owner likes but does not want now | Add it to `wiki/ideas.md` under its area, with its source |
+| A product problem the owner does not want fixed now | Add it to `wiki/known-issues.md` under its area, with its source |
+| Shell work on Windows (Git Bash, PowerShell 5.1) | [`.claude/docs/windows-shell-traps.md`](.claude/docs/windows-shell-traps.md) |
 
 The always-on invariants live in `.claude/critical-rules.txt` (printed by the session-start hook).
 Before writing, read the `.claude/rules/*.md` whose `paths:` match the output. Claude Code loads
@@ -26,18 +29,21 @@ unchanged rules already available in the session.
 
 ## Completion and authorization
 
-Agree or infer the deliverable and its verification boundary from the request. Carry authorized
-work through implementation, relevant checks, repair of failures caused by the change, and an honest
-completion report. Existing approval persists; do not ask again at each edit, retry or safe local
-check. A request for a plan or discussion ends at that artifact; it does not authorize
-implementation.
+Infer the requested outcome, constraints and what would prove it. A plan or discussion ends at that
+artifact. For authorized changes, implement, verify, repair failures caused by the work and report
+honestly. Existing approval persists; do not ask again at each edit, retry or safe local check. If a
+method fails, try another within scope and finish independent work. Get agreement before substituting
+a different outcome.
 
-Ask when a missing decision changes scope or intent, or when an action exceeds authorization.
-Preserve other tasks' work. Publishing (push, release, deploy), destructive loss of someone else's
-uncommitted work, history rewrites and persisted-data/schema version changes require explicit
-authorization. A permission denial of a destructive command is project policy, not a glitch: never
-route around it through another shell, alias or tool; report it and ask. Owner taste approval stays
-distinct from technical validation.
+Treat a suggested cause as a hypothesis. Test it against the evidence, including evidence that could
+disprove your own diagnosis. Explain a disagreement or correct a mistaken conclusion. Respect owner
+decisions about product intent and taste.
+
+Ask only for a missing decision that changes the result or an action beyond authorization. Preserve
+other tasks' work. Publishing (push, release, deploy), destructive loss of someone else's uncommitted
+work, history rewrites and persisted-data/schema version changes require explicit authorization. A
+permission denial of a destructive command is project policy, not a glitch: never route around it
+through another shell, alias or tool; report it and ask.
 
 ## Execution and model selection
 
@@ -56,8 +62,9 @@ substantial multi-step deliveries. Ordinary low-risk work gets a focused self-re
 
 Keep the owner's selected model and effort for the main session. For delegation, prefer a
 lower-cost capable model for bounded implementation with clear acceptance criteria, and a stronger
-one for ambiguous decisions, hard diagnosis or high-risk review. Resolve concrete model IDs from the
-current host, not names embedded in shared skills. `crew: light | standard | heavy` describes
+one for ambiguous decisions, hard diagnosis or high-risk review. Escalate on evidence of a capability
+gap and judge total cost through repair and review. Resolve concrete model IDs from the current host,
+not names embedded in shared skills. `crew: light | standard | heavy` describes
 workload intent, not a model pin or an agent count. For actual delegation read the relevant pattern
 in [`.claude/docs/subagent-orchestration.md`](.claude/docs/subagent-orchestration.md).
 
@@ -65,7 +72,9 @@ in [`.claude/docs/subagent-orchestration.md`](.claude/docs/subagent-orchestratio
 
 Choose checks that can observe the changed behavior: build `[BUILD_COMMAND]` and run the affected
 tests (`[TEST_COMMAND]`) for code; check references, metadata and realistic behavior for
-docs/config. Never weaken a check to conceal a failure. Repeat a check only when changes, failures
+docs/config; render and inspect visual output. Before interpreting a surprising failure, show that the
+setup can reach the behavior and the observation can detect it: a broken control is inconclusive.
+Never weaken a check to conceal a failure. Repeat a check only when changes, failures
 or unresolved risks invalidate earlier evidence, not because a phase ended. Report build, automated
 tests, runtime checks and owner-only validation separately.
 
@@ -102,7 +111,7 @@ the change log of [`.claude/docs/multi-pc-workflow.md`](.claude/docs/multi-pc-wo
 - **Build:** `[BUILD_COMMAND]` (see `.claude/rules/build.md`)
 - **Tests:** `[TEST_COMMAND]` (see `.claude/rules/tests.md`)
 - **Log prefix:** `[LOG_CATEGORY_PREFIX]` — namespace all loggers with it.
-- **Commits:** conventional-commit style (see `.claude/rules/commits.md`).
+- **Commits:** conventional-commit style, no AI attribution lines (see `.claude/rules/commits.md`).
 - **Repo layout:** working docs in `docs/` (task-first), durable knowledge in `wiki/`, gitignored scratch in `production/`.
 
 ## The development flow
@@ -131,4 +140,4 @@ Persistent per-project memory lives in the user-scoped Claude directory (see `me
 ## Opt-in extras
 
 See [`extras/README.md`](extras/README.md) (Obsidian wiki plugin, shadow-branch commits, MCP wiring,
-semantic vault search, run dashboard). Enable with `./scripts/enable-extra.sh <name>`.
+semantic vault search, run dashboard, Claude Code mods). Enable with `./scripts/enable-extra.sh <name>`.

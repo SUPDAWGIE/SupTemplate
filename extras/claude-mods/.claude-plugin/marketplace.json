@@ -1,0 +1,36 @@
+{
+  "name": "project-mods",
+  "owner": {
+    "name": "project-mods"
+  },
+  "metadata": {
+    "description": "This project's own Claude Code mods: handoff to a new session or a fresh context, autopilot run progress, one-tap answers, a backlog panel and a context gauge"
+  },
+  "plugins": [
+    {
+      "name": "sup-handoff",
+      "source": "./plugins/sup-handoff",
+      "description": "Offers a handoff at a context threshold: /sup-handoff writes the task-local doc and the work continues in a new session (the default) or in this session after the mod clears the context"
+    },
+    {
+      "name": "sup-run-progress",
+      "source": "./plugins/sup-run-progress",
+      "description": "Autopilot run progress above the prompt and a panel with stages and units, read from production/run-dashboard"
+    },
+    {
+      "name": "sup-decide",
+      "source": "./plugins/sup-decide",
+      "description": "One-tap answers under Claude's reply: a Simpler button and a yes / no / separate-session checklist for numbered proposals; nothing is sent without a press"
+    },
+    {
+      "name": "sup-backlog",
+      "source": "./plugins/sup-backlog",
+      "description": "/sup-backlog panel: unprocessed feedback reports and task records in progress, with take-it and advise buttons"
+    },
+    {
+      "name": "sup-gauge",
+      "source": "./plugins/sup-gauge",
+      "description": "Context, 5-hour and weekly limit gauge with a cache countdown in the desktop app's status line; /sup-gauge on|off"
+    }
+  ]
+}

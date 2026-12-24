@@ -50,6 +50,7 @@ recent entry (adjust the paths if the project changed its hooks):
 | `log-skill.sh` | recent line in `production/session-logs/skill-usage.log` |
 | `claude-checkpoint.sh` | recent `*@v*` backups under `~/.claude/file-history/<session>/`; run `/sup-claude-checkpoint-doctor` for the full audit |
 | `validate-bash.sh` | no passive log; see Phase 4 |
+| `bat-crlf.sh` | no passive log; a `.bat` / `.cmd` you just wrote has CRLF line endings |
 | `validate-skill-prefix.sh` | no passive log; see Phase 4 (a no-op by design when no skill prefix is configured) |
 | an opt-in notify hook | no passive log; see Phase 4 |
 

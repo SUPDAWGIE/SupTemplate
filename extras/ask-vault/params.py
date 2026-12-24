@@ -188,6 +188,12 @@ DEFAULT_PARAMS: Dict[str, Any] = {
     "unseen_gate_cosine": 0.84,     # only consider rejecting below this dense cosine
     "unseen_gate_min_terms": 2,     # ...and only with this many never-seen content words
     "unseen_gate_min_query_terms": 4,   # never fires on short identifier lookups
+    # A word on at most this many pages counts toward unseen_gate_min_terms, but ONLY when the query
+    # also has at least one never-seen word. Why: a corpus keeps growing, and a foreign word can
+    # arrive as an identifier on a single page, which leaves an off-domain question one unseen word
+    # short and lets it through. Rare words alone must never reject (a question made of real
+    # single-page identifiers has to pass), hence the never-seen-word condition. 0 disables it.
+    "unseen_gate_rare_max_pages": 1,
     "unseen_gate_stopwords": (
         "a an the of to in on for and or is are be was were do does did how what why when where "
         "which who whom this that these those it its as at by from with without we our you your "

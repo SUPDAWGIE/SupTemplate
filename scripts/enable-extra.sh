@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # enable-extra.sh — Apply an opt-in feature from extras/.
 # Usage: ./scripts/enable-extra.sh <name>
-# Names: obsidian-plugin, shadow-branch, mcp-servers, ask-vault, run-dashboard
+# Names: obsidian-plugin, shadow-branch, mcp-servers, ask-vault, run-dashboard, claude-mods
 # (authoritative list = the *.md files in extras/; run with no args to print it)
 
 set -e

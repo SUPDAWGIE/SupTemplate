@@ -1,0 +1,6 @@
+# Bash cannot run a script with CRLF line endings, and cmd.exe misparses a batch file with bare LF.
+# Without these lines a Windows clone with core.autocrlf=true breaks every hook.
+*.sh  text eol=lf
+*.py  text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

@@ -58,7 +58,8 @@ the cited answer.
   then collapsed to one result per page for diversity.
 - **Honesty:** two independent gates. (1) a semantic floor with a lexical-corroboration rescue;
   (2) an orthogonal **unseen-terms** gate — an off-domain question is built from words the corpus has
-  never used. Both must agree before a query is rejected as off-domain. Neither gate can catch a
+  never used (a word found on only one page also counts, but only beside a never-used one:
+  `unseen_gate_rare_max_pages`). Both must agree before a query is rejected as off-domain. Neither gate can catch a
   *plausible-but-absent* project topic; the `/sup-ask` grounding discipline owns that case, on
   purpose and by measurement.
 - **Reuse:** `search.py`'s `search()` is a pure, import-safe library — any in-repo tool can call it
@@ -66,7 +67,8 @@ the cited answer.
   argument for the same reason, so the tests exercise the real code path with `FakeEmbedder`.
 - **Incremental refresh:** `update` diffs each chunk's `content_hash` against the store and re-embeds
   only added/changed chunks, applying deletes+inserts across all four tables in one transaction on a
-  temp copy, then `os.replace`-swapping it in. It refuses (exit 2, with a reason) when the store was
+  temp copy, then `os.replace`-swapping it in. A page that is not UTF-8 is skipped with a warning
+  that names it, so one bad file cannot stop the whole update. It refuses (exit 2, with a reason) when the store was
   built with different embedding/chunking params — mixed vectors would be a silent corruption, so
   `build` stays the answer there. Note the FTS index *is* the corpus vocabulary the honesty gate
   reads, so keeping FTS rows in step with the delta is what keeps the gate honest.

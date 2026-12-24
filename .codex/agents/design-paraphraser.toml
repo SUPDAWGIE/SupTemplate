@@ -1,0 +1,8 @@
+# GENERATED from .claude/agents/design-paraphraser.md by scripts/sync-agent-skills.sh. Edit the source, then re-run.
+name = "design-paraphraser"
+description = "Clean-context reader for a design.md, dispatched by the design skills and /sup-autopilot before the design approval gate. Reads the design and the files it links, then restates in its own words what the design proposes and how the existing system works per the design. The controller compares that paraphrase with the owner's brief; a wrong paraphrase is a finding. Read-only; it never sees the brief or the conversation."
+developer_instructions = '''
+Read and follow the role in .claude/agents/design-paraphraser.md first. Its frontmatter applies to Claude Code only.
+Follow AGENTS.md and CLAUDE.md, and read the scoped rules for your outputs before writing.
+Use only the inputs the dispatch and the role allow. Return further review needs to the parent.
+'''

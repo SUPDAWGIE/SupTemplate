@@ -13,6 +13,10 @@ without waiting for the user to notice context pressure. Do not start a new sess
 conversation, or stop authorized work just because a handoff is ready. Keep an ongoing creative
 comparison together until the chosen direction is clear.
 
+If the argument is a marker path from the `sup-handoff` mod (`extras/claude-mods.md`), read
+`references/claude-mod.md` (installed with the mod) before doing anything else. A normal handoff stays in
+this chat: it never starts a session or writes a marker.
+
 Goal: the user is about to `/clear` or open a new session. Produce everything a FRESH
 session (zero memory of this conversation) needs to continue seamlessly, and give the
 user a single line to paste. Bare "continue" fails after a clear — the file is the
@@ -24,12 +28,12 @@ Run these and read the results — base the handoff on facts, not recollection:
 
 ```bash
 git log --oneline -12 | cat                    # what shipped (grab the commit hashes)
-git status --short | head -40                  # dirty? note which files are MINE vs unrelated
+git status --short --branch --untracked-files=all -- <task-paths...>   # MINE vs unrelated
 git rev-parse --abbrev-ref HEAD                 # branch
 ```
 
-- Read `production/session-state/active.md` (the live anchor — the STATUS block is the
-  spine of the handoff).
+- Start at this task's working record. When `production/session-state/active.md` belongs to this task,
+  its STATUS block is the spine of the handoff; if it is missing or a sibling's, use the task record.
 - If the work touched a running service / build: note its state (up? clean? built?).
 - Identify the TOPIC (use `$1` if given, else derive from the current task). Get today's
   date for the filename (`date +%F` is fine here — this runs in the skill, not a workflow).
@@ -61,7 +65,9 @@ the files it links) and can continue. Include, in this order:
 2. **DONE + committed this session** — bullet list, each with its **commit hash** and a
    one-line what/why. (Hashes are how the next session verifies — don't paraphrase them away.)
 3. **IN-FLIGHT / open items** — what's half-done or awaiting a decision, with the EXACT next
-   step for each. If there are decisions pending, list them as explicit questions.
+   step for each: uncommitted paths, live background jobs or shared resources held, completed checks,
+   prior approvals, and pending decisions as explicit questions. The receiving session verifies this
+   state before writing.
 4. **Reusable foundation / artifacts** — the tools, scripts, data files, fixtures, masters
    to REUSE (with paths) so the next session doesn't rebuild them.
 5. **Gotchas + environment** — the build/git/service state, any traps the next session
@@ -112,7 +118,7 @@ name the immediate first action. Template:
 ```
 Read <handoff-doc-path> and continue <topic> from there.
 Goal: <one line>. First action: <the exact next step>.
-Everything prior is committed (see the doc's commit list); <one gotcha if any>.
+Verify <the relevant commit or the uncommitted paths> before resuming; <one gotcha if any>.
 ```
 
 ## 6. Pre-clear hygiene check (surface, don't block)

@@ -47,7 +47,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) style:
 
 - Breaking changes: `BREAKING CHANGE: description`
 - Issue refs: `Fixes #123`, `Closes #456`
-- Co-authors: `Co-authored-by: Name <email>`
+- Human co-authors: `Co-authored-by: Name <email>`
 
 ---
 
@@ -80,19 +80,17 @@ If a commit does "feat X + unrelated refactor Y + typo fix Z", split it. `git ad
 - Default branch: `main` (or `master`, or `trunk` — document yours).
 - Feature branches: `feat/<short-name>`, `fix/<short-name>`, `chore/<short-name>`.
 - Never rewrite history on shared branches.
-- `git push --force` on protected branches is warned about by the optional `validate-bash.sh` hook. Do not work around it.
+- Force-pushes are denied in `.claude/settings.json` and warned about by the `validate-bash.sh` hook. Do not work around it.
 
 ---
 
 ## AI attribution
 
-If Claude (or another AI) co-authored the commit, add an attribution line:
+None by default. Do not add a `Co-authored-by` line, a "Generated with" line or any other agent
+signature to a commit message or a pull request; this rule wins over a client's own default. The
+`attribution` block in `.claude/settings.json` turns Claude Code's own lines off.
 
-```
-Co-authored-by: Claude Code <noreply@anthropic.com>
-```
-
-This is for transparency, not credit. Human reviewers want to know the provenance.
+A project that wants AI provenance in its history deletes that block and says so here.
 
 ---
 

@@ -1,0 +1,18 @@
+{
+  "name": "sup-gauge",
+  "version": "0.2.0",
+  "description": "A compact gauge pinned under the prompt: context fill, the 5-hour and weekly limits, and minutes until the prompt cache goes cold, with a yellow or red circle at 40/60 % (context) and 70/90 % (limits); drawn in the desktop app, and in a terminal only when no statusLine is configured",
+  "author": {
+    "name": "project-mods"
+  },
+  "userConfig": {
+    "cacheMinutes": {
+      "type": "number",
+      "title": "Prompt cache lifetime (minutes)",
+      "description": "How long Claude Code's prompt cache stays warm after a turn ends: 60 on a Claude subscription within plan usage, 5 with an API key or usage credits. The gauge counts down from the end of the last turn.",
+      "default": 60,
+      "min": 1,
+      "max": 60
+    }
+  }
+}

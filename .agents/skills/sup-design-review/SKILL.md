@@ -13,6 +13,7 @@ clean-context adversaries the flow's question engine depends on, plus the specia
 
 - [`design-clarifier`](../../agents/design-clarifier.md) (Mode A), the ambiguity sweep: where would the owner, re-reading cold in three months, build something different? Close-or-defer every finding, zero dangling.
 - [`design-critic`](../../agents/design-critic.md) (F1 to F6), the coherence pass over the **edits-log** (the Approve/Edit/Drop/Save-as-OQ record a Socratic design pass produced). F6 is the always-on-invariant linter. Select it for coherence risk ONLY when an edits-log exists (a design built interactively by `/sup-design-feature` / `/sup-improve`); skip it for a hand-written doc with no log.
+- [`design-paraphraser`](../../agents/design-paraphraser.md), the comprehension check: a fresh reader restates what the design proposes and how the existing system works. You compare that with the owner's brief; a mismatch is a finding.
 - the **specialist reviewers**, synthesized as a **two-stage reviewer gate** (Phase 4): Stage 1 traces each relevant behavior to an implementation contract and a suitable verification method; Stage 2 = the always-on invariants + the perf budget.
 
 Selected adversaries run in CLEAN context and Read their inputs themselves (no paraphrase poisoning);
@@ -54,15 +55,15 @@ under ~2000 words, containing:
 F-classes have no input.
 
 Then write the ledger `progress.md` next to it, listing the reviewers you actually picked (Phase 3
-gate) as PENDING (template in the orchestration doc). Mark each DONE only once its report file
-exists; on a resume after a crash, re-dispatch ONLY the still-PENDING reviewers.
+gate) as PENDING (template in the orchestration doc). Mark each DONE only once its findings are saved;
+a reviewer with no usable return after one retry is `NOT RUN`, never clean. On a resume after a crash, re-dispatch ONLY the still-PENDING reviewers.
 
 ## Phase 3: Dispatch the Reviews
 
 ### Pick the panel FIRST (the delegation gate)
 
 An explicitly requested deep review requires independent review. Select the smallest set that covers
-the material risks and open questions; there is no fixed panel and no mandatory role. Read the
+the material risks and open questions; there is no fixed panel beyond the paraphrase check. Read the
 design's `systems:` frontmatter (set by `/sup-design-feature` / `/sup-improve`) and its risks, then
 pick:
 
@@ -74,6 +75,7 @@ pick:
 | Agent 4 domain specialist(s) | a system the design touches has a specialist, or the design states a per-request / per-item cost |
 | Agent 5 `design-clarifier` | ambiguity or requirement coverage needs review |
 | Agent 6 `design-critic` | coherence risk needs review AND an edits-log exists |
+| Agent 7 `design-paraphraser` | always (`development-workflow.md` §3), unless this run already has its paraphrase of the current design text |
 
 If `systems:` is absent (a hand-written doc), infer it from the design's own "systems being modified"
 section rather than defaulting to every reviewer. Combine related questions in one reviewer when
@@ -85,11 +87,14 @@ lower-cost capable one for a bounded checklist pass. Resolve concrete model IDs 
 never pin a model name here.
 
 Launch the picked reviewers **in a single message** (this makes them run in parallel; keep a wave to
-about three, per the orchestration doc). Each subagent gets the brief PATH from Phase 2 (not the
-pasted text) plus its specific mandate, and is told to WRITE its full review to
-`<scratch>/sup-design-review-<slug>/<role>-findings.md` and RETURN only a 3-line summary + that path.
-The two clean-context agents Read the real `design.md` (+ the edits-log) themselves; pass them the
-PATHS, not the brief copy. Update `progress.md` as each report appears.
+about three, per the orchestration doc). Each specialist gets the brief PATH from Phase 2 (not the
+pasted text) plus its specific mandate, and RETURNS its findings as text; you save each return to
+`<scratch>/sup-design-review-<slug>/<role>-findings.md` and then update `progress.md`. The clean-context
+agents Read the real `design.md` (+ the edits-log) themselves; pass them only the PATHS their role
+permits, never the conversation or a proposed answer.
+
+`/sup-autopilot review=deep` repeats this review in rounds; the round, settled and churn rules are in
+`development-workflow.md` §3.
 
 **IMPORTANT:** Use a single message with all Agent tool calls for a wave. Do NOT launch them one per
 message.
@@ -108,13 +113,12 @@ YOUR REVIEW MANDATE — Software Architecture:
 - Existing patterns: does it follow or deviate from project patterns? Deviations need justification.
 - Naming: do names accurately describe purpose?
 
-OUTPUT FORMAT (write to <scratch>/sup-design-review-<slug>/architect-findings.md):
+OUTPUT FORMAT (return as text):
 ## Architecture Review
 ### Issues Found
 - [MUST/SHOULD/COULD] — [issue] — [suggested fix]
 ### Score: [1-5] — [1-line rationale]
 Target ~500 words; expand to ~1000 for large features. Cite classes and files.
-Return a 3-line summary + the file path.
 ```
 
 ### Agent 2: QA / Testability (`test-automation`)
@@ -131,14 +135,13 @@ YOUR REVIEW MANDATE — Testability & Quality Assurance:
 - Race conditions: timing dependencies? Initialization order?
 - Persisted state: version bump, compatibility and migration handled?
 
-OUTPUT FORMAT (write to <scratch>/sup-design-review-<slug>/qa-findings.md):
+OUTPUT FORMAT (return as text):
 ## QA & Testability Review
 ### Issues Found
 - [MUST/SHOULD/COULD] — [issue] — [suggested fix]
 ### Suggested Checks
 - [check description] — [unit / integration / runtime / manual]
 ### Score: [1-5] — [1-line rationale]
-Return a 3-line summary + the file path.
 ```
 
 ### Agent 3: Right-Sizer (scope advisor, `software-architect` second brief)
@@ -157,20 +160,20 @@ Phrase every scope finding as an OPTION (defer-with-trigger / simplify / grow / 
 gained and lost. Do NOT recommend deleting work outright; recommend deferring with a trigger. You are
 ONE advisory voice; the owner decides.
 
-OUTPUT FORMAT (write to <scratch>/sup-design-review-<slug>/right-sizer-findings.md):
+OUTPUT FORMAT (return as text):
 ## Right-Sizer Review
 ### Scope options for the owner (each is a CHOICE, not a mandate)
 - [DEFER(+trigger)/SIMPLIFY/GROW/KEEP] — [item] — [what changes] — [gained / lost]
 ### Issues Found
 - [MUST/SHOULD/COULD] — [issue] — [suggested fix]
 ### Score: [1-5] — [is this the right size, too big, or too small?]
-Keep under 400 words. Return a 3-line summary + the file path.
+Keep under 400 words.
 ```
 
 ### Agent 4: Domain specialist(s)
 One reviewer per system the design touches that carries a real risk: a project specialist agent (see
 `.claude/agents/_index.md`), or a `general-purpose` agent with a mandate scoped to that domain
-(perf / security / data / etc.). Same output contract: `<role>-findings.md` + a 3-line return.
+(perf / security / data / etc.). Same output contract: findings as text, saved by you.
 
 ### Agent 5: Clarify sweep (`design-clarifier`, clean context, Mode A)
 ```
@@ -184,8 +187,7 @@ Read these YOURSELF (inline nothing is trusted):
 Run the ambiguity classes + the invariant lens per your agent definition and
 .claude/docs/ambiguity-checks.md. Answer: where would the owner, re-reading this cold in three
 months, reasonably build something different than intended now? Cite the design line on every
-finding. Surface, do not resolve. Write your full bullet list to
-<scratch>/sup-design-review-<slug>/clarifier-findings.md and return a 3-line summary + that path.
+finding. Surface, do not resolve. Return the bullet list as text.
 ```
 
 ### Agent 6: Coherence critic (`design-critic`, F1 to F6), ONLY if an edits-log exists
@@ -198,13 +200,21 @@ Upstream to Read for citations: the relevant domain page + CLAUDE.md + .claude/c
 the governing .claude/rules/*.md.
 Run F1 to F6 per your agent definition (F6 = the always-on-invariant linter). Priority
 F4 > F1 > F3 > F2 > F6 > F5. Cite >=1 draft location AND >=1 upstream/log location per finding.
-Write to <scratch>/sup-design-review-<slug>/critic-findings.md and return a 3-line summary + path.
+Return the findings as text.
 If no edits-log was provided, this agent should not have been dispatched; skip it.
 ```
 
+### Agent 7: Paraphrase check (`design-paraphraser`, clean context)
+```
+Design: docs/tasks/<slug>/design.md
+```
+Pass the design path alone. Do not name the brief, the review or what you expect. Preserve the paraphrase
+in full, compare it with the original owner brief yourself (or with the design's stated goal when there
+is no brief; say so), and record each mismatch as a finding.
+
 ## Phase 4: Synthesize Reviews
 
-Once the reviewers return, READ their report files (`*-findings.md` in the scratch dir) and synthesize
+Once the reviewers return, READ their saved findings (`*-findings.md` in the scratch dir) and synthesize
 them into a unified review through the **two-stage reviewer gate**:
 - **Stage 1 — behavior coverage.** Trace each relevant behavior and acceptance criterion to its
   implementation contract and a suitable verification method (at design time: the *planned*
@@ -218,8 +228,13 @@ them into a unified review through the **two-stage reviewer gate**:
 
 Working from the files (not full inline dumps) keeps this controller context lean.
 
-### 4.1: Deduplicate
-Multiple reviewers may flag the same issue. Merge duplicates, keep the strongest phrasing.
+### 4.1: Deduplicate and sort
+Multiple reviewers may flag the same issue. Merge duplicates, keep the strongest phrasing. A reviewer
+recorded `NOT RUN` is named in the verdict, and its dimension is not reported as clean.
+
+When the author of the design runs this synthesis, sort each finding as fix, contest, escalate or
+decline with the rules in `development-workflow.md` §3. An escalated finding goes to "Open Questions for
+the owner".
 
 ### 4.2: Cross-Cutting Concerns
 Check for contradictions between reviewers (e.g., architect says "add abstraction", right-sizer says
@@ -287,9 +302,8 @@ task's anchor.
   verdict folds into the design doc. If a standalone review summary is persisted, write it INTO the
   reviewed feature's folder (`docs/tasks/<name>/review-<YYYY-MM-DD>.md`), never a `docs/reviews/`
   type folder (see `docs/README.md`).
-- **File-handoff + ledger**: write the brief once and pass its path; each agent writes its full report
-  to a file and returns a short summary + path; keep `progress.md` so a crash never re-runs a finished
-  reviewer.
+- **File-handoff + ledger**: write the brief once and pass its path; reviewers return findings as text
+  and you save each one; keep `progress.md` so a crash never re-runs a finished reviewer.
 - **Be constructive, not adversarial**: the goal is to ship better, not to find fault.
 - **Every criticism must include a suggested fix**: "this is wrong" without "do this instead" is not
   actionable.

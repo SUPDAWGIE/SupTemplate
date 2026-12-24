@@ -1,0 +1,18 @@
+{
+  "name": "sup-handoff",
+  "version": "0.7.1",
+  "description": "Offers a handoff at a context threshold: /sup-handoff writes the task-local doc and the work continues in a new session (the default; the old one stays for reading) or in this session after the mod clears the context (/sup-handoff-target); /sup-handoff-auto hands off without asking, after a 30 s countdown",
+  "author": {
+    "name": "project-mods"
+  },
+  "userConfig": {
+    "askAtPercent": {
+      "type": "number",
+      "title": "Ask at context percent",
+      "description": "Context fill, in percent, at which the mod asks whether to hand off to a fresh context. 0 turns the question off; /sup-handoff-now still works.",
+      "default": 40,
+      "min": 0,
+      "max": 100
+    }
+  }
+}

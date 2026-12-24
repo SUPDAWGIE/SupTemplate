@@ -1,0 +1,143 @@
+{
+  "_about": "Stage lists of the everyday skills' runs; run_state.py init --flow <name> copies one into the state. Every flow has an implement stage: the page moves that id on its share of done tasks.",
+  "improve": [
+    {
+      "id": "context",
+      "label": "Research",
+      "weight": 1,
+      "help": "The agent reads the code, notes and history to see how it all works now."
+    },
+    {
+      "id": "design",
+      "label": "Design",
+      "weight": 2,
+      "help": "The agent writes the improvement plan: what to change, what not to break, how to check."
+    },
+    {
+      "id": "review",
+      "label": "Review",
+      "weight": 1,
+      "help": "The plan gets checked: the agent itself or another agent looks for gaps and risks."
+    },
+    {
+      "id": "implement",
+      "label": "Implement",
+      "weight": 6,
+      "help": "The agent makes the changes of the approved plan."
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "weight": 2,
+      "help": "Tests and checks show that the change works and nothing broke."
+    },
+    {
+      "id": "ship",
+      "label": "Ship",
+      "weight": 1,
+      "help": "Commit, a report to you and closing the run."
+    }
+  ],
+  "diagnose": [
+    {
+      "id": "investigate",
+      "label": "Investigate",
+      "weight": 2,
+      "help": "The agent gathers facts: logs, code and steps that reproduce the bug."
+    },
+    {
+      "id": "cause",
+      "label": "Cause",
+      "weight": 1,
+      "help": "The agent finds and proves why the bug happens."
+    },
+    {
+      "id": "plan",
+      "label": "Fix plan",
+      "weight": 1,
+      "help": "The agent writes what exactly to fix and how to check it."
+    },
+    {
+      "id": "implement",
+      "label": "Fix",
+      "weight": 4,
+      "help": "The agent fixes the bug as planned."
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "weight": 2,
+      "help": "A check that the bug is gone and nothing new broke."
+    }
+  ],
+  "feature": [
+    {
+      "id": "interview",
+      "label": "Interview",
+      "weight": 1,
+      "help": "The agent asks what exactly you want to get."
+    },
+    {
+      "id": "design",
+      "label": "Design",
+      "weight": 2,
+      "help": "The agent writes the design of the new feature."
+    },
+    {
+      "id": "review",
+      "label": "Review",
+      "weight": 1,
+      "help": "The plan gets checked: the agent itself or another agent looks for gaps and risks."
+    },
+    {
+      "id": "implement",
+      "label": "Implement",
+      "weight": 6,
+      "help": "The agent makes the changes of the approved plan."
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "weight": 2,
+      "help": "Tests and checks show that the change works and nothing broke."
+    },
+    {
+      "id": "ship",
+      "label": "Ship",
+      "weight": 1,
+      "help": "Commit, a report to you and closing the run."
+    }
+  ],
+  "review": [
+    {
+      "id": "watch",
+      "label": "Read through",
+      "weight": 2,
+      "help": "The agent goes through the material: a recording, a report or test data."
+    },
+    {
+      "id": "findings",
+      "label": "Findings",
+      "weight": 1,
+      "help": "The agent writes down what it found: problems, wishes, bugs."
+    },
+    {
+      "id": "plan",
+      "label": "Plan",
+      "weight": 1,
+      "help": "The agent writes the plan of fixes."
+    },
+    {
+      "id": "implement",
+      "label": "Implement",
+      "weight": 4,
+      "help": "The agent makes the fixes as planned."
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "weight": 2,
+      "help": "A check that the fixes work."
+    }
+  ]
+}

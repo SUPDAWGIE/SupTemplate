@@ -6,7 +6,7 @@ Skills are slash commands — phased workflows Claude runs on demand. Each lives
 
 ## The roster
 
-The template ships **17 default skills** plus **7 optional** ([`.claude/skills/README.md`](../../.claude/skills/README.md) is canonical). Default, grouped:
+The template ships **19 default skills** plus **8 optional** ([`.claude/skills/README.md`](../../.claude/skills/README.md) is canonical). Default, grouped:
 
 **Design & review:** `/sup-spec` (front-door router), `/sup-design-feature`, `/sup-improve`, `/sup-diagnose`, `/sup-design-review`, `/sup-code-review`, `/sup-review-pr`, `/sup-architecture-decision`.
 

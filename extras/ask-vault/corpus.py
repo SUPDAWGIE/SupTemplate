@@ -23,7 +23,7 @@ import re
 from pathlib import Path
 from typing import Callable, Dict, List
 
-from params import Chunk
+from params import Chunk, note
 
 FM_RE = re.compile(r"\A﻿?---\s*\n.*?\n---\s*\n(.*)\Z", re.DOTALL)
 FM_BLOCK_RE = re.compile(r"\A﻿?---\s*\n(.*?)\n---\s*\n", re.DOTALL)
@@ -378,5 +378,11 @@ def chunk_page(path: Path, root: Path, count_tokens: Callable[[str], int], param
 def chunk_corpus(root: Path, count_tokens: Callable[[str], int], params: dict) -> List[Chunk]:
     chunks: List[Chunk] = []
     for path in iter_source_files(root, params):
-        chunks.extend(chunk_page(path, root, count_tokens, params))
+        try:
+            chunks.extend(chunk_page(path, root, count_tokens, params))
+        except UnicodeDecodeError as e:
+            # One non-UTF-8 page must not abort the whole update with a traceback that does not
+            # name the file. Skip it, name it, keep the rest of the index.
+            note(f"WARNING: skipped {path.relative_to(root).as_posix()}: not UTF-8 "
+                 f"({e.reason} at byte {e.start}); re-save it as UTF-8")
     return chunks

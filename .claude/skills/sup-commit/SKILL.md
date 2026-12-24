@@ -74,15 +74,15 @@ Look at the changed paths. If they cluster under one module/subsystem, use it as
 
 <optional body — wrap at 72 chars, focus on WHY>
 
-<optional footer — BREAKING CHANGE, Fixes #, Co-authored-by, then the trace trailers>
+<optional footer — BREAKING CHANGE, Fixes #, then the trace trailers>
 ```
 
-### Design-doc trace trailers (optional, after `Co-authored-by`)
+### Design-doc trace trailers (optional)
 
 When a commit implements part of a `docs/tasks/<name>/design.md`, add trace trailers so the
 design-doc -> commit link is greppable with zero external tooling (the completion ledger from
-[`.claude/docs/development-workflow.md`](../../docs/development-workflow.md)). Place them LAST, after
-the `Co-authored-by` line:
+[`.claude/docs/development-workflow.md`](../../docs/development-workflow.md)). Place them last in the
+footer:
 
 ```
 Spec: <name>            # the docs/tasks/<name>/ slug this commit advances
@@ -90,8 +90,9 @@ AC: <ac-id>             # one line per acceptance criterion this commit satisfie
 Fix: <date>-<short>     # for a landed /sup-diagnose fix, the _fixes/<...> record
 ```
 
-An AC is *proven satisfied* exactly when its id appears in BOTH the design doc AND an `AC` trailer
-backed by a passing test/check. `/sup-pr` reconstructs the build history via `git log --grep Spec`.
+The `AC` trailer makes the commit behind a criterion greppable. It is not the proof that the criterion
+holds: that is the passing check and, for a substantial delivery, blind acceptance against the brief
+(`development-workflow.md` §8). `/sup-pr` reconstructs the build history via `git log --grep Spec`.
 Omit the trailers for a commit that touches no spec (a chore, a pure tooling/docs edit).
 
 Show the draft and the exact file list to the user for confirmation.
@@ -141,7 +142,15 @@ your hunks.
 
 Another git process may be live. Retry with a bounded backoff. The lock is stale only if no git
 process is running (`ps` / `tasklist`) AND its mtime and size stay unchanged across the wait; then
-move it aside (never delete it) and record that you did.
+move it aside (never delete it) and record that you did. `python scripts/git_index_lock.py
+clear-if-stale` performs exactly that; exit 1 means the lock is live, so retry later. A Git GUI that
+polls keeps short-lived git processes alive: close it before judging.
+
+### Message text on Windows
+
+Write the message through a heredoc in the Bash tool or a file from the Write tool. A message piped from
+PowerShell 5.1 (`... | git commit -F -`) gains a BOM and CRLF; the `validate-bash.sh` hook blocks that
+shape.
 
 ## Phase 7: Verify
 
@@ -165,4 +174,4 @@ Report: commit SHA + short message. One line.
 - **Don't skip hooks.** If a pre-commit hook fails, fix the root cause. Never `--no-verify` without authorization
 - **Never stash or bulk-discard.** `git stash`, `git checkout -- .`, `git restore .` and `git reset --hard` take every session's uncommitted work
 - **Committing is not publishing.** Pushing stays a separate authorization (`/sup-pr`)
-- **AI attribution.** If this is co-authored with Claude, add a `Co-authored-by` footer per `.claude/rules/commits.md`
+- **No AI attribution** unless `.claude/rules/commits.md` says this project wants it

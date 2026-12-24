@@ -27,7 +27,7 @@ process summary; every process step lives in the body.
 | `/sup-design-feature` | Design a brand-new (greenfield) feature — verbatim brief + requirements manifest, review matched to risk |
 | `/sup-improve` | Design an improvement/rework of an EXISTING system — investigate-first, contracts preserved, review matched to risk |
 | `/sup-diagnose` | Investigate a bug → fix-plan (plan-only by default; lands the fix with regression evidence on request) |
-| `/sup-design-review` | Independent deep review of a design doc: reviewers picked per risk (no fixed panel) → unified verdict |
+| `/sup-design-review` | Independent deep review of a design doc: the paraphrase check plus reviewers picked per risk → unified verdict |
 | `/sup-code-review` | Review code: trace design behaviors to code, then correctness/safety/perf checks → mandatory verdict |
 | `/sup-review-pr` | Review a pull request against project standards (read-only; reports findings) |
 | `/sup-architecture-decision` | Write an ADR — context, alternatives, consequences |

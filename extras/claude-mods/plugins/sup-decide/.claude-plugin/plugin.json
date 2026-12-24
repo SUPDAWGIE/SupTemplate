@@ -1,0 +1,9 @@
+{
+  "name": "sup-decide",
+  "version": "0.1.0",
+  "description": "One-tap answers above the prompt: a Простіше button under Claude's latest answer, and its closing numbered proposals as a Так / Ні / Окрема сесія checklist sent with one Надіслати press",
+  "author": {
+    "name": "project-mods"
+  },
+  "types": "./types/index.d.ts"
+}

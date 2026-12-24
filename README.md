@@ -37,15 +37,15 @@ root/
 ├── .claude/                   All Claude Code configuration (canonical)
 │   ├── settings.json          Permissions, hooks, statusline, output-style slot
 │   ├── critical-rules.txt     Always-on invariants (printed at session start)
-│   ├── agents/                6 default specialists + _template (+ optional/)
+│   ├── agents/                7 default specialists + _template (+ 1 optional)
 │   ├── skills/                19 default skills + 8 optional (grouped in the README)
-│   ├── hooks/                 8 always-on + opt-in variants under optional/
+│   ├── hooks/                 9 always-on + 1 helper + opt-in ones under optional/
 │   ├── rules/                 Path-scoped rules (auto-loaded, no @-import)
-│   ├── docs/                  13 reference docs — question-engine spine, dev-flow doctrine, multi-PC
+│   ├── docs/                  14 reference docs — question-engine spine, dev-flow doctrine, multi-PC, Windows shell traps
 │   └── output-styles/         terse / verbose / review / ELI5
 │
 ├── wiki/                      Optional Obsidian-flavored durable knowledge base
-│   ├── index.md · overview.md · hot.md · log.md
+│   ├── index.md · overview.md · hot.md · log.md · ideas.md · known-issues.md
 │   └── notes/                 Catch-all until a domain earns its own folder
 │
 ├── docs/                      Working docs, TASK-FIRST
@@ -58,7 +58,7 @@ root/
 ├── production/session-state/  Active session anchor (survives compaction)
 ├── memory/                    Docs + example layout for user-scoped memory
 ├── extras/                    Opt-in feature catalog
-└── scripts/                   Helper scripts (placeholder scan, agent-mirror sync, memory-path, update check)
+└── scripts/                   Helper scripts (placeholder scan, agent-mirror sync, rule lookup, skill checks, update check)
 ```
 
 ---
@@ -97,6 +97,9 @@ Features that add value but impose setup cost live in `extras/`, each with a one
 - **`extras/obsidian-plugin.md`** — wiki workflow via the `claude-obsidian` plugin (ingest, query, save, canvas)
 - **`extras/shadow-branch.md`** — auto-commits of Claude-authored edits to a separate branch for per-edit review
 - **`extras/mcp-servers.md`** — wiring custom MCP servers via `.mcp.json`
+- **`extras/ask-vault.md`** — local semantic search over `wiki/` + `docs/` with cited answers
+- **`extras/run-dashboard.md`** — a live page that shows where a long run is
+- **`extras/claude-mods.md`** — Claude Code mods: handoff at a context threshold, run progress strip, backlog, context gauge
 
 Enable with `./scripts/enable-extra.sh <name>` or by hand.
 

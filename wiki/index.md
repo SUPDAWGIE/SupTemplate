@@ -43,6 +43,13 @@ orientation page; link it here.
 
 ---
 
+## Parking lists
+
+- [[ideas]]: good ideas that are not for now.
+- [[known-issues]]: small known problems that are not worth a fix right now.
+
+---
+
 ## Recent
 
 See [[log]] for the append-only activity log.

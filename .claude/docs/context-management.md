@@ -12,6 +12,12 @@ session would help. The owner need not monitor context size. Starting a fresh se
 the current one stays the owner's choice; do not interrupt an active creative comparison or leave a
 running operation without an owner.
 
+Every call re-reads the whole context, so a session that runs deep into its window pays for its
+history on every step; that is the cost an early handoff saves. When the `sup-handoff` mod is
+installed (`extras/claude-mods.md`), it asks the handoff question at a context threshold and carries
+the work into a fresh context on a yes. That question is an offer to the owner, not a rule for the
+agent.
+
 Fixed context percentages, a mandatory `/clear` per phase, and restarting a task after a fixed number
 of attempts are not required. A fresh context needs failure evidence and a changed approach, not a
 replay of the same request.

@@ -33,6 +33,10 @@ not verify the new source; rebuild the relevant target first (`/sup-build`).
 - Capture stdout and stderr, and record the exit code
 - If the runner writes a per-run output directory or result file, note its exact path
 
+Before a regression experiment, identify a passing control and the expected failure signal, and confirm
+the fixture reaches the behavior. A broken setup, a missing test or a failed control leaves the behavior
+inconclusive: fix the experiment before changing production code.
+
 When pinning a regression test that is EXPECTED to fail (a RED test before a fix), say so before the
 run, so the failure is read as the intended evidence rather than a regression.
 
@@ -49,7 +53,8 @@ log that never reached the runner's completion marker, is NOT a pass: report it 
 "incomplete evidence". Distinguish infrastructure failures (runner crashed, timeout, stale build, no
 matches) from test failures; they need different fixes.
 
-Don't paste the whole log. Summarize.
+Separate quarantined failures (`.claude/rules/tests.md`, "Known reds") from new ones. Don't paste the
+whole log. Summarize.
 
 ## Phase 4: Report
 

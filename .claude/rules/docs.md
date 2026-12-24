@@ -53,6 +53,15 @@ redundant summaries or boilerplate. A page that says the same thing at two altit
 long. Prefer one worked example over three paraphrases, and a link over a copied passage: cross-linking
 is the knowledge base's compression. Omit template sections that hold nothing task-specific.
 
+## Reader-first maintenance
+
+- Put the current working entry and the accepted result first. Keep history, hashes and execution logs
+  reachable, but do not make a reader walk through them before ordinary work.
+- When a task yields a reusable, verified lesson, fold a short actionable rule or check into its
+  existing owning guide and link the evidence. One failed attempt does not establish a universal rule.
+- Add a folder or document only when it has independent content and a concrete use. Fold a short
+  explanation into an existing owner instead of building empty categories.
+
 ## Claims and citations
 
 - A number or mechanism claim says how it was obtained: **measured** (by what, when), **inherited**
@@ -91,6 +100,8 @@ Replace this table with your project's actual domain map once it stabilizes.
 
 - **`hot.md`** (optional) is overwritten each session; treat as ephemeral cache, never append.
 - **`log.md`** is append-only, newest entries at top.
+- **`ideas.md`** and **`known-issues.md`** are parking lists: one bullet per item with its source, and an
+  item leaves the page when a task takes it. Nothing on them is planned or approved.
 - **`.raw/`** (if you use it) is an immutable source mirror. Never edit.
 - **BOM preservation:** don't strip BOM from markdown files that have one. When writing programmatically, prefer `Edit` over `Write` to preserve encoding.
 

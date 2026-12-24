@@ -16,7 +16,8 @@ Hooks are configured in `.claude/settings.json` and fire automatically at specif
 | `trim-active-state.sh` | (helper) | Called by `session-start.sh` + `session-stop.sh` | Caps `active.md` at 24 KB. On overflow, archives the full file losslessly to `production/session-logs/active-archive.YYYY-MM.md`, then rewrites active.md to its skeleton (STATUS block + the single newest `>>>` pointer + empty section headers). Fast-path no-op when the file is already small; `mkdir` mutex serializes parallel sessions |
 | `log-agent.sh` | `SubagentStop` | Subagent finishes | Audit trail of subagent invocations with timestamps (identity parsed from top-level, `tool_input` or `params` keys, jq or grep fallback; raw payload kept in `agent-audit-raw.log` when it stays `unknown`); rotates `agent-audit.log` at 1 MB |
 | `log-skill.sh` | `PreToolUse` (Skill) + `UserPromptSubmit` | Skill invoked / `/slash` typed | Skill-usage telemetry to `production/session-logs/skill-usage.log`; scopes to `[SKILL_PREFIX]` when set |
-| `validate-bash.sh` | `PreToolUse` (Bash) | `git commit` / `git push` | Git safety: warns on possible secrets, force-push, and push to protected branches |
+| `validate-bash.sh` | `PreToolUse` (`Bash\|PowerShell`) | Every shell command | Warns on a UTF-8 BOM in staged files, force-push, push to protected branches and a backslash escape in a python heredoc. Blocks three Windows shapes (see below). Warnings go to stderr (you) and `hookSpecificOutput.additionalContext` (the model). jq optional |
+| `bat-crlf.sh` | `PostToolUse` (Edit / MultiEdit / Write) | A `.bat` / `.cmd` is written | Runs `scripts/bat_crlf_hook.py` to give the file CRLF line endings. Silent when no working Python is found |
 | `validate-skill-prefix.sh` | `PostToolUse` (Edit / MultiEdit / Write) | A `SKILL.md` is written | Nudges when a skill `name:` lacks the `sup-` prefix (the default). No-ops when the prefix is set empty |
 | `claude-checkpoint.sh` | `PreToolUse` (Edit / MultiEdit / Write) | Any Claude edit | Thin shim to `~/.claude/hooks/claude-checkpoint.sh` (file-history snapshots for external review tools); exits 0 if that canonical hook is absent |
 
@@ -25,6 +26,29 @@ entry. Both `session-start.sh` and `session-stop.sh` call it so the cap is enfor
 session start (regardless of how the prior session died) and as a per-turn safety net during a
 long session. It is the single source of truth for the active.md cap.
 
+### Commands `validate-bash.sh` blocks (exit 2)
+
+Each fails silently or damages history. None occurs in ordinary macOS/Linux use. Details:
+[`windows-shell-traps.md`](./windows-shell-traps.md).
+
+| Shape | Why |
+|---|---|
+| `cmd //c` with a bare `.bat` / `.cmd` name | cmd may not search the current folder; nothing runs and a pipe hides the exit 1 |
+| A multi-line `-c` script through a `.cmd` / `.bat` wrapper | cmd stops at the first newline and exits 0 |
+| `... \| git commit -F -` from the PowerShell tool | PowerShell 5.1 adds a BOM and CRLF to the message |
+
+The first two checks ignore everything after the first `<<`, so a heredoc that quotes a shape passes.
+Quoted text elsewhere does not: `git commit -m "... cmd //c build.bat ..."` is blocked. Put such a message
+in a heredoc or a file.
+
+### Git inside hooks
+
+A hook is killed at its timeout, and a git killed while it holds `.git/index.lock` leaves a stale
+lock that blocks every commit. `session-stop.sh` and `pre-compact.sh` read git through `git_ro`
+(`--no-optional-locks`, and `status` instead of `git diff` for the worktree list);
+`validate-bash.sh` passes `--no-optional-locks`. For a lock that is already stale, use
+`python scripts/git_index_lock.py clear-if-stale`.
+
 ### Opt-in (NOT wired; live under `.claude/hooks/optional/`)
 
 | Hook | Event | Trigger | Action |
@@ -32,7 +56,7 @@ long session. It is the single source of truth for the active.md cap.
 | `claude-shadow-commit.sh` | `PostToolUse` (Edit / MultiEdit / Write) | Any Claude edit | Auto-commits Claude-authored edits to `refs/heads/claude-shadow` for per-edit review. Enable via `extras/shadow-branch.md` |
 | `notify-build-done.sh` | `PostToolUse` (Bash) | Configured build / test commands complete | Windows desktop toast on completion. Default matches nothing (no-op); set `BUILD_COMMANDS` or edit the regex. Windows-only |
 
-`optional/` also carries fuller variants of some default hooks (e.g. a full-fat `claude-checkpoint.sh` and `validate-bash.sh`). Enable any opt-in hook by wiring it into `settings.json` (the `extras/` walkthroughs do this for you).
+`optional/` also carries a full-fat `claude-checkpoint.sh`, and a `validate-bash.sh` that adds a secret scan of the staged diff. Wire that second one beside the default, not instead of it: it has none of the default's blocking checks. Enable any opt-in hook by wiring it into `settings.json` (the `extras/` walkthroughs do this for you).
 
 ### Hook env knobs
 
@@ -128,7 +152,7 @@ Fires on system notifications (tool rejection, idle timeout). Rarely used by pro
 2. Register in `.claude/settings.json` under the appropriate event
 3. Set a reasonable `timeout` (5-15 seconds)
 4. Use `set +e` so a script error doesn't break the session
-5. Parse stdin JSON with `jq` if available, fall back to `grep -oE`. **Always add a grep/sed fallback** — jq is often unavailable on Windows Git Bash and silent-parse-failure is a known footgun (the fallback bug in `notify-build-done.sh` at the upstream project made every build toast say OK even on failures until it was fixed)
+5. Parse stdin JSON with `jq` if available, fall back to `grep -oE` (a value holding quotes or newlines needs a real decoder; see `decode_command` in `validate-bash.sh`). **Always add a grep/sed fallback** — jq is often unavailable on Windows Git Bash and silent-parse-failure is a known footgun (the fallback bug in `notify-build-done.sh` at the upstream project made every build toast say OK even on failures until it was fixed)
 6. On Windows Git Bash: use `grep -E` (BRE/ERE), not `grep -P` (Perl regex unavailable)
 7. Test cross-platform: Git Bash (Windows), bash 3.2 (macOS default), bash 5+ (Linux). Avoid `date -Iseconds` (GNU-only); use `date -u +"%Y-%m-%dT%H:%M:%SZ"`
 8. **Early-exit expensive work.** If a PostToolUse hook does git operations, check `tool_input.file_path` extension first and skip if not applicable. `claude-shadow-commit.sh` saves ~3s/call doing this

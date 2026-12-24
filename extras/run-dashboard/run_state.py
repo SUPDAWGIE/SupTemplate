@@ -8,18 +8,44 @@ only human view. Every write goes through here rather than through a hand-edit, 
 mangled state file leaves the page showing "state not read yet" with a perfectly good run
 behind it - the one failure mode the upstream framework names for this file.
 
-    run_state.py init --slug perk-shop-sort --title "..." [--mode semi]   # prints RUN_ID=<id>
+    run_state.py init --slug search-filters --title "..." [--mode semi]   # prints RUN_ID=<id>
+    run_state.py init --slug fix-login --flow diagnose               # improve|diagnose|feature|review
     run_state.py stage implement --status active --run <id> [--note "3 of 8"]
     run_state.py task  04 --status in-progress --run <id>
     run_state.py task  04 --status done --tests 420/0 --commit a1b2c3d --run <id>
+    run_state.py task  04 --what "..." --did "..." --checked "..." --run <id>   # also `stage`
+    run_state.py log   "what happened, one or two plain sentences" [--ref 04] --run <id>
     run_state.py set   requirements.done 9 --run <id>
+    run_state.py ask   plan --note "plan posted in chat" --run <id>   # waiting for the owner
+    run_state.py answered --run <id>                                 # the owner replied
+    run_state.py adopt --run <id>     # this Claude Code session continues the run (after a handoff)
     run_state.py serve                          # one server for every run, prints the URL
     run_state.py finish --run <id>
+    run_state.py check --run <id> | --all          # what a reader would find wrong; exit 1 if any
+    run_state.py finish-stale --older-than 24 [--dry-run]   # close abandoned runs as "stale"
     run_state.py prune [--keep 20] [--close-stale 24]
+
+A stage moved to active or done skips every earlier stage still pending, and `finish`
+skips every stage still pending (the active one becomes done): a finished run reads as
+the whole road travelled, not as a run stuck at 69 %.
+
+`--flow` picks the stage list: AutoPilot's nine stages by default, or the own stages of
+/sup-improve (improve), /sup-diagnose (diagnose), /sup-design-feature (feature), and a
+review of a recording, report or test data (review). A flow's stages carry their name, help and weight.
+
+A stage or task can carry three short plain-language parts, `--what` (what it is),
+`--did` (what was done) and `--checked` (how it was checked), which the page opens on a
+tap; an empty value clears a part. Every run keeps a `journal`: stage and task status
+changes, waits, answers and the finish are recorded by the writer itself, and `log` adds
+the agent's own note. The journal keeps the newest JOURNAL_MAX entries.
 
 The run is resolved as `--run` > RUN_DASHBOARD_ID > the single unfinished run, and
 never guessed among two: an ambiguous write is refused with the candidate IDs, because
 writing the wrong run's telemetry is worse than writing none.
+
+While the run waits for the owner (`ask`), the page's clocks leave that time out.
+`answered` closes the wait, and so does any later stage, task or finish event, so a
+forgotten `answered` cannot stop the clocks for good.
 
 Timestamps in the state are written from the clock at the moment of the call, local time
 with offset - a column of times all ending in :00 is the visible tell that they were
@@ -49,7 +75,6 @@ from pathlib import Path
 # Windowless hosts (desktop panes, agents) must not flash a console per child process.
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
-
 def _find_repo() -> Path:
     """First ancestor of this file holding `.git` or `CLAUDE.md`; else two levels up.
 
@@ -77,6 +102,8 @@ FRESH_HOURS = 24        # older unfinished runs stop counting as "the current ru
 KEEP_FINISHED = 20      # bounded retention, enforced on every init
 LOCK_TIMEOUT = 5.0      # seconds to wait for the registry lock before refusing
 LOCK_STALE = 30.0       # a lock older than this belonged to a process that died
+JOURNAL_MAX = 300       # journal entries kept per run, newest last
+ABOUT_PARTS = ("what", "did", "checked")
 
 
 def base() -> Path:
@@ -118,8 +145,31 @@ STAGES = [
     ("taskmap", 1), ("implement", 6), ("review", 2), ("ship", 1),
 ]
 STAGE_IDS = [s for s, _ in STAGES]
+
+
+# The everyday skills' own stage lists (flows.json beside this file), each stage with its
+# page name, its progress weight and one plain sentence of what it is for. `init` copies
+# them into the state, so a run describes itself and the page needs no table per flow.
+# They live in JSON because this source stays ASCII (the console is cp1252). AutoPilot is
+# not there: its runs keep bare stages named by the page's own tables, as before flows.
+FLOWS = {k: v for k, v in json.loads((Path(__file__).resolve().parent / "flows.json")
+                                     .read_text(encoding="utf-8")).items()
+         if not k.startswith("_")}
+FLOW_NAMES = ("autopilot", *FLOWS)
+
+
+def flow_stages(flow: str) -> list[dict]:
+    """A fresh run's stage list for `flow`."""
+    if flow in FLOWS:
+        return [{**stage, "status": "pending"} for stage in FLOWS[flow]]
+    return [{"id": s, "status": "pending"} for s in STAGE_IDS]
+
+
 STATUSES = ("pending", "active", "done", "skipped", "failed")
 TASK_STATUSES = ("pending", "in-progress", "review", "repair", "done", "failed")
+# What a run can be waiting for the owner about. `other` keeps the list closed without
+# forcing a wrong label onto a question nobody foresaw.
+WAIT_KINDS = ("briefing", "plan", "action", "stop", "other")
 
 
 def now() -> str:
@@ -130,7 +180,7 @@ def _echo(what: str, value) -> None:
     """One short ASCII confirmation per mutating call.
 
     `task` / `set` / `stage` used to succeed in silence, so a mistyped command looked
-    exactly like a working one (feedback 2026-09-10, item 4.3). The already-parsed lines
+    exactly like a working one. The already-parsed lines
     of `init` / `serve` / `list` / `finish` are untouched - other sessions grep them.
     """
     if not isinstance(value, str):
@@ -437,11 +487,18 @@ def save(run_id: str | None, state: dict) -> None:
     _write_js(state_path(run_id), "STATE", state)
     if run_id is None:
         return
+    waiting = state.get("waiting")
 
     def touch(reg: dict) -> None:
         entry = entry_of(reg, run_id)
         if entry is not None:
             entry["updatedAt"] = stamp
+            # the run list reads only the registry, so an open wait is mirrored here; no
+            # key at all when nothing waits, so older entries keep their exact shape
+            if isinstance(waiting, dict) and waiting:
+                entry["waiting"] = {"kind": waiting.get("kind"), "since": waiting.get("since")}
+            else:
+                entry.pop("waiting", None)
 
     # soft: the state write already landed, and a missed registry touch costs one stale
     # column on the index page, not the write
@@ -572,6 +629,67 @@ def run_url(port: int, run_id: str | None) -> str:
     return f"http://localhost:{port}/{tail}"
 
 
+# ---------------------------------------------------------------- wait state
+
+def session_id() -> str | None:
+    """The Claude Code session running this command, if any.
+
+    Recorded at `init` so tooling inside a session can find the run that session started. A
+    shell outside Claude Code has none, and its run simply belongs to no session.
+    """
+    return (os.environ.get("CLAUDE_CODE_SESSION_ID") or "").strip() or None
+
+
+def _close_wait(state: dict, stamp: str, by: str) -> dict | None:
+    """End an open wait for the owner: the interval moves to `waits`, the clocks resume.
+
+    Returns the closed interval, or None when it recorded nothing. A state written before
+    the wait state existed carries no `waiting` key and is left exactly as it is.
+    """
+    open_wait = state.get("waiting")
+    if open_wait is None:
+        return None
+    state["waiting"] = None
+    if not isinstance(open_wait, dict) or not open_wait:
+        return None          # hand-written junk or {}: cleared, but there is no interval
+    closed = dict(open_wait, until=stamp, closedBy=by)
+    waits = state.get("waits")
+    if not isinstance(waits, list):
+        waits = state["waits"] = []
+    waits.append(closed)
+    return closed
+
+
+def _journal(state: dict, kind: str, stamp: str | None = None, **fields) -> None:
+    """Append one journal entry. The page turns kind/id/status into plain words."""
+    journal = state.get("journal")
+    if not isinstance(journal, list):
+        journal = state["journal"] = []
+    entry = {"at": stamp or now(), "kind": kind}
+    entry.update({k: v for k, v in fields.items() if v is not None})
+    journal.append(entry)
+    if len(journal) > JOURNAL_MAX:
+        del journal[:len(journal) - JOURNAL_MAX]
+
+
+def _set_about(item: dict, args) -> None:
+    """Write the --what/--did/--checked parts given; an empty value removes that part."""
+    about = item.get("about") if isinstance(item.get("about"), dict) else {}
+    for part in ABOUT_PARTS:
+        value = getattr(args, part, None)
+        if value is None:
+            continue
+        value = value.strip()
+        if value:
+            about[part] = value
+        else:
+            about.pop(part, None)
+    if about:
+        item["about"] = about
+    else:
+        item.pop("about", None)
+
+
 # ---------------------------------------------------------------- commands
 
 def new_state(args, run_id: str, stamp: str) -> dict:
@@ -584,10 +702,14 @@ def new_state(args, run_id: str, stamp: str) -> dict:
         "crew": args.crew,
         "briefFile": args.brief,
         "designFile": args.design,
+        "sessionId": session_id(),
         "startedAt": stamp,
         "updatedAt": stamp,
         "finishedAt": None,
-        "stages": [{"id": s, "status": "pending"} for s in STAGE_IDS],
+        "waiting": None,
+        "waits": [],
+        "flow": args.flow,
+        "stages": flow_stages(args.flow),
         "requirements": {"total": 0, "done": 0, "inTask": 0, "inDesign": 0,
                          "placeholder": 0, "deferred": 0, "dropped": 0},
         "tasks": [],
@@ -595,6 +717,7 @@ def new_state(args, run_id: str, stamp: str) -> dict:
         "debt": {"placeholders": [], "assumptions": [], "ownerDeferred": []},
         "blind": None,
         "concerns": [],
+        "journal": [],
     }
 
 
@@ -608,7 +731,8 @@ def cmd_init(args) -> None:
     run_id = claim_run_dir(args.slug)
     stamp = now()
     copy_templates()
-    _write_js(state_path(run_id), "STATE", new_state(args, run_id, stamp))
+    state = new_state(args, run_id, stamp)
+    _write_js(state_path(run_id), "STATE", state)
 
     def register(reg: dict) -> None:
         reg["runs"].append({
@@ -619,6 +743,9 @@ def cmd_init(args) -> None:
             "startedAt": stamp,
             "updatedAt": stamp,
             "finishedAt": None,
+            "flow": args.flow,
+            # here as well as in the state, so a session finds its run in one read
+            "sessionId": state["sessionId"],
             "state": f"runs/{run_id}/state.js",
         })
 
@@ -635,14 +762,23 @@ def cmd_init(args) -> None:
 
 
 def cmd_stage(args) -> None:
-    if args.id not in STAGE_IDS:
-        sys.exit(f"unknown stage {args.id!r}; one of {', '.join(STAGE_IDS)}")
     run_id = resolve_run(args.run)
     guard_writable(run_id)
     state = load(run_id)
-    for stage in state["stages"]:
+    # the run's own stage list is the authority: a diagnose run has no `interview`
+    ids = [s.get("id") for s in state.get("stages") or [] if isinstance(s, dict)]
+    if args.id not in ids:
+        sys.exit(f"unknown stage {args.id!r} for this run ({state.get('flow') or 'autopilot'}); "
+                 f"one of {', '.join(str(i) for i in ids)}")
+    for index, stage in enumerate(state["stages"]):
         if stage["id"] != args.id:
             continue
+        if args.status in ("active", "done"):
+            # the run has moved past every stage before this one that never started: it
+            # skipped them, and a stage left `pending` behind the work reads as a stuck run
+            _skip_pending(state["stages"][:index])
+        if args.status and args.status != stage.get("status"):
+            _journal(state, "stage", id=args.id, status=args.status)
         if args.status:
             stage["status"] = args.status
             if args.status == "active":
@@ -652,8 +788,13 @@ def cmd_stage(args) -> None:
                 stage["finishedAt"] = now()
         if args.note:
             stage["note"] = args.note
+        _set_about(stage, args)
+        # a stage event means the work moved on, so an unanswered wait ends here
+        closed = _close_wait(state, now(), f"stage {args.id}")
         save(run_id, state)
         _echo(f"stage {args.id}", stage["status"])
+        if closed:
+            _echo("wait closed", closed.get("kind") or "?")
         return
     sys.exit(f"stage {args.id} missing from state")
 
@@ -692,6 +833,9 @@ def cmd_task(args) -> None:
     for counter in ("retries", "repairs", "handoffs"):
         if getattr(args, f"bump_{counter}"):
             task[counter] = task.get(counter, 0) + 1
+    _set_about(task, args)
+    if args.status and args.status != task.get("status"):
+        _journal(state, "task", id=args.id, status=args.status)
     if args.status:
         task["status"] = args.status
         # review and repair are running states too - a task sitting in review for twenty
@@ -702,8 +846,12 @@ def cmd_task(args) -> None:
             task.setdefault("startedAt", now())
             task["finishedAt"] = now()
     state["tasks"].sort(key=lambda t: (t.get("wave") or 0, t["id"]))
+    # a task event means the work moved on, so an unanswered wait ends here
+    closed = _close_wait(state, now(), f"task {args.id}")
     save(run_id, state)
     _echo(f"task {args.id}", task["status"])
+    if closed:
+        _echo("wait closed", closed.get("kind") or "?")
 
 
 def cmd_set(args) -> None:
@@ -728,8 +876,108 @@ def cmd_set(args) -> None:
     _echo(f"set {args.path}", node[leaf])
 
 
-def close_state(run_id: str | None) -> bool:
-    """Stop the clocks in the state file. False when they were already stopped."""
+def cmd_adopt(args) -> None:
+    """Make the Claude Code session running this command the run's owner.
+
+    A session that continues another session's run (after a handoff) is another process
+    with another id, and tooling finds "its" run by the registry's `sessionId`. `set sessionId` would write only the state, so this writes `sessionId` into
+    the state and then the registry entry, both while it holds the registry lock, and checks
+    there that the run is not finished. Writers that touch only the state (`set`, `stage`,
+    `task`) do not take that lock. If the registry write fails after the state write, the
+    state has moved and the entry has not: run `adopt` again.
+    """
+    sid = session_id()
+    if sid is None:
+        sys.exit("adopt needs CLAUDE_CODE_SESSION_ID: run it from the Claude Code session "
+                 "that continues the run")
+    run_id = resolve_run(args.run)
+    if run_id is None:
+        sys.exit("adopt needs a registered run; the legacy singleton has no registry entry")
+    guard_writable(run_id)      # an early, friendly refusal; the binding check is under the lock
+    stamp = now()
+    previous: dict = {}
+
+    def move(reg: dict) -> None:
+        entry = entry_of(reg, run_id)
+        if entry is None:
+            sys.exit(f"no run {run_id!r} in {registry_path()}")
+        state = load(run_id)
+        # checked again here: the run may have finished since the early check
+        if entry.get("status") == "finished" or state.get("finishedAt"):
+            sys.exit(f"run {run_id} is finished - it is a record now, start a new run with `init`")
+        previous["id"] = state.get("sessionId")
+        state["sessionId"] = sid
+        state["updatedAt"] = stamp
+        _write_js(state_path(run_id), "STATE", state)
+        entry["sessionId"] = sid
+        entry["updatedAt"] = stamp
+
+    edit_registry(move)
+    print(f"run {run_id} now belongs to session {sid} (was {previous.get('id') or 'none'})")
+
+
+def cmd_ask(args) -> None:
+    """The run stops for the owner: a briefing round, a plan to approve, an action only
+    they can take, a stop condition. The page leaves this time out of every clock."""
+    run_id = resolve_run(args.run)
+    guard_writable(run_id)
+    state = load(run_id)
+    stamp = now()
+    open_wait = state.get("waiting")
+    if isinstance(open_wait, dict) and open_wait.get("kind") == args.kind:
+        # the same question again (a second briefing round) is one continuous wait: the
+        # clocks stopped at the first ask and stay stopped
+        if args.note:
+            open_wait["note"] = args.note
+    else:
+        _close_wait(state, stamp, "ask")
+        state["waiting"] = {"kind": args.kind, "note": args.note, "since": stamp}
+        _journal(state, "ask", stamp=stamp, status=args.kind)
+    save(run_id, state)
+    _echo("ask", args.kind)
+
+
+def cmd_answered(args) -> None:
+    run_id = resolve_run(args.run)
+    guard_writable(run_id)
+    state = load(run_id)
+    if state.get("waiting") is None:
+        # nothing to close, so nothing to write: a stray `answered` leaves no trace
+        _echo("answered", "nothing was waiting")
+        return
+    closed = _close_wait(state, now(), "answered")
+    _journal(state, "answered")
+    save(run_id, state)
+    _echo("answered", (closed or {}).get("kind") or "?")
+
+
+def cmd_log(args) -> None:
+    """The agent's own journal note: what happened, in one or two plain sentences."""
+    text = (args.text or "").strip()
+    if not text:
+        sys.exit("log needs the note text - one or two plain sentences")
+    run_id = resolve_run(args.run)
+    guard_writable(run_id)
+    state = load(run_id)
+    _journal(state, "note", text=text, ref=(args.ref or "").strip() or None)
+    save(run_id, state)
+    _echo("log", f"{len(state['journal'])} entries")
+
+
+def _skip_pending(stages: list) -> None:
+    """Mark every never-started stage in `stages` skipped. No clocks: it never ran."""
+    for stage in stages:
+        if stage.get("status") == "pending":
+            stage["status"] = "skipped"
+
+
+def close_state(run_id: str | None, closed_as: str | None = None) -> bool:
+    """Stop the clocks in the state file. False when they were already stopped.
+
+    The active stage becomes done and every pending one skipped, so a finished run reads
+    as the whole road travelled. `closed_as` ("stale") records why a run was closed by
+    someone other than its own session.
+    """
     state = load(run_id)
     if state.get("finishedAt"):
         return False
@@ -737,18 +985,27 @@ def close_state(run_id: str | None) -> bool:
         if stage["status"] == "active":
             stage["status"] = "done"
             stage["finishedAt"] = now()
+    _skip_pending(state["stages"])
+    if closed_as:
+        state["closedAs"] = closed_as
     state["finishedAt"] = now()
+    _journal(state, "finish", stamp=state["finishedAt"], status=closed_as)
+    # a run that ends while waiting stops waiting at the instant its clocks stop
+    _close_wait(state, state["finishedAt"], "finish")
     save(run_id, state)
     return True
 
 
-def mark_finished(run_id: str, stamp: str | None) -> bool:
+def mark_finished(run_id: str, stamp: str | None, closed_as: str | None = None) -> bool:
     def mark(reg: dict) -> None:
         entry = entry_of(reg, run_id)
         if entry is not None:
             entry["status"] = "finished"
             entry["finishedAt"] = stamp or now()
             entry["updatedAt"] = entry["finishedAt"]
+            entry.pop("waiting", None)     # a finished run waits for nobody
+            if closed_as:
+                entry["closedAs"] = closed_as
 
     # a finish is rare and important enough to wait longer than a routine touch
     return edit_registry(mark, soft=True, timeout=LOCK_TIMEOUT * 2)
@@ -808,24 +1065,140 @@ def prune_runs(keep: int | None = None) -> list[str]:
     return dropped
 
 
-def close_stale(hours: float) -> list[str]:
-    """Mark abandoned runs finished so they stop poisoning single-unfinished resolution."""
+def _last_seen(entry: dict, state: dict | None) -> datetime | None:
+    """The run's last sign of life: the later of the registry's and the state's clock.
+
+    The registry touch is soft (a busy lock skips it), so the state file can be newer;
+    reading only the registry would call a live run abandoned.
+    """
+    stamps = [_parse_iso(entry.get("updatedAt") or entry.get("startedAt"))]
+    if isinstance(state, dict):
+        stamps.append(_parse_iso(state.get("updatedAt") or state.get("startedAt")))
+    stamps = [s for s in stamps if s is not None]
+    return max(stamps) if stamps else None
+
+
+def _read_state_quiet(run_id: str) -> dict | None:
+    """A run's state, or None when it is missing or does not parse (never exits)."""
+    path = state_path(run_id)
+    if not path.exists():
+        return None
+    try:
+        text = _retry(lambda: path.read_text(encoding="utf-8"))
+        state = json.loads(re.sub(r"^\s*window\.STATE\s*=\s*", "", text, count=1))
+    except (OSError, ValueError):
+        return None
+    return state if isinstance(state, dict) else None
+
+
+def stale_runs(hours: float) -> list[tuple[dict, datetime | None]]:
+    """Open runs with no sign of life for `hours`, as (registry entry, last seen)."""
     cutoff = datetime.now().astimezone() - timedelta(hours=hours)
-    reg = read_registry()
-    victims = []
-    for entry in reg["runs"]:
-        if entry.get("status") == "finished":
+    found = []
+    for entry in read_registry()["runs"]:
+        if entry.get("status") == "finished" or not entry.get("runId"):
             continue
-        stamp = _parse_iso(entry.get("updatedAt") or entry.get("startedAt"))
-        if stamp is None or stamp < cutoff:
-            victims.append(entry["runId"])
+        # a half-closed run (state finished, registry not) counts: closing it is the
+        # same registry reconcile `finish` does
+        state = _read_state_quiet(entry["runId"])
+        seen = _last_seen(entry, state)
+        if seen is None or seen < cutoff:
+            found.append((entry, seen))
+    return found
+
+
+def close_stale(hours: float, closed_as: str = "stale") -> list[str]:
+    """Close abandoned runs through `finish`'s own path, recorded as `closedAs`."""
+    victims = [entry["runId"] for entry, _ in stale_runs(hours)]
     for run_id in victims:
         stamp = None
         if state_path(run_id).exists():
-            close_state(run_id)
+            close_state(run_id, closed_as=closed_as)
             stamp = load(run_id).get("finishedAt")
-        mark_finished(run_id, stamp)
+        mark_finished(run_id, stamp, closed_as=closed_as)
     return victims
+
+
+def cmd_finish_stale(args) -> None:
+    found = stale_runs(args.older_than)
+    if args.dry_run:
+        now_dt = datetime.now().astimezone()
+        for entry, seen in found:
+            age = f"{(now_dt - seen).total_seconds() / 3600:.0f}h ago" if seen else "never updated"
+            title = str(entry.get("title") or "").encode("ascii", "replace").decode("ascii")
+            print(f"{entry['runId']}  last update {seen.isoformat(timespec='seconds') if seen else '-'}"
+                  f"  ({age})  {title}")
+        print(f"would close {len(found)} stale run(s) older than {args.older_than:g}h (dry run)")
+        return
+    closed = close_stale(args.older_than)
+    print(f"closed {len(closed)} stale run(s)" + (": " + ", ".join(closed) if closed else ""))
+
+
+SILENT_HOURS = 2        # an open run this long without an update reads as abandoned
+WAIT_HOURS = 24         # an open wait for the owner this long is a forgotten `answered`
+
+
+def run_findings(run_id: str, entry: dict | None, state: dict | None,
+                 now_dt: datetime | None = None) -> list[str]:
+    """What a reader of the dashboard would find wrong with one run, one line each."""
+    now_dt = now_dt or datetime.now().astimezone()
+    if state is None:
+        return [f"{run_id}: state file missing or unreadable ({state_path(run_id)})"]
+    out: list[str] = []
+    stages = [s for s in state.get("stages") or [] if isinstance(s, dict)]
+    finished = bool(state.get("finishedAt")) or (entry or {}).get("status") == "finished"
+    if finished:
+        for stage in stages:
+            if stage.get("status") in ("pending", "active"):
+                out.append(f"{run_id}: finished run, stage {stage.get('id')} is still "
+                           f"{stage.get('status')}")
+        for task in state.get("tasks") or []:
+            if isinstance(task, dict) and task.get("status") != "done":
+                out.append(f"{run_id}: finished run, task {task.get('id')} is "
+                           f"{task.get('status')}, not done")
+        return out
+    for index, stage in enumerate(stages):
+        if stage.get("status") != "pending":
+            continue
+        later = next((s for s in stages[index + 1:] if s.get("status") in ("done", "active")), None)
+        if later is not None:
+            out.append(f"{run_id}: stage {stage.get('id')} is pending, but later stage "
+                       f"{later.get('id')} is {later.get('status')}")
+    seen = _last_seen(entry or {}, state)
+    if seen is None:
+        out.append(f"{run_id}: open run with no update time")
+    elif now_dt - seen >= timedelta(hours=SILENT_HOURS):
+        hours = int((now_dt - seen).total_seconds() // 3600)
+        out.append(f"{run_id}: open run, no update for {hours}h "
+                   f"(since {seen.isoformat(timespec='seconds')}) - finish it or move it on")
+    waiting = state.get("waiting")
+    if isinstance(waiting, dict) and waiting:
+        since = _parse_iso(waiting.get("since"))
+        if since is not None and now_dt - since > timedelta(hours=WAIT_HOURS):
+            hours = int((now_dt - since).total_seconds() // 3600)
+            out.append(f"{run_id}: waiting ({waiting.get('kind') or '?'}) for {hours}h - "
+                       f"`answered` was probably forgotten")
+    return out
+
+
+def cmd_check(args) -> None:
+    """Read-only. Exit 0 when every checked run is consistent, 1 with one line per finding."""
+    reg = read_registry()
+    if args.all:
+        targets = [e["runId"] for e in reg["runs"] if e.get("runId")]
+    else:
+        run_id = resolve_run(args.run)
+        if run_id is None:
+            sys.exit("check needs a registered run; the legacy singleton has no registry entry")
+        targets = [run_id]
+    findings: list[str] = []
+    for run_id in targets:
+        findings += run_findings(run_id, entry_of(reg, run_id), _read_state_quiet(run_id))
+    for line in findings:
+        print(line.encode("ascii", "replace").decode("ascii"))
+    print(f"checked {len(targets)} run(s), {len(findings)} finding(s)", file=sys.stderr)
+    if findings:
+        sys.exit(1)
 
 
 def cmd_prune(args) -> None:
@@ -940,14 +1313,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mode", default="semi", choices=["full", "semi", "manual"])
     p.add_argument("--size", default="M", choices=["XS", "S", "M", "L"])
     p.add_argument("--crew", default="standard", choices=["light", "standard", "heavy"])
+    p.add_argument("--flow", default="autopilot", choices=FLOW_NAMES,
+                   help="which skill's stage list the run gets (default autopilot)")
     p.add_argument("--brief"), p.add_argument("--design")
     # kept only to say what replaced it: silently accepting it would invite the old
     # "replace the dashboard" semantics back
     p.add_argument("--force", action="store_true", help=argparse.SUPPRESS)
     p.set_defaults(func=cmd_init)
 
+    about_help = {"what": "what this is, one or two plain sentences",
+                  "did": "what was done", "checked": "how it was checked"}
+
     p = sub.add_parser("stage", help="move a phase")
     p.add_argument("id"), p.add_argument("--status", choices=STATUSES), p.add_argument("--note")
+    for part in ABOUT_PARTS:
+        p.add_argument(f"--{part}", help=about_help[part])
     p.add_argument("--run")
     p.set_defaults(func=cmd_stage)
 
@@ -958,18 +1338,53 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--zone", nargs="*"), p.add_argument("--deps", nargs="*")
     p.add_argument("--requirements", nargs="*")
     p.add_argument("--tests", metavar="PASSED/FAILED"), p.add_argument("--commit")
+    for part in ABOUT_PARTS:
+        p.add_argument(f"--{part}", help=about_help[part])
     p.add_argument("--run")
     for counter in ("retries", "repairs", "handoffs"):
         p.add_argument(f"--bump-{counter}", action="store_true")
     p.set_defaults(func=cmd_task)
 
+    p = sub.add_parser("log", help="add a note to the run's journal")
+    p.add_argument("text"), p.add_argument("--ref", help="the task or stage it is about")
+    p.add_argument("--run")
+    p.set_defaults(func=cmd_log)
+
     p = sub.add_parser("set", help="set any field by dot-path (JSON value)")
     p.add_argument("path"), p.add_argument("value"), p.add_argument("--run")
     p.set_defaults(func=cmd_set)
 
+    p = sub.add_parser("adopt", help="make this Claude Code session the run's owner "
+                                     "(sessionId from CLAUDE_CODE_SESSION_ID, state and registry)")
+    p.add_argument("--run")
+    p.set_defaults(func=cmd_adopt)
+
+    p = sub.add_parser("ask", help="the run waits for the owner; the page's clocks pause")
+    p.add_argument("kind", choices=WAIT_KINDS)
+    p.add_argument("--note", help="what the owner is asked, one line")
+    p.add_argument("--run")
+    p.set_defaults(func=cmd_ask)
+
+    p = sub.add_parser("answered", help="the owner replied; the clocks run again")
+    p.add_argument("--run")
+    p.set_defaults(func=cmd_answered)
+
     p = sub.add_parser("finish", help="close one run and stop its clocks")
     p.add_argument("--run")
     p.set_defaults(func=cmd_finish)
+
+    p = sub.add_parser("check", help="list what a reader of the dashboard would find wrong "
+                                     "(read-only; exit 1 with one line per finding)")
+    which = p.add_mutually_exclusive_group()
+    which.add_argument("--run")
+    which.add_argument("--all", action="store_true", help="check every registered run")
+    p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("finish-stale", help="close open runs silent for HOURS, as `finish` "
+                                            "does, marked closedAs=stale")
+    p.add_argument("--older-than", type=float, required=True, metavar="HOURS")
+    p.add_argument("--dry-run", action="store_true", help="only list them")
+    p.set_defaults(func=cmd_finish_stale)
 
     p = sub.add_parser("serve", help="start the shared local static server")
     p.add_argument("--port", type=int, default=DEFAULT_PORT)

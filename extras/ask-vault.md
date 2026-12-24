@@ -216,7 +216,7 @@ It complements the reading order above — it does not replace it.
 ## Verify it works
 
 ```bash
-python -m unittest discover -s Tools/ask_vault/tests   # 33 tests, no GPU needed
+python -m unittest discover -s Tools/ask_vault/tests   # 36 tests, no GPU needed
 python Tools/ask_vault/index.py stats                  # pages/chunks/model/stale
 python Tools/ask_vault/index.py check                  # exit 0
 python Tools/ask_vault/eval.py run                     # exit 0 once your gold set is authored

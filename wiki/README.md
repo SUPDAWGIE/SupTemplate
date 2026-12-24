@@ -23,6 +23,8 @@ To enable the plugin: see [`extras/obsidian-plugin.md`](../extras/obsidian-plugi
 | `hot.md` | Session hot-cache (overwritten each session) |
 | `log.md` | Append-only activity log (newest at top) |
 | `overview.md` | Project one-pager |
+| `ideas.md` | Parking list: good ideas that are not for now |
+| `known-issues.md` | Parking list: small known problems that are not worth a fix now |
 | `_template-page.md` | Starter for new wiki pages |
 | `notes/` | Catch-all knowledge until a domain earns its own folder |
 

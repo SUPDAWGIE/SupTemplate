@@ -10,7 +10,7 @@ tags: [extras, rag, search, tooling, back-port]
 
 Back-port of the Ask-Your-Vault semantic RAG from the two template-derived repos that shipped it,
 into `extras/ask-vault/` + `extras/ask-vault.md`, per the ritual in
-[`docs/guide/back-port-from-upstream.md`](../../guide/back-port-from-upstream.md) ("Back-port
+[`docs/guide/back-port-from-upstream.md`](../../../guide/back-port-from-upstream.md) ("Back-port
 workflow (your generic improvement → the template)").
 
 ## Sources

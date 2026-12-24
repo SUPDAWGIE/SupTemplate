@@ -8,19 +8,19 @@
   :root {
     --bg:#f6f5f2; --panel:#fffefb; --line:#e2ded4; --ink:#22201c; --muted:#6f6a60;
     --accent:#7a5c2e; --ok:#3f7d4e; --warn:#b07a1e; --bad:#a8402f; --busy:#3d6a9c;
-    --track:#e8e4da;
+    --track:#e8e4da; --wait:#7a4bb0;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg:#16151a; --panel:#1e1d23; --line:#33313a; --ink:#eceaf0; --muted:#9b96a4;
       --accent:#d6ad63; --ok:#67ad78; --warn:#d6a54a; --bad:#d4705e; --busy:#6f9fd0;
-      --track:#2a2930;
+      --track:#2a2930; --wait:#b892e8;
     }
   }
   :root[data-theme="dark"] {
     --bg:#16151a; --panel:#1e1d23; --line:#33313a; --ink:#eceaf0; --muted:#9b96a4;
     --accent:#d6ad63; --ok:#67ad78; --warn:#d6a54a; --bad:#d4705e; --busy:#6f9fd0;
-    --track:#2a2930;
+    --track:#2a2930; --wait:#b892e8;
   }
   * { box-sizing:border-box; }
   body {
@@ -28,8 +28,24 @@
     font:15px/1.5 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
   }
   .wrap { max-width:1080px; margin:0 auto; }
-  header { display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; margin-bottom:4px; }
+  nav.back { margin:0 0 10px; }
+  nav.back a { display:inline-block; color:var(--accent); font-weight:600; text-decoration:none;
+               padding:6px 12px; border:1px solid var(--line); border-radius:99px; background:var(--panel); }
+  nav.back a:hover { text-decoration:underline; }
+  header { margin-bottom:4px; }
+  .headrow { display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; }
   h1 { font-size:20px; margin:0; font-weight:650; }
+  /* the run's state, in the header: running, waiting for the owner, done - three colours */
+  .pill.run { color:var(--busy); border-color:var(--busy); }
+  .pill.stale { color:var(--warn); border-color:var(--warn); }
+  .pill.wait { color:var(--bg); background:var(--wait); border-color:var(--wait); font-weight:600; }
+  .waitbox { margin:10px 0 6px; padding:12px 16px; border:1px solid var(--wait); border-left:4px solid var(--wait);
+             border-radius:10px; background:color-mix(in srgb, var(--wait) 9%, var(--panel)); }
+  .waitbox .head { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; color:var(--wait); font-weight:650; }
+  .waitbox .clock { font-variant-numeric:tabular-nums; }
+  .waitbox .what { font-size:17px; font-weight:650; margin-top:2px; }
+  .waitbox .note { margin-top:4px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .waitbox .hint { margin-top:6px; font-size:12px; color:var(--muted); }
   .chips { display:flex; gap:6px; flex-wrap:wrap; margin-left:auto; }
   .chip {
     font-size:11px; letter-spacing:.04em; text-transform:uppercase; padding:3px 8px;
@@ -42,26 +58,61 @@
   .fatal h1 { font-size:17px; margin:0 0 6px; color:var(--bad); }
   .fatal p { margin:0 0 6px; font-size:13px; color:var(--ink); }
   .fatal p.hint { color:var(--muted); }
-  .sub { color:var(--muted); font-size:13px; margin:0 0 18px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; overflow-wrap:anywhere; }
   .sub .stale { color:var(--warn); font-weight:600; }
+  /* "What is happening now": the first thing a tired reader sees, in sentences */
+  section.now { border-left:4px solid var(--accent); }
+  section.now p { margin:0; font-size:16px; line-height:1.6; }
+  section.now p.agentnote { margin-top:8px; font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
   .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:18px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
-  .card .label { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
-  .card .value { font-size:26px; font-weight:650; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .card { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; min-width:0; }
+  .card .label { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); padding-right:26px; }
+  .card .value { font-size:26px; font-weight:650; margin-top:2px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  /* the "?" on a card: a <details>, so a tap opens it on a phone too; no hover needed */
+  /* both the «?» and its text are placed against the card, so the text never leaves the screen */
+  details.help > summary { position:absolute; top:8px; right:8px;
+    list-style:none; cursor:pointer; width:22px; height:22px; border-radius:50%;
+    border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:700; text-align:center; line-height:20px; }
+  details.help > summary::-webkit-details-marker { display:none; }
+  details.help[open] > summary { color:var(--bg); background:var(--muted); border-color:var(--muted); }
+  details.help .pop { position:absolute; left:6px; right:6px; top:36px; z-index:5;
+    background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px 10px;
+    font-size:13px; line-height:1.45; box-shadow:0 6px 18px rgba(0,0,0,.22); }
   .card .value small { font-size:13px; font-weight:500; color:var(--muted); }
   .card .foot { font-size:12px; color:var(--muted); margin-top:2px; }
   .bar { height:8px; border-radius:99px; background:var(--track); overflow:hidden; margin-top:8px; }
   .bar > i { display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .4s; }
   section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
   section > h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 12px; font-weight:600; }
-  .stages { display:flex; flex-wrap:wrap; gap:8px; }
-  .stage { flex:1 1 100px; min-width:100px; border:1px solid var(--line); border-left:3px solid var(--line); border-radius:6px; padding:7px 9px; }
+  .stages { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+  .stage { min-width:0; border:1px solid var(--line); border-left:3px solid var(--line); border-radius:6px; padding:7px 9px; overflow-wrap:anywhere; }
   .stage.done   { border-left-color:var(--ok); }
   .stage.active { border-left-color:var(--busy); background:color-mix(in srgb, var(--busy) 8%, transparent); }
-  .stage.skipped{ border-left-color:var(--muted); opacity:.62; }
+  .stage.skipped{ border-left-color:var(--muted); opacity:.62; border-style:dashed; border-left-style:solid; }
+  .stage.skipped .n { font-weight:500; }
   .stage.failed { border-left-color:var(--bad); }
   .stage .n { font-size:13px; font-weight:600; }
   .stage .t { font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .stage .sw { font-size:11px; font-weight:500; color:var(--muted); }
+  .stage.active .sw { color:var(--busy); font-weight:600; }
+  .stage.failed .sw { color:var(--bad); font-weight:600; }
+  details.more { margin-top:3px; font-size:12px; }
+  details.more > summary { cursor:pointer; color:var(--accent); font-size:11px; }
+  details.more p { margin:4px 0 0; color:var(--ink); line-height:1.5; }
+  details.more p.when { color:var(--muted); }
+  td details.more { font-size:13px; max-width:62ch; }
+  td details.more > summary { font-size:12px; }
+  /* an opened stage takes the whole row, so its paragraphs are not squeezed into one card */
+  .stage:has(details[open]) { grid-column:1 / -1; }
+  .stage:has(details[open]) details.more { font-size:13px; max-width:72ch; }
+  ul.journal { list-style:none; margin:0; padding:0; }
+  ul.journal li { display:flex; gap:10px; padding:5px 0; border-top:1px solid var(--line); font-size:13px;
+                  color:var(--muted); overflow-wrap:anywhere; }
+  ul.journal li:first-child { border-top:0; }
+  ul.journal li.mine { color:var(--ink); font-weight:600; }
+  ul.journal .at { flex:none; min-width:52px; font-weight:400; color:var(--muted); font-variant-numeric:tabular-nums; }
+  section > details.more > summary { font-size:12px; margin-top:6px; }
+  .lead { color:var(--muted); font-size:13px; margin:-6px 0 10px; }
   .scroll { overflow-x:auto; }
   table { border-collapse:collapse; width:100%; font-size:13px; }
   th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; padding:0 10px 7px 0; }
@@ -82,6 +133,24 @@
   .drift { color:var(--bad); font-weight:600; }
   footer { color:var(--muted); font-size:12px; text-align:center; margin-top:20px; }
   footer button { font:inherit; font-size:12px; color:var(--muted); background:none; border:1px solid var(--line); border-radius:6px; padding:2px 8px; cursor:pointer; }
+  td.facts { font-size:12px; color:var(--muted); }
+  /* a phone: two cards a row, and every task row stacked into a small card, no sideways scroll */
+  @media (max-width:600px) {
+    body { padding:12px; }
+    .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .card { padding:10px 11px; }
+    .card .value { font-size:20px; }
+    .stages { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .chips { margin-left:0; }
+    section { padding:12px; }
+    table.tasks, table.tasks tbody, table.tasks tr, table.tasks td { display:block; width:100%; }
+    table.tasks tr.head { display:none; }
+    table.tasks tr { border-top:1px solid var(--line); padding:8px 0; }
+    table.tasks tr.wave-row { border-top:0; padding:10px 0 0; }
+    table.tasks td { border-top:0; padding:2px 0; }
+    table.tasks td:empty { display:none; }
+    table.tasks td:nth-child(4)::before { content:"time: "; color:var(--muted); }
+  }
 </style>
 </head>
 <body>
@@ -90,32 +159,37 @@
 </div>
 
 <script>
-const STAGE_LABELS = {
-  context:"Context", interview:"Interview", design:"Design", clarify:"Clarify",
-  contract:"Contract", taskmap:"Task map", implement:"Implement",
-  review:"Review", ship:"Ship",
-};
-const STAGE_WEIGHT = {
-  context:1, interview:1, design:2, clarify:1, contract:1,
-  taskmap:1, implement:6, review:2, ship:1,
-};
+// STAGE_LABELS lives in the DECISIONS block below: the plain summary names the stage.
+// TASK_LABELS are the short status names; the page's own plain task words are TASK_WORDS.
 const TASK_LABELS = {
   pending:"not started", "in-progress":"in progress", review:"in review",
   repair:"repairing", done:"done", failed:"failed",
 };
 const MODE_LABELS = { full:"full auto", semi:"semi-auto", manual:"manual" };
+// What the run is waiting for, by `run_state.py ask <kind>`; the note under it is the agent's.
+const WAIT_LABELS = {
+  briefing:"Answer the briefing questions in the chat",
+  plan:"Look at the plan and say whether to go on",
+  action:"Your action or permission is needed",
+  stop:"The run stopped: your decision is needed",
+  other:"Your answer is needed",
+};
+const RUN_STATE_LABELS = { run:"running", wait:"● waiting for you", done:"Finished" };
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ms = iso => { const t = Date.parse(iso ?? ""); return Number.isNaN(t) ? null : t; };
-// Counters come out of a JSON file anything can write, so they are numbers by coercion,
-// not by trust — an unescaped string here would be raw markup in the page.
-const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 
-function dur(fromIso, toIso, nowMs) {
+// With `spans` this is WORKING time: the owner's waits are cut out by workedMs. Without
+// them it is the plain span, which only the wait's own clock uses.
+function dur(fromIso, toIso, nowMs, spans) {
   const a = ms(fromIso); if (a === null) return "";
   const b = toIso ? ms(toIso) : nowMs;
   if (b === null) return "";
-  let s = Math.max(0, Math.round((b - a) / 1000));
+  return clock(spans ? workedMs(a, b, spans) : b - a);
+}
+
+function clock(span) {
+  let s = Math.max(0, Math.round(span / 1000));
   const h = Math.floor(s / 3600); s -= h * 3600;
   const m = Math.floor(s / 60); s -= m * 60;
   return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`
@@ -130,22 +204,6 @@ function ago(iso, nowMs) {
   return m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ago`;
 }
 
-// Progress is the road travelled, weighted by how long stages actually take, with the
-// implement stage moving on its share of finished tasks. It is NOT brief coverage —
-// one measures effort spent, the other value delivered, and they diverge on purpose.
-function progress(state) {
-  const tasks = state.tasks ?? [];
-  const share = tasks.length ? tasks.filter(t => t.status === "done").length / tasks.length : 0;
-  let got = 0, total = 0;
-  for (const stage of state.stages ?? []) {
-    const w = STAGE_WEIGHT[stage.id] ?? 1;
-    total += w;
-    if (stage.status === "done" || stage.status === "skipped") got += w;
-    else if (stage.status === "active") got += w * (stage.id === "implement" ? share : 0.5);
-  }
-  return total ? Math.round((got / total) * 100) : 0;
-}
-
 // Coverage counts only LIVE requirements: dropped ones the owner cancelled and deferred
 // ones were consciously postponed, so leaving them in the denominator would make an
 // honest run look unfinished for ever.
@@ -156,15 +214,37 @@ function coverage(r) {
   return { pct: Math.round(((r.done ?? 0) / live) * 100), done: r.done ?? 0, live };
 }
 
-function card(label, value, foot, barPct) {
-  return `<div class="card"><div class="label">${esc(label)}</div>
+// `key` names the card's "?" (CARD_HELP) and keeps it open across the 1 s repaint.
+function card(key, label, value, foot, barPct) {
+  const help = Object.prototype.hasOwnProperty.call(CARD_HELP, key) ? CARD_HELP[key] : "";
+  return `<div class="card">${help ? `<details class="help" data-k="card-${key}">
+      <summary aria-label="What this means">?</summary><div class="pop">${esc(help)}</div></details>` : ""}
+    <div class="label">${esc(label)}</div>
     <div class="value">${value}</div>
     ${foot ? `<div class="foot">${foot}</div>` : ""}
     ${barPct != null ? `<div class="bar"><i style="width:${barPct}%"></i></div>` : ""}</div>`;
 }
 
+const JOURNAL_SHOWN = 12;   // newest entries drawn open; the rest fold under "Show N more"
+
+function aboutHtml(parts) {
+  return parts.map(([label, text]) => `<p><b>${esc(label)}:</b> ${esc(text)}</p>`).join("");
+}
+
+// A task's "details", only when the agent wrote something about it.
+function taskMore(t) {
+  const parts = aboutParts(t);
+  return parts.length ? `<details class="more" data-k="task-${esc(t.id)}"><summary>details</summary>${aboutHtml(parts)}</details>` : "";
+}
+
 function render(state) {
   const nowMs = state.finishedAt ? ms(state.finishedAt) : Date.now();
+  // every working clock below leaves the owner's waits out; W is computed once per paint
+  const W = waitSpans(state, nowMs);
+  const waiting = isWaiting(state) ? state.waiting : null;
+  const runKey = state.finishedAt ? "done" : (waiting ? "wait" : "run");
+  const startMs = ms(state.startedAt);
+  const waitedMs = startMs === null ? 0 : Math.max(0, (nowMs - startMs) - workedMs(startMs, nowMs, W));
   const stages = state.stages ?? [];
   const tasks = state.tasks ?? [];
   const active = stages.find(s => s.status === "active");
@@ -174,87 +254,152 @@ function render(state) {
   const debt = state.debt ?? {};
   const debtN = (debt.placeholders?.length ?? 0) + (debt.assumptions?.length ?? 0) + (debt.ownerDeferred?.length ?? 0);
   const silentMin = (Date.now() - (ms(state.updatedAt) ?? Date.now())) / 60000;
+  const pct = progress(state);
+  const badge = staleBadge(state, Date.now());
 
-  const chips = [
-    ["mode", MODE_LABELS[state.mode] ?? state.mode],
-    ["size", state.size], ["crew", state.crew],
-  ].filter(([, v]) => v).map(([k, v]) => `<span class="chip">${k} <b>${esc(v)}</b></span>`).join("");
+  // mode and crew are AutoPilot's knobs; another skill's run names its kind instead
+  const chips = (flowName(state)
+    ? [["kind", flowName(state)], ["size", state.size]]
+    : [["mode", MODE_LABELS[state.mode] ?? state.mode],
+       ["size", state.size], ["crew", state.crew]]
+  ).filter(([, v]) => v).map(([k, v]) => `<span class="chip">${k} <b>${esc(v)}</b></span>`).join("");
 
+  // tests check this markup: `<div class="value">…</div>`, the stage position line,
+  // `<td class="num">time</td>`, `<div class="t">time</div>`, `<span class="clock">`
   const cards = [
-    card("Progress", `${progress(state)}<small>%</small>`, "stages + share of tasks", progress(state)),
-    cov ? card("Task coverage", `${cov.pct}<small>%</small>`, `${cov.done} of ${cov.live} requirements closed`, cov.pct)
-        : card("Task coverage", "—", "manifest not filled in yet"),
-    card("Stage", active ? esc(STAGE_LABELS[active.id] ?? active.id) : (state.finishedAt ? "finished" : "—"),
-         active ? `${doneCount + 1} of ${stages.length} · ${dur(active.startedAt, null, nowMs)}` : `${doneCount} of ${stages.length}`),
-    card("Time", dur(state.startedAt, state.finishedAt, nowMs) || "—",
-         state.finishedAt ? "run closed" : "running"),
+    card("progress", "Progress", `${pct}<small>%</small>`, state.finishedAt ? "run closed" : "road travelled", pct),
+    cov ? card("coverage", "Task coverage", `${cov.pct}<small>%</small>`, `${cov.done} of ${cov.live} requirements closed`, cov.pct)
+        : card("coverage", "Task coverage", "—", "requirements not recorded yet"),
+    state.finishedAt
+      ? card("stage", "Stage", "Finished", `${doneCount} of ${stages.length}`)
+      : card("stage", "Stage", active ? esc(stageLabel(active)) : "—",
+             active ? `${doneCount + 1} of ${stages.length} · ${dur(active.startedAt, null, nowMs, W)}` : `${doneCount} of ${stages.length}`),
+    card("time", "Time", dur(state.startedAt, state.finishedAt, nowMs, W) || "—",
+         waiting ? "paused until you answer"
+                 : (state.finishedAt ? "run closed" : "running")
+                   + (waitedMs >= 1000 ? ` · waits for you left out (${clock(waitedMs)})` : "")),
     tasks.length
-      ? card("Tasks", `${tasks.filter(t => t.status === "done").length}<small> / ${tasks.length}</small>`,
-             running.length ? `${running.length} running` : "nothing in flight")
-      : card("Tasks", "—", "no breakdown"),
-    card("Debt", String(debtN), debtN ? "placeholders · assumptions · owner-deferred" : "empty"),
+      ? card("tasks", "Tasks", `${tasks.filter(t => t.status === "done").length}<small> / ${tasks.length}</small>`,
+             state.finishedAt ? "run closed"
+               : (running.length ? `${running.length} in progress` : "nothing in progress"))
+      : card("tasks", "Tasks", "—", "no breakdown"),
+    card("debt", "Debt", String(debtN), debtN ? "placeholders · assumptions · waiting for you" : "empty"),
   ].join("");
 
   const stageRibbon = stages.map(s => {
-    const t = s.status === "active" ? dur(s.startedAt, null, nowMs)
-            : (s.finishedAt ? dur(s.startedAt, s.finishedAt, nowMs) : "");
+    const t = s.status === "active" ? dur(s.startedAt, null, nowMs, W)
+            : (s.finishedAt ? dur(s.startedAt, s.finishedAt, nowMs, W) : "");
+    const caption = stageCaption(s, t);
+    const word = stageWord(s);
+    const help = stageHelp(s);
+    const when = stageTimes(s, nowMs, W);
+    const parts = aboutParts(s);
+    // the run's own words first; the general sentence about the stage stays under them
+    const general = help ? `<p${parts.length ? ' class="when"' : ""}>${parts.length ? "In general: " : ""}${esc(help)}</p>` : "";
     return `<div class="stage ${esc(s.status)}">
-      <div class="n">${esc(STAGE_LABELS[s.id] ?? s.id)}</div>
-      <div class="t">${s.note ? esc(s.note) : (t || (s.status === "pending" ? "ahead" : esc(s.status)))}</div>
+      <div class="n">${esc(stageLabel(s))}${caption.startsWith(word) ? "" : ` <span class="sw">· ${esc(word)}</span>`}</div>
+      <div class="t">${esc(stageCaption(s, t))}</div>
+      ${s.note && t && s.status !== "skipped" ? `<div class="t">${esc(t)}</div>` : ""}
+      ${help || when || parts.length ? `<details class="more" data-k="stage-${esc(s.id)}">
+        <summary>${parts.length ? "details" : "what is this?"}</summary>
+        ${aboutHtml(parts)}${general}${when ? `<p class="when">${esc(when)}</p>` : ""}</details>` : ""}
     </div>`;
   }).join("");
 
-  let taskBlock = `<p class="empty">No tasks: either the plan is not sliced yet, or the size does not call for it.</p>`;
+  let taskBlock = `<p class="empty">${esc(noTasksLine(state))}</p>`;
   if (tasks.length) {
     const waves = [...new Set(tasks.map(t => t.wave ?? 1))].sort((a, b) => a - b);
     const rows = waves.map(w => {
       const inWave = tasks.filter(t => (t.wave ?? 1) === w);
-      const head = `<tr class="wave-row"><td colspan="5">Wave ${w}${inWave.length > 1 ? ` — ${inWave.length} in parallel` : ""}</td></tr>`;
+      const head = `<tr class="wave-row"><td colspan="5">Wave ${esc(w)}${inWave.length > 1 ? ` — ${inWave.length} ${plural(inWave.length, "task", "tasks")} in parallel` : ""}</td></tr>`;
       return head + inWave.map(t => `<tr>
         <td class="num"><code>${esc(t.id)}</code></td>
-        <td>${esc(t.title)}${t.zone?.length ? `<br><code>${esc(t.zone.join(" · "))}</code>` : ""}</td>
-        <td><span class="pill ${esc(t.status)}">${esc(TASK_LABELS[t.status] ?? t.status)}</span></td>
-        <td class="num">${t.status === "pending" ? "" : dur(t.startedAt, t.finishedAt, nowMs)}</td>
-        <td class="num">${t.tests ? `${num(t.tests.passed)}✓${num(t.tests.failed) ? ` ${num(t.tests.failed)}✗` : ""}` : ""}
-          ${(t.repairs || t.handoffs) ? `<br><span class="foot">${t.repairs ? `repairs ${t.repairs}` : ""}${t.repairs && t.handoffs ? " · " : ""}${t.handoffs ? `handoffs ${t.handoffs}` : ""}</span>` : ""}</td>
+        <td>${esc(t.title)}${t.zone?.length ? `<br><code>${esc([].concat(t.zone).join(" · "))}</code>` : ""}${taskMore(t)}</td>
+        <td><span class="pill ${esc(t.status)}">${esc(taskWord(t))}</span></td>
+        <td class="num">${t.status === "pending" ? "" : dur(t.startedAt, t.finishedAt, nowMs, W)}</td>
+        <td class="facts">${taskFacts(t).map(esc).join("<br>")}</td>
       </tr>`).join("");
     }).join("");
-    taskBlock = `<div class="scroll"><table>
-      <tr><th>#</th><th>Task · zone</th><th>Status</th><th>Time</th><th>Tests</th></tr>${rows}</table></div>`;
+    taskBlock = `<div class="scroll"><table class="tasks">
+      <tr class="head"><th>#</th><th>Task · zone</th><th>Status</th><th>Time</th><th>Details</th></tr>${rows}</table></div>`;
   }
 
   const blind = state.blind
     ? `<ul class="plain">${(state.blind.findings ?? []).map(f =>
         `<li${f.drift ? ' class="drift"' : ""}>${esc(f.text ?? f)}</li>`).join("")
-        || `<li>No discrepancies: the blind check matched the manifest.</li>`}</ul>`
-    : `<p class="empty">Blind acceptance has not run yet. It reads the owner's brief and is not shown the design.</p>`;
+        || `<li>No discrepancies: the work matches your words.</li>`}</ul>`
+    : `<p class="empty">Not run yet. At the end another agent reads only your brief and checks that everything is done.</p>`;
+
+  const concerns = Array.isArray(state.concerns) && state.concerns.length
+    ? `<section><h2>What worries the agent</h2><ul class="plain">${state.concerns.map(c =>
+        `<li>${esc(c && typeof c === "object" ? (c.text ?? JSON.stringify(c)) : c)}</li>`).join("")}</ul></section>`
+    : "";
+
+  const jrows = journalRows(state);
+  const jrow = r => `<li${r.note ? ' class="mine"' : ""}><span class="at">${esc(timeOfDay(r.t, Date.now()))}</span>${esc(r.text)}</li>`;
+  const journal = jrows.length
+    ? `<ul class="journal">${jrows.slice(0, JOURNAL_SHOWN).map(jrow).join("")}</ul>
+       ${jrows.length > JOURNAL_SHOWN ? `<details class="more" data-k="journal-more">
+         <summary>Show ${jrows.length - JOURNAL_SHOWN} more</summary>
+         <ul class="journal">${jrows.slice(JOURNAL_SHOWN).map(jrow).join("")}</ul></details>` : ""}`
+    : `<p class="empty">No entries yet.</p>`;
+
+  const said = nowSummary(state, nowMs);
+  const agentNote = !state.finishedAt && active && active.note
+    ? `<p class="agentnote">Latest agent note: ${esc(active.note)}</p>` : "";
+  const nowBlock = said.length
+    ? `<section class="now"><h2>What is happening now</h2><p>${said.map(esc).join("<br>")}</p>${agentNote}</section>` : "";
 
   const debtList = debtN
     ? `<ul class="plain">${[
         ...(debt.placeholders ?? []).map(x => `placeholder — ${esc(x)}`),
         ...(debt.assumptions ?? []).map(x => `assumed for you — ${esc(x)}`),
-        ...(debt.ownerDeferred ?? []).map(x => `owner-deferred — ${esc(x)}`),
+        ...(debt.ownerDeferred ?? []).map(x => `waiting for you — ${esc(x)}`),
       ].map(x => `<li>${x}</li>`).join("")}</ul>`
     : `<p class="empty">No debt.</p>`;
 
-  return `
-    <header><h1>${esc(state.title ?? state.slug ?? "run")}</h1>
+  // own-key lookup: `kind` comes from a file anything can write, and "constructor" is a key too
+  const waitWhat = waiting && Object.prototype.hasOwnProperty.call(WAIT_LABELS, waiting.kind)
+    ? WAIT_LABELS[waiting.kind] : WAIT_LABELS.other;
+  const waitStart = waiting ? ms(waiting.since) : null;
+  const waitBox = waiting ? `<div class="waitbox" role="status">
+      <div class="head"><span>● Waiting for you${waitStart === null ? "" : ` · ${esc(humanSpan(nowMs - waitStart))} so far`}</span>
+        <span class="clock">${dur(waiting.since, null, nowMs) || "—"}</span></div>
+      <div class="what">${esc(waitWhat)}</div>
+      ${waiting.note ? `<div class="note">${esc(waiting.note)}</div>` : ""}
+      <div class="hint">Answer in the chat and the run goes on by itself. The run clock stands still while it waits.</div>
+    </div>` : "";
+
+  return `${BACK_LINK}
+    <header><div class="headrow"><h1>${esc(state.title ?? state.slug ?? "run")}</h1>
+      <span class="pill ${runKey}">${RUN_STATE_LABELS[runKey]}</span>
+      ${badge ? `<span class="pill stale" title="updated ${esc(ago(state.updatedAt, Date.now()))}">${esc(badge)}</span>` : ""}
       ${state.runId ? `<span class="runid">${esc(state.runId)}</span>` : ""}
-      <div class="chips">${chips}</div></header>
+      <div class="chips">${chips}</div></div>
+      ${waitBox}</header>
     <p class="sub">
       <code>${esc(state.slug ?? "")}</code> ·
-      updated <span class="${silentMin > 5 && !state.finishedAt ? "stale" : ""}">${ago(state.updatedAt, Date.now())}</span>
+      updated <span class="${silentMin > 5 && !state.finishedAt && !waiting ? "stale" : ""}">${ago(state.updatedAt, Date.now())}</span>
       ${state.finishedAt ? " · run finished" : ""}
       ${state.tests ? ` · tests ${num(state.tests.passed)}✓${num(state.tests.failed) ? ` ${num(state.tests.failed)}✗` : ""}` : ""}
     </p>
+    ${nowBlock}
     <div class="cards">${cards}</div>
-    <section><h2>Stages</h2><div class="stages">${stageRibbon}</div></section>
-    <section><h2>Progress of work</h2>${taskBlock}</section>
-    <section><h2>Blind acceptance — checked against the brief</h2>${blind}</section>
-    <section><h2>Debt — what separates "works" from "works for you"</h2>${debtList}</section>
+    <section><h2>Stages</h2>
+      <p class="lead">The whole road of the run, start to end. "What is this?" under a stage explains what happens there.</p>
+      <div class="stages">${stageRibbon}</div></section>
+    <section><h2>Tasks</h2>
+      ${tasks.some(t => aboutParts(t).length) ? `<p class="lead">"Details" under a task says what the task is, what was done and how it was checked.</p>` : ""}
+      ${taskBlock}</section>
+    <section><h2>Journal — what happened</h2>
+      <p class="lead">Newest entries first. Bold lines are written by ${actor(state).toLowerCase()} in its own words.</p>
+      ${journal}</section>
+    <section><h2>Blind acceptance — does the work match your words</h2>${blind}</section>
+    <section><h2>Debt — what is not quite ready yet</h2>${debtList}</section>
+    ${concerns}
     <footer>
-      updates itself every 10 s ·
-      <button onclick="POLL=!POLL;this.textContent=POLL?'pause':'resume'">pause</button>
+      ${state.finishedAt ? "run finished, the page no longer updates" : `updates itself every 10 s ·
+      <button onclick="POLL=!POLL;this.textContent=POLL?'pause':'resume'">${POLL ? "pause" : "resume"}</button>`}
     </footer>`;
 }
 
@@ -263,6 +408,49 @@ function render(state) {
 // here so it can be executed by a test instead of eyeballed. Scripts/tests slices this
 // block out by these markers and runs it under node. Keep it pure or the tooth rots.
 const POLL_FAIL_LIMIT = 3;
+const STALE_BADGE_MS = 2 * 3600 * 1000;    // the same 2 h as `run_state.py check`
+
+const STAGE_WEIGHT = {
+  context:1, interview:1, design:2, clarify:1, contract:1,
+  taskmap:1, implement:6, review:2, ship:1,
+};
+
+// Progress is the road travelled, weighted by how long stages actually take, with the
+// implement stage moving on its share of finished tasks. It is NOT brief coverage —
+// one measures effort spent, the other value delivered, and they diverge on purpose.
+// A finished run has travelled the whole road: 100 %, whatever stage a pre-fix `finish`
+// left pending.
+function progress(state) {
+  if (state && state.finishedAt) return 100;
+  const tasks = (state && state.tasks) || [];
+  const share = tasks.length ? tasks.filter(t => t.status === "done").length / tasks.length : 0;
+  let got = 0, total = 0;
+  for (const stage of (state && state.stages) || []) {
+    const w = stageWeight(stage);
+    total += w;
+    if (stage.status === "done" || stage.status === "skipped") got += w;
+    else if (stage.status === "active") got += w * (stage.id === "implement" ? share : 0.5);
+  }
+  return total ? Math.round((got / total) * 100) : 0;
+}
+
+// The line under a stage's name in the ribbon. A skipped stage says so, never "ahead":
+// the run moved past it. The caller escapes the result.
+function stageCaption(stage, timeText) {
+  if (stage.status === "skipped") return stage.note ? `skipped · ${stage.note}` : "skipped";
+  if (stage.note) return stage.note;
+  if (timeText) return timeText;
+  return stage.status === "pending" ? "ahead" : String(stage.status ?? "");
+}
+
+// An open run nobody has written to for more than 2 h is badged, so "working" and
+// "abandoned" do not look alike. Whole hours; null for a finished or a fresh run.
+function staleBadge(state, nowMs) {
+  if (!state || state.finishedAt) return null;
+  const t = Date.parse(state.updatedAt || "");
+  if (Number.isNaN(t) || nowMs - t <= STALE_BADGE_MS) return null;
+  return `not updated for ${Math.floor((nowMs - t) / 3600000)} h`;
+}
 
 // The page is opened for ONE run and polls only that run's state file. Showing another
 // run's data under this run's URL is the exact failure this rework exists to kill.
@@ -284,9 +472,352 @@ function shouldRedirect(registry, hasLegacyState) {
   if (runs > 0) return true;
   return !hasLegacyState;                     // nothing anywhere: the list page explains it
 }
+
+// The owner's time is not the run's time. Every closed wait in `waits`, plus the open
+// `waiting` up to now (or up to the finish, for a run closed mid-wait), becomes a
+// [from, to] span in ms that no working clock on this page counts.
+function waitSpans(state, nowMs) {
+  if (!state) return [];
+  const at = iso => {
+    if (typeof iso !== "string") return null;
+    const t = Date.parse(iso);
+    return Number.isNaN(t) ? null : t;
+  };
+  const spans = [];
+  for (const w of Array.isArray(state.waits) ? state.waits : []) {
+    const a = at(w && w.since), b = at(w && w.until);
+    if (a !== null && b !== null && b > a) spans.push([a, b]);
+  }
+  const open = state.waiting;
+  if (open && typeof open === "object") {
+    const a = at(open.since), fin = at(state.finishedAt);
+    const b = fin === null ? nowMs : Math.min(nowMs, fin);
+    if (a !== null && b > a) spans.push([a, b]);
+  }
+  return spans;
+}
+
+// Milliseconds of [fromMs, toMs] outside every wait span. Spans are clipped to the window
+// and merged first, so two overlapping records of one wait are not subtracted twice.
+function workedMs(fromMs, toMs, spans) {
+  if (fromMs == null || toMs == null || !(toMs > fromMs)) return 0;
+  const cut = (Array.isArray(spans) ? spans : [])
+    .map(([a, b]) => [Math.max(a, fromMs), Math.min(b, toMs)])
+    .filter(([a, b]) => b > a)
+    .sort((x, y) => x[0] - y[0]);
+  let waited = 0, edge = fromMs;
+  for (const [a, b] of cut) {
+    const lo = Math.max(a, edge);
+    if (b > lo) { waited += b - lo; edge = b; }
+  }
+  return toMs - fromMs - waited;
+}
+
+// A finished run waits for nobody, whatever a stray `waiting` field says; neither does a
+// hand-written {} (the writer clears it on the next event without recording a wait).
+function isWaiting(state) {
+  const w = state && state.waiting;
+  return !!(w && typeof w === "object" && Object.keys(w).length && !state.finishedAt);
+}
+
+// The tab is what the owner sees while the dashboard sits in the background, often beside
+// other runs' tabs: the run's own name goes first, since a narrow tab shows only the start.
+// A waiting run keeps its dot in front so it still calls the owner; a finished one is ticked.
+function tabTitle(state, base) {
+  const name = state && [state.title, state.slug].find(v => typeof v === "string" && v.trim());
+  if (!name) return base;
+  if (isWaiting(state)) return `● ${name.trim()} — waiting for you`;
+  if (state.finishedAt) return `✓ ${name.trim()}`;
+  return `${name.trim()} · ${progress(state)}%`;
+}
+
+// ── Plain words ──────────────────────────────────────────────────────────────
+// Everything the page says in sentences is built here from the state alone, so a test can
+// read the exact words. A fact the state does not carry is left out, never guessed. Every
+// result is plain text: the caller escapes it.
+
+const STAGE_LABELS = {
+  context:"Context", interview:"Interview", design:"Design", clarify:"Clarify",
+  contract:"Contract", taskmap:"Task map", implement:"Implement",
+  review:"Review", ship:"Ship",
+};
+
+// What each stage is for, in general: one sentence, under the "what is this?" of its card.
+const STAGE_HELP = {
+  context:"The autopilot reads the code and notes to learn what it works with.",
+  interview:"The autopilot asks you what exactly needs to be done.",
+  design:"The autopilot writes the plan: what to do and how.",
+  clarify:"Another agent retells the plan in its own words to find the unclear places.",
+  contract:"Your requirements are written down so that each one can be checked.",
+  taskmap:"The plan is split into separate tasks and the order to do them in.",
+  implement:"The autopilot writes the code and checks it, task by task.",
+  review:"Another agent checks the finished work and looks for mistakes.",
+  ship:"A last check, a report to you and closing the run.",
+};
+// A stage of a non-AutoPilot flow carries its own label, help and weight (run_state.py
+// flows.json); a bare stage, every AutoPilot run and every older run, takes the tables above.
+const ownText = (s, k) => s && typeof s[k] === "string" && s[k].trim() ? s[k].trim() : "";
+function stageLabel(s) {
+  const id = String((s && s.id) ?? "");
+  return ownText(s, "label") || (own(STAGE_LABELS, id) ? STAGE_LABELS[id] : id);
+}
+function stageHelp(s) {
+  const id = String((s && s.id) ?? "");
+  return ownText(s, "help") || (own(STAGE_HELP, id) ? STAGE_HELP[id] : "");
+}
+function stageWeight(s) {
+  if (s && typeof s.weight === "number" && Number.isFinite(s.weight) && s.weight > 0) return s.weight;
+  const id = String((s && s.id) ?? "");
+  return own(STAGE_WEIGHT, id) ? STAGE_WEIGHT[id] : 1;
+}
+// Who does the work, in the plain sentences: AutoPilot's runs say so, the other flows' do not.
+const actor = state => !state || !state.flow || state.flow === "autopilot" ? "The autopilot" : "The agent";
+// The kind of a non-AutoPilot run, in a word (index.html's FLOW_TAGS); "" for AutoPilot's.
+const FLOW_NAMES = { improve:"Improvement", diagnose:"Fix", feature:"New design", review:"Review" };
+const flowName = state => state && typeof state.flow === "string" && own(FLOW_NAMES, state.flow) ? FLOW_NAMES[state.flow] : "";
+const STAGE_WORDS = { done:"done", active:"running now", skipped:"skipped", pending:"ahead", failed:"failed" };
+const TASK_WORDS = {
+  pending:"not started yet", "in-progress":"being worked on", review:"being checked",
+  repair:"being repaired", done:"done", failed:"failed",
+};
+// What a wait asks for, as the end of "Waiting for you: ...".
+const WAIT_SHORT = {
+  briefing:"answers to questions", plan:"plan approval", action:"your action or permission",
+  stop:"your decision, because the run stopped", other:"your answer",
+};
+// The "?" of each top card: what its number means, in one or two sentences.
+const CARD_HELP = {
+  progress:"How much of the road is travelled, in percent. Long stages weigh more, and implementation grows with every finished task.",
+  coverage:"How many of your requirements are already met. Requirements you dropped or deferred do not count.",
+  stage:"The stage the agent is on and its number among all stages. Next to it is the time of this stage.",
+  time:"How long the agent has worked. The time it waited for your answer is not included.",
+  tasks:"How many tasks of the plan are done. 'In progress' means tasks being worked on, checked or repaired.",
+  debt:"What is left unfinished: placeholders, decisions the agent made for you and what waits for you. Zero is good.",
+};
+const BACK_LINK = `<nav class="back"><a href="index.html">← All runs</a></nav>`;
+
+const own = (map, key) => Object.prototype.hasOwnProperty.call(map, key);
+
+// Counters come out of a JSON file anything can write, so they are numbers by coercion,
+// not by trust — an unescaped string here would be raw markup in the page.
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+
+// English counting: 1 task, 0 or 2 tasks.
+function plural(n, one, many) {
+  return Math.abs(n) === 1 ? one : many;
+}
+
+// A span in words, for sentences: "45 min", "2 h 15 min". The cards keep the h:mm:ss clock.
+function humanSpan(span) {
+  const s = Math.max(0, Math.round(span / 1000));
+  if (s < 60) return "less than a minute";
+  const m = Math.floor(s / 60), h = Math.floor(m / 60), rest = m % 60;
+  if (!h) return `${m} min`;
+  if (h >= 48) { const d = Math.floor(h / 24), hh = h % 24; return hh ? `${d} d ${hh} h` : `${d} d`; }
+  return rest ? `${h} h ${rest} min` : `${h} h`;
+}
+
+const two = n => String(n).padStart(2, "0");
+// "29.10 at 13:20", local time.
+function dayAndTime(t) {
+  const d = new Date(t);
+  return `${two(d.getDate())}.${two(d.getMonth() + 1)} at ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+// "at 13:20" today, "28.10 at 23:00" on another day.
+function timeOfDay(t, nowMs) {
+  const d = new Date(t);
+  return d.toDateString() === new Date(nowMs).toDateString()
+    ? `at ${two(d.getHours())}:${two(d.getMinutes())}` : dayAndTime(t);
+}
+
+function stageWord(stage) {
+  const st = stage && stage.status;
+  return own(STAGE_WORDS, st) ? STAGE_WORDS[st] : String(st ?? "");
+}
+
+function taskWord(task) {
+  const st = task && task.status;
+  return own(TASK_WORDS, st) ? TASK_WORDS[st] : String(st ?? "");
+}
+
+// When a stage started and ended, and how long it worked (the owner's waits left out).
+// A skipped or pending stage never ran, so it has no times.
+function stageTimes(stage, nowMs, spans) {
+  if (!stage || stage.status === "skipped" || stage.status === "pending") return "";
+  const a = Date.parse(stage.startedAt || "");
+  if (Number.isNaN(a)) return "";
+  const out = [`Started ${timeOfDay(a, nowMs)}.`];
+  const b = Date.parse(stage.finishedAt || "");
+  if (!Number.isNaN(b)) {
+    out.push(`Finished ${timeOfDay(b, nowMs)}.`, `Took ${humanSpan(workedMs(a, b, spans))}.`);
+  } else if (stage.status === "active") {
+    out.push(`Running for ${humanSpan(workedMs(a, nowMs, spans))}.`);
+  }
+  return out.join(" ");
+}
+
+// A task's tests, commit, and the repairs, retries and handoffs that actually happened.
+function taskFacts(t) {
+  if (!t || typeof t !== "object") return [];
+  const out = [];
+  if (t.tests && typeof t.tests === "object") {
+    const p = num(t.tests.passed), f = num(t.tests.failed);
+    out.push(f ? `tests: ${p} passed, ${f} failed` : `tests: ${p} passed`);
+  }
+  if (t.commit) out.push(`commit ${String(t.commit)}`);
+  const times = n => `${n} ${plural(n, "time", "times")}`;
+  for (const [key, words] of [["repairs", "repaired"], ["retries", "retried"],
+                              ["handoffs", "handed to another agent"]]) {
+    const n = num(t[key]);
+    if (n > 0) out.push(`${words} ${times(n)}`);
+  }
+  return out;
+}
+
+// The one line a run with no tasks shows instead of an empty table.
+function noTasksLine(state) {
+  const stages = (state && Array.isArray(state.stages)) ? state.stages : [];
+  const impl = stages.find(s => s && s.id === "implement");
+  const before = !(state && state.finishedAt) && (!impl || impl.status === "pending");
+  return before ? "The plan is not split into tasks yet." : "The plan was not split into tasks.";
+}
+
+// The run's tests: the run-level record if it counted any, else the sum over its tasks.
+// A record of zero tests is no evidence: it never reads as "the tests passed".
+function testTotals(state) {
+  const run = state.tests && typeof state.tests === "object"
+    ? { passed: num(state.tests.passed), failed: num(state.tests.failed) } : null;
+  if (run && run.passed + run.failed > 0) return run;
+  const sum = (Array.isArray(state.tasks) ? state.tasks : [])
+    .filter(t => t && t.tests && typeof t.tests === "object")
+    .reduce((a, t) => ({ passed: a.passed + num(t.tests.passed),
+                         failed: a.failed + num(t.tests.failed) }), { passed: 0, failed: 0 });
+  return sum.passed + sum.failed > 0 ? sum : null;
+}
+
+// "What is happening now": short plain sentences, one idea each.
+function nowSummary(state, nowMs) {
+  if (!state || typeof state !== "object") return [];
+  const stages = Array.isArray(state.stages) ? state.stages.filter(s => s && typeof s === "object") : [];
+  const tasks = Array.isArray(state.tasks) ? state.tasks.filter(t => t && typeof t === "object") : [];
+  const label = stageLabel;
+  const nTasks = n => `${n} ${plural(n, "task", "tasks")}`;
+  const done = tasks.filter(t => t.status === "done").length;
+  const failed = tasks.filter(t => t.status === "failed").length;
+  const out = [];
+
+  const fin = Date.parse(state.finishedAt || "");
+  if (!Number.isNaN(fin)) {
+    out.push(state.closedAs === "stale"
+      ? `Run closed automatically ${dayAndTime(fin)} because it was silent for too long.`
+      : `Run finished ${dayAndTime(fin)}.`);
+    const parts = [];
+    if (tasks.length) parts.push(done === tasks.length ? `${nTasks(done)} done` : `${done} of ${nTasks(tasks.length)} done`);
+    const tests = testTotals(state);
+    if (tests) parts.push(tests.failed
+      ? `${tests.failed} ${plural(tests.failed, "test", "tests")} failed`
+      : "tests passed");
+    if (parts.length) { const s = parts.join(", "); out.push(s[0].toUpperCase() + s.slice(1) + "."); }
+    // finish-stale stamps the cleanup, not the end of the work: no working time to tell
+    const start = Date.parse(state.startedAt || "");
+    if (state.closedAs !== "stale" && !Number.isNaN(start) && fin > start) {
+      const worked = workedMs(start, fin, waitSpans(state, fin));
+      out.push(`The work took ${humanSpan(worked)}.`);
+      if (fin - start - worked >= 60 * 1000) out.push(`The run also waited ${humanSpan(fin - start - worked)} for you.`);
+    }
+    return out;
+  }
+
+  const active = stages.find(s => s.status === "active");
+  if (active) out.push(`${actor(state)} is on the “${label(active)}” stage now.`);
+  else if (stages.every(s => s.status === "pending")) out.push("The run has just started.");
+  else out.push(`${actor(state)} is between stages.`);
+  for (const s of stages.filter(s => s.status === "failed")) out.push(`The “${label(s)}” stage failed.`);
+  if (tasks.length) {
+    out.push(`${done} of ${nTasks(tasks.length)} done.`);
+    if (failed) out.push(`Failed: ${nTasks(failed)}.`);
+  }
+  if (isWaiting(state)) {
+    out.push(`Waiting for you: ${own(WAIT_SHORT, state.waiting.kind) ? WAIT_SHORT[state.waiting.kind] : WAIT_SHORT.other}.`);
+  } else {
+    const badge = staleBadge(state, nowMs);
+    if (badge) out.push(`Run ${badge}. It may have been abandoned.`);
+  }
+  return out;
+}
+
+// A stage's or a task's own words, written by the agent with --what/--did/--checked:
+// [label, text] pairs in a fixed order, empty or non-text parts left out.
+const ABOUT_LABELS = [["what", "What it is"], ["did", "What was done"], ["checked", "How it was checked"]];
+function aboutParts(item) {
+  const about = item && typeof item === "object" && item.about && typeof item.about === "object" ? item.about : {};
+  return ABOUT_LABELS
+    .filter(([k]) => own(about, k) && typeof about[k] === "string" && about[k].trim())
+    .map(([k, label]) => [label, about[k].trim()]);
+}
+
+const JOURNAL_STAGE = {
+  active: s => `The “${s}” stage started.`, done: s => `The “${s}” stage is done.`,
+  failed: s => `The “${s}” stage failed.`, skipped: s => `The “${s}” stage was skipped.`,
+};
+const JOURNAL_TASK = {
+  "in-progress": t => `Task ${t} started.`, review: t => `Task ${t} is being checked.`,
+  repair: t => `Task ${t} is being repaired.`, done: t => `Task ${t} is done.`,
+  failed: t => `Task ${t} failed.`, pending: t => `Task ${t} is waiting again.`,
+};
+
+// One journal entry in plain words; "" for an entry the page cannot word. A task is named
+// by its current title, so a title fixed later reads right in old entries too.
+function journalLine(entry, state) {
+  if (!entry || typeof entry !== "object") return "";
+  const id = String(entry.id ?? ""), st = entry.status;
+  switch (entry.kind) {
+    case "stage": {
+      const stages = state && Array.isArray(state.stages) ? state.stages : [];
+      const label = stageLabel(stages.find(s => s && String(s.id) === id) || {id});
+      return own(JOURNAL_STAGE, st) ? JOURNAL_STAGE[st](label) : "";
+    }
+    case "task": {
+      const tasks = state && Array.isArray(state.tasks) ? state.tasks : [];
+      const task = tasks.find(t => t && String(t.id) === id);
+      const title = task && task.title != null ? String(task.title) : "";
+      return own(JOURNAL_TASK, st) ? JOURNAL_TASK[st](title && title !== id ? `${id} “${title}”` : id) : "";
+    }
+    case "ask":
+      return `${actor(state)} is waiting for you: ${own(WAIT_SHORT, st) ? WAIT_SHORT[st] : WAIT_SHORT.other}.`;
+    case "answered": return "Answer received, the work goes on.";
+    case "finish":
+      return st === "stale" ? "Run closed automatically because it was silent for too long." : "Run finished.";
+    case "note": {
+      const text = typeof entry.text === "string" ? entry.text.trim() : "";
+      if (!text) return "";
+      if (!entry.ref) return text;
+      // a note about a stage names it the way the ribbon does
+      const ref = String(entry.ref);
+      const stage = (state && Array.isArray(state.stages) ? state.stages : []).find(s => s && String(s.id) === ref);
+      return `${stage ? stageLabel(stage) : ref}: ${text}`;
+    }
+    default: return "";
+  }
+}
+
+// The journal for the page, newest first: {t, text, note}. `note` marks the agent's own
+// words, which the page draws stronger than the entries the writer records by itself.
+function journalRows(state) {
+  const list = state && Array.isArray(state.journal) ? state.journal : [];
+  const rows = [];
+  list.forEach((e, i) => {
+    const t = Date.parse((e && e.at) || "");
+    const text = journalLine(e, state);
+    if (!Number.isNaN(t) && text) rows.push({ t, i, text, note: e.kind === "note" });
+  });
+  // entries in one second keep their written order, newest first
+  return rows.sort((a, b) => (b.t - a.t) || (b.i - a.i));
+}
 // ── DECISIONS-END ───────────────────────────────────────────────────────────
 
 const RUN_ID = new URLSearchParams(location.search).get("run");
+const BASE_TITLE = document.title;
 let POLL = true;
 let STATE_URL = null;    // set by boot(): per-run path, or the legacy singleton
 let FAILS = 0;           // consecutive poll failures; POLL_FAIL_LIMIT in a row blocks
@@ -297,13 +828,20 @@ const mount = () => document.getElementById("root");
 
 function fatal(title, detail, hint) {
   FATAL = true;
-  mount().innerHTML = `<div class="fatal"><h1>${title}</h1><p>${detail}</p>
+  document.title = BASE_TITLE;             // a blocked page calls nobody
+  mount().innerHTML = `${BACK_LINK}<div class="fatal"><h1>${title}</h1><p>${detail}</p>
     ${hint ? `<p class="hint">${hint}</p>` : ""}</div>`;
 }
 
 function paint() {
   if (FATAL) return;                       // the blocking error owns the page from here
-  if (window.STATE) mount().innerHTML = render(window.STATE);
+  if (!window.STATE) return;
+  // the page repaints every second: a "?" or "what is this?" the reader opened stays open
+  const root = mount();
+  const open = new Set([...root.querySelectorAll("details[open]")].map(d => d.dataset.k));
+  root.innerHTML = render(window.STATE);
+  for (const d of root.querySelectorAll("details")) if (open.has(d.dataset.k)) d.open = true;
+  document.title = tabTitle(window.STATE, BASE_TITLE);
 }
 
 // A state that loads but belongs to somebody else is worse than no state at all.
@@ -315,7 +853,7 @@ function accept() {
     fatal("Wrong run",
           `the page was opened for <span class="runid">${esc(RUN_ID)}</span>, ` +
           `but the state in the file belongs to <span class="runid">${esc(st.runId ?? "—")}</span>.`,
-          "Not showing the data. Open index.html and pick the run again.");
+          "Not showing the data. Go back to the run list and pick the run again.");
     return;
   }
   FAILS = 0;

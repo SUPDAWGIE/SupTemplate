@@ -233,6 +233,26 @@ class Store:
                 out.append(t)
         return out
 
+    @staticmethod
+    def rare_terms(conn: sqlite3.Connection, terms: List[str], max_pages: int) -> List[str]:
+        """Which of these terms appear on at most `max_pages` distinct pages (0 included).
+
+        Bounded probe like `unseen_terms`: it stops after `max_pages + 1` distinct pages, so a common
+        word costs no more than a rare one.
+        """
+        out: List[str] = []
+        for t in terms:
+            try:
+                n = conn.execute(
+                    "SELECT COUNT(*) FROM (SELECT DISTINCT c.doc_id FROM fts_chunks f "
+                    "JOIN chunks c ON c.rowid = f.rowid WHERE fts_chunks MATCH ? LIMIT ?)",
+                    ('"' + t.replace('"', '""') + '"', max_pages + 1)).fetchone()[0]
+            except sqlite3.OperationalError:
+                continue
+            if n <= max_pages:
+                out.append(t)
+        return out
+
     def bm25_query(self, conn, query, n):
         return self._fts(conn, "fts_chunks", _fts_or_query(query), n)
 

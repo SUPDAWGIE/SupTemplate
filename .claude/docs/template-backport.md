@@ -43,7 +43,7 @@ framework, file layout, naming convention, or build tool), it stays in the proje
 | A file-history / checkpoint hook | Yes | Generic; parameterize the tracked extensions (`TRACKED_EXTS`) |
 | A bash-command validator (protected-branch / secret warnings) | Yes | Keep the protected-branch + secret checks; strip any language-specific validation (e.g. a source-file encoding check) |
 | A language- or framework-specific validator hook | No | Domain-specific; lives in the project only |
-| `.claude/agents/` | Only generic | `software-architect`, `build-debugger`, `test-automation`, `llm-ai-specialist` back-port. Domain specialists stay in the project |
+| `.claude/agents/` | Only generic | `software-architect`, `build-debugger`, `test-automation`, `llm-ai-specialist` back-port. The clean-context design readers port too. Domain specialists stay in the project |
 | `.claude/rules/` | Only generic | Generic rules (`commits.md`, `build.md`, `docs.md`, `tests.md`) back-port; language/framework rules stay |
 | `.claude/skills/` | Only generic subset | Generic workflow skills (`sup-design-feature`, `sup-design-review`, `sup-code-review`, `sup-commit`, `sup-pr`, `sup-review-pr`, `sup-incident`, `sup-release-notes`, `sup-tech-debt`, `sup-hook-check`, `sup-build`, `sup-test`, plus the question-engine skills `sup-spec` / `sup-improve` / `sup-diagnose` and the delivery drivers `sup-autopilot` / `sup-handoff`) back-port. Domain scaffolds stay |
 | `.claude/docs/*.md` (this spine) | Yes | Generic Claude Code workflow guidance; strip project references |
@@ -69,7 +69,10 @@ framework, file layout, naming convention, or build tool), it stays in the proje
    sections.
 6. Run `scripts/sync-agent-skills.sh` if a skill or agent changed, then `scripts/find-placeholders.sh`
    on a fresh-init scratch copy (the template itself is expected to carry its placeholders).
-7. Commit in the template by exact pathspec (`git commit -F - -- <file>...`), never `git add -A`.
+7. **Check what becomes public.** Find out whether the template's remote is public (an unauthenticated
+   request to its hosting API answers 200). If it is, grep the outgoing diff for private project names,
+   personal paths, e-mail addresses and internal links before you push.
+8. Commit in the template by exact pathspec (`git commit -F - -- <file>...`), never `git add -A`.
 
 ## How to Forward-Port (template update into a live project)
 

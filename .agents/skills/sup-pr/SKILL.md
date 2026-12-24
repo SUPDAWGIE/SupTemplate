@@ -101,8 +101,9 @@ If `gh` isn't installed, print the title+body and direct the user to open the PR
 
 ## Rules
 
-- **No force-push.** If the branch has been pushed and needs changes, amend locally and use `git push --force-with-lease` only if the user confirms
-- **No secrets.** Scan the diff for credentials before drafting
+- **No force-push.** If the branch has been pushed and needs changes, add a new commit. The settings deny every force-push, `--force-with-lease` included; when history really must be rewritten, give the user the command to run themselves
+- **No secrets.** Scan the diff for credentials before drafting. Check whether the remote is public; if it is, also scan for private names, personal paths and internal links
+- **No AI attribution** in the title or body unless `.claude/rules/commits.md` says this project wants it
 - **Honest test plan.** Don't generate plausible-sounding test items; base them on the actual diff. Tick only checks that actually ran, with their result; build, automated tests, runtime checks and owner-only checks are separate items, and an owner-only check is never ticked on their behalf. Always include `[BUILD_COMMAND]` + `[TEST_COMMAND]` as verification if any code changed
 - **Link the design doc.** If there's a `docs/tasks/<name>/design.md`, link it in "Related"
 - **Match commit style.** The PR title should match the conventional-commit format used in the repo

@@ -7,8 +7,10 @@ allowed-tools: Read, Edit, Write, Grep, Glob, Bash, Agent
 
 When invoked as `/sup-improve <feature + goal>`:
 
-Investigate the existing system, design the improvement and review its material risks. The
-deliverable is a reviewed improvement-design doc with an implementation plan. A plan-only request or
+Investigate the existing system, design the improvement and review its material risks. For a small,
+low-risk change an inline plan is enough (expected behavior, existing constraints, real options,
+verification); use the written design for substantial changes, a requested document or a changed
+contract. A plan-only request or
 semi mode stops for design approval. Full mode or prior implementation authorization persists:
 proceed within that scope once the required decisions are resolved, without asking for the same
 approval again.
@@ -26,6 +28,10 @@ engine in `.claude/docs/` with `/sup-design-feature`: [`ask-style.md`](../../doc
 [`ambiguity-checks.md`](../../docs/ambiguity-checks.md). The one inversion vs greenfield: the relevant
 implementation context (Phase 1) is required, so the interrogation is grounded in existing
 constraints, not a blank slate.
+
+**Dashboard (when the `run-dashboard` extra is installed):** unless the whole answer fits in one reply,
+start a run with `--flow improve` and move its stages as the phases below begin and end
+(`development-workflow.md` §5).
 
 ## Depth dial (optional `--depth easy|medium|hard`, default medium)
 
@@ -136,6 +142,11 @@ paragraphs restating the current state. Sections:
 Review for concrete gaps and architecture risks. When several independent reviewers are selected
 below, launch them together in one message; do not create a panel merely because this phase exists.
 
+A written `design.md` always gets the clean-context paraphrase check: dispatch
+[`design-paraphraser`](../../agents/design-paraphraser.md) with the design path alone and compare its
+return with the brief yourself (`development-workflow.md` §3). Sort every finding as fix, contest,
+escalate or decline by the rules there.
+
 When ambiguity needs an independent pass, dispatch
 [`design-clarifier`](../../agents/design-clarifier.md) in **Mode A** over the written `design.md` (it
 Reads the doc itself; inline nothing). Close-or-defer every ambiguity it returns, zero dangling. At
@@ -162,9 +173,9 @@ For a large / cross-cutting improvement, delegate the whole review to `/sup-desi
 
 Use the file-handoff + ledger discipline in
 [`.claude/docs/subagent-orchestration.md`](../../docs/subagent-orchestration.md): the design doc is
-already the shared brief (pass its PATH, never paste it), each reviewer WRITES its full review to
-`<scratch>/sup-improve-<slug>/<role>-findings.md` and RETURNS only its grade + a 3-line summary + that
-path, and a `progress.md` ledger tracks the reviewers so a crash never re-runs a finished one. Pick
+already the shared brief (pass its PATH, never paste it), each reviewer RETURNS its grade and compact
+findings as text, you save each return to `<scratch>/sup-improve-<slug>/<role>-findings.md`, and a
+`progress.md` ledger tracks the reviewers so a crash never re-runs a finished one. Pick
 each reviewer's model by capability (a stronger one for ambiguous or high-risk review), resolved from
 the current host, not a name pinned in this skill.
 
@@ -175,8 +186,8 @@ Each prompt MUST be self-contained (the agent has none of this conversation):
   alternative, architecture (SRP, coupling, extensibility), perf cost, testability.
 - "This is a REVIEW task — do NOT write code. **Grade the design (A+..C)**, list the gaps and concrete
   improvements that would raise the grade, flag scope creep, and call each open decision. Label each
-  claim measured, inherited or inferred. Signal over length. Write the full review to the report path
-  you were given and return only your grade + a 3-line summary + that path."
+  claim measured, inherited or inferred. Signal over length. Return your grade and the findings as
+  text."
 
 ## Phase 5: Resolve material findings, then honor the approval boundary
 

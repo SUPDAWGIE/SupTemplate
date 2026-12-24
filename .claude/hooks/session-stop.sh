@@ -136,9 +136,15 @@ fi
 bash .claude/hooks/trim-active-state.sh 2>/dev/null
 
 # --- Record git activity ---
-RECENT_COMMITS=$(git log --oneline --since="8 hours ago" 2>/dev/null)
-MODIFIED_FILES=$(git diff --name-only 2>/dev/null)
-STAGED_FILES=$(git diff --staged --name-only 2>/dev/null)
+# Read-only git that never takes .git/index.lock: this hook is killed at its timeout, and a git
+# killed while it holds the lock leaves a stale 0-byte index.lock that blocks every commit.
+# `git diff` refreshes the index through that lock even under GIT_OPTIONAL_LOCKS, and with
+# diff.autoRefreshIndex=false it lists stat-only changes, so the worktree list comes from a
+# lock-free `status` (second column) instead.
+git_ro() { git --no-optional-locks -c diff.autoRefreshIndex=false "$@"; }
+RECENT_COMMITS=$(git_ro log --oneline --since="8 hours ago" 2>/dev/null)
+MODIFIED_FILES=$(git_ro status --porcelain --untracked-files=no 2>/dev/null | awk 'substr($0,2,1) != " " { p = substr($0,4); gsub(/^"|"$/, "", p); print p }')
+STAGED_FILES=$(git_ro diff --staged --name-only 2>/dev/null)
 
 if [ -n "$RECENT_COMMITS" ] || [ -n "$MODIFIED_FILES" ] || [ -n "$STAGED_FILES" ]; then
     {

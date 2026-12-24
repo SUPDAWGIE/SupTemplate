@@ -78,13 +78,13 @@ Claude writes the state file; subsequent sessions pick it up automatically.
 /sup-commit
 ```
 
-Claude drafts a conventional-commit message from your staged changes, then commits after you confirm.
+Claude drafts a conventional-commit message for this task's exact files, then commits after you confirm.
 
 ---
 
 ## Week 1 — the common skills
 
-The template ships **17 default skills** (grouped in [`.claude/skills/README.md`](../../.claude/skills/README.md)). The ones you'll reach for first:
+The template ships **19 default skills** (grouped in [`.claude/skills/README.md`](../../.claude/skills/README.md)). The ones you'll reach for first:
 
 | Skill | When |
 |---|---|
@@ -96,13 +96,13 @@ The template ships **17 default skills** (grouped in [`.claude/skills/README.md`
 | `/sup-code-review` | Review changed/staged code before committing |
 | `/sup-test` | Run `[TEST_COMMAND]` and get a clean pass/fail summary |
 | `/sup-build` | Run `[BUILD_COMMAND]`; classify and optionally fix the first error |
-| `/sup-commit` | Conventional commit from staged changes |
+| `/sup-commit` | Conventional commit of this task's exact files |
 | `/sup-pr` | Open a PR with a real description |
 | `/sup-tech-debt` | Scan, categorize, and prioritize technical debt |
 
 ### The agents
 
-The template ships **6 generic agents** ([`.claude/agents/_index.md`](../../.claude/agents/_index.md) is canonical). Dispatch via the `Agent` tool or implicitly through a skill:
+The template ships **7 generic agents** ([`.claude/agents/_index.md`](../../.claude/agents/_index.md) is canonical). Dispatch via the `Agent` tool or implicitly through a skill:
 
 | Agent | When |
 |---|---|
@@ -112,8 +112,9 @@ The template ships **6 generic agents** ([`.claude/agents/_index.md`](../../.cla
 | `llm-ai-specialist` | Maintain the Claude Code infra (agents, skills, hooks, prompts) |
 | `design-clarifier` | Clean-context adversary — ambiguity or failure-mode hunt (read-only) |
 | `design-critic` | Clean-context coherence critic — cross-section drift, edit damage (read-only) |
+| `design-paraphraser` | Clean-context reader — restates a design so a gap with the brief shows (read-only) |
 
-The two adversaries aren't dispatched by hand — the design skills call them.
+The clean-context readers aren't dispatched by hand — the design skills call them.
 
 ### The rules
 

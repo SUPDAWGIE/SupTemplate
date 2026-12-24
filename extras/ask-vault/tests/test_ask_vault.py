@@ -17,6 +17,8 @@ Do not pass `-t`: discovery imports the start dir relative to the top-level dir,
 under test are put on sys.path explicitly below (the package dir is not an importable package name).
 """
 
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -29,7 +31,7 @@ import numpy as np  # noqa: E402
 
 from params import DEFAULT_PARAMS, Chunk, cli_hint, reconfigure_stdio  # noqa: E402
 from embed import FakeEmbedder  # noqa: E402
-from corpus import (PAGE_CARD_HEADING, chunk_page, extract_timecodes,  # noqa: E402
+from corpus import (PAGE_CARD_HEADING, chunk_corpus, chunk_page, extract_timecodes,  # noqa: E402
                     iter_source_files)
 from store import Store  # noqa: E402
 from search import _weight_class, search  # noqa: E402
@@ -144,6 +146,21 @@ class TestChunking(unittest.TestCase):
         got = [f.name for f in iter_source_files(self.root, p)]
         self.assertIn("keep.md", got)
         self.assertNotIn("notes.md", got)
+
+    def test_non_utf8_page_is_skipped_not_fatal(self):
+        # one non-UTF-8 page must not abort the whole update; it is skipped by name
+        _write_at(self.root, "wiki/net/good.md", "# Good\n\n## S\nnet body text that is retained\n")
+        bad = Path(self.root) / "docs/tasks/x/bad.md"
+        bad.parent.mkdir(parents=True, exist_ok=True)
+        bad.write_bytes(b"# Bad\n\n## S\nage 30\xe9\xba40 body text\n")
+        p = _params(include_globs=["wiki/**/*.md", "docs/**/*.md"], min_chunk_tokens=1)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            chunks = chunk_corpus(self.root, FAKE.count_tokens, p)
+        sources = {c["source_path"] for c in chunks}
+        self.assertIn("wiki/net/good.md", sources)
+        self.assertNotIn("docs/tasks/x/bad.md", sources)
+        self.assertIn("skipped docs/tasks/x/bad.md: not UTF-8", err.getvalue())
 
     def test_timecodes(self):
         self.assertEqual(extract_timecodes("slide [0:46] and [1:02:03] here"), ["0:46", "1:02:03"])
@@ -549,6 +566,43 @@ class TestSearch(unittest.TestCase):
                          store=_build(tmp, [durable, handoff]), embed_fn=FAKE,
                          params=_params(score_floor=-1.0))
             self.assertEqual(res[0]["source_path"], "wiki/infra/retries.md")
+
+    def test_rare_word_counts_only_beside_a_never_seen_word(self):
+        # An identifier (`OutBack` easing) puts "outback" on one page, and an off-domain car question
+        # falls to one never-seen word. A single-page word counts toward the gate, but only next to a
+        # never-seen word: a question made of real single-page identifiers must pass.
+        with tempfile.TemporaryDirectory() as tmp:
+            chunks = [_mk("c0", "## Tween\nring scale uses the OutBack easing curve with timing",
+                          source="wiki/test/tween.md"),
+                      _mk("c1", "## Belt\nthe conveyor belt timing for the job queue",
+                          source="wiki/test/belt.md")]
+            st = _build(tmp, chunks)
+            p = _params(score_floor=-1.0, lexical_corroboration_floor=-1.0, unseen_gate_cosine=1.1,
+                        unseen_gate_min_terms=2, unseen_gate_min_query_terms=4,
+                        unseen_gate_rare_max_pages=1)
+            off_domain = "subaru outback timing belt"     # subaru: never seen; outback: one page
+            self.assertEqual(search(off_domain, root=Path(tmp), store=st, embed_fn=FAKE, params=p), [])
+            # the old rule (never-seen words only) lets it through: this is the leak being closed
+            p_old = {**p, "unseen_gate_rare_max_pages": 0}
+            self.assertTrue(search(off_domain, root=Path(tmp), store=st, embed_fn=FAKE, params=p_old))
+            # single-page words with NO never-seen word: an identifier question, never rejected
+            self.assertTrue(search("outback easing curve scale", root=Path(tmp), store=st,
+                                   embed_fn=FAKE, params=p))
+
+    def test_rare_terms_counts_distinct_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            chunks = [_mk("a1", "## A\nalpha shared", source="wiki/test/a.md", doc="wiki/test/a"),
+                      _mk("a2", "## B\nalpha shared", source="wiki/test/a.md", doc="wiki/test/a"),
+                      _mk("b1", "## C\nshared only", source="wiki/test/b.md", doc="wiki/test/b")]
+            st = _build(tmp, chunks)
+            conn = st.connect_ro()
+            try:
+                # alpha: two chunks of ONE page -> rare; shared: two pages -> not rare; zeta: unseen
+                self.assertEqual(Store.rare_terms(conn, ["alpha", "shared", "zeta"], 1),
+                                 ["alpha", "zeta"])
+                self.assertEqual(Store.rare_terms(conn, ["alpha", "shared"], 2), ["alpha", "shared"])
+            finally:
+                conn.close()
 
     def test_model_mismatch_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -40,6 +40,10 @@ Keep test code **out of the shipping/production module** where the toolchain sup
 
 ## Anti-vacuity: a test must be able to fail on the real input
 
+- **A driver names its red control.** Every script that drives the running product (UI automation, an
+  end-to-end scenario, a smoke run) says how it FAILS when the effect it checks is absent, and that case
+  has been run once. A check that reads the tool's own return instead of a measured effect passes over
+  the defect it exists for. It also exits non-zero when the environment is not the one it expects.
 - **One negative fixture per rule**, violating that rule and nothing else. A fixture that breaks N rules only tests their OR. Table-drive the fixtures and name the rule in each failure. Sweep every rule by disabling it in turn; do not sample two and infer the rest. A rule no input can reach alone gets an honest note, not a synthetic fixture bought to silence the sweep.
 - **Test the acquisition half.** The parsing, I/O and missing-input branches of a gate are where it meets reality and where synthetic fixtures never go. Give them their own red case, and make "cannot tell" a distinct verdict from "fine": a gate that fails open on missing input reports success while reading nothing.
 - **A fake states how it differs from reality along the axis the test exercises.** A fake that is SIMPLER on that axis (closes a handle the real thing holds open, settles instantly where reality takes time) or MORE CAPABLE (manufactures state the shipped path fails to reach) is a green light on a lie. Per fixture line ask: does the shipped path do this, or am I doing it for it?
@@ -67,6 +71,19 @@ See `.claude/rules/build.md` for the exact invocation and flags (coverage, paral
 - **Run a new test alone before trusting it in the tier.** A test that crashes the process does not fail red; it silences every test that would have run after it while the run still looks complete. Guard any index a failed read could push out of range, so a crash becomes a red.
 - **Capture the whole log** to a file and grep the summary lines; do not judge a run through `tail` of interleaved stdout/stderr.
 - A red in a test file you did not write may be another session's work in a shared checkout: check `git status` and the file's recent log before fixing it.
+
+## Known reds
+
+Known reds are quarantined, never re-explained. Keep ONE list that every runner reads: test, reason,
+owner, expiry date. A failing test with a current row prints as quarantined and does not set the exit
+code; an expired row or any other failure stays red. The commit that fixes the test removes its row. A
+red that is not on the list is a new red, not "pre-existing".
+
+## Test hooks stay out of production paths
+
+A fixture or test reaches production state through an interface seam, never through a branch inside a
+production getter. If the code already has such branches, freeze their count in a baseline that may
+shrink and never grow.
 
 ## Flaky tests
 
