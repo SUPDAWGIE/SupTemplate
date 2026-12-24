@@ -78,7 +78,9 @@ Shipped disabled:
 | Shadow-branch commit hook | Adds a git ref | [extras/shadow-branch.md](extras/shadow-branch.md) |
 | MCP servers | Per-project; no universal default | [extras/mcp-servers.md](extras/mcp-servers.md) |
 | Vault search, run dashboard, Claude Code mods | Setup cost; useful once the project has long runs or many docs | [extras/README.md](extras/README.md) |
-| Output style `terse` / `verbose` / `review` | Personal preference | `/output-style terse` (inside Claude) |
+
+The `terse` output style is **on** by default (`outputStyle` in `.claude/settings.json`). Switch it inside
+Claude with `/output-style verbose`, `review` or `ELI5`, or remove the line.
 
 ---
 
@@ -86,7 +88,7 @@ Shipped disabled:
 
 - **[docs/guide/getting-started.md](docs/guide/getting-started.md)** — Day 1 / Week 1 / Month 1 walkthrough. Start here after init.
 - **[CLAUDE.md](CLAUDE.md)** — what Claude reads every session; the dev flow and conventions.
-- **[.claude/docs/development-workflow.md](.claude/docs/development-workflow.md)** — the gated design-and-review pipeline in full.
+- **[.claude/docs/development-workflow.md](.claude/docs/development-workflow.md)** — the workflow from request to checked delivery in full.
 - **[.claude/agents/_index.md](.claude/agents/_index.md)** — the seven default agents and when each fires.
 - **[.claude/skills/README.md](.claude/skills/README.md)** — the default + optional skills, grouped.
 - **[memory/README.md](memory/README.md)** — where per-project memory lives and what to save.

@@ -1,8 +1,9 @@
 # SupTemplate
 
-> **A generic, Claude-only project template for Claude Code.**
-> Ships mature patterns for session state, hooks, agents, skills, path-scoped rules, a gated
-> design-and-review flow, and an optional wiki. Domain-neutral: any language, any project type.
+> **A project template for working with AI coding agents.** Built for Claude Code, and readable by Codex
+> and other tools that use `AGENTS.md`.
+> It gives an agent clear rules, ready skills, a path from idea to checked delivery, and notes that
+> survive between sessions. For any language and any kind of project.
 
 **New here?** Open [START_HERE.md](START_HERE.md) first.
 
@@ -10,13 +11,26 @@
 
 ## What this is
 
-A starter template for any Claude Code project. It provides the scaffolding that is tedious to
-recreate: hooks that survive context compaction, a session-state file that acts as persistent memory,
-a question-driven design-and-review pipeline, a small set of default skills and agents, task-first
-working docs, an opt-in Obsidian-flavored wiki, and a path-scoped rules system.
+The setup around your code that is tedious to rebuild for every project:
 
-It is **not** a build system, a language starter, or a framework. It has minimal opinions and expects
-customization.
+- **A workflow from idea to delivery.** `/sup-spec` finds out what you want, the design skills write it
+  down, a fresh agent checks that the design says what you asked for, and `/sup-autopilot` carries the
+  task to the end with as few or as many stops as you choose.
+- **Rules about evidence.** A result says how it was checked, a test must be able to fail, and large work
+  gets an independent acceptance check against your original words.
+- **Memory in files.** Every task keeps one record in `docs/tasks/`, so a crash, a `/clear` or a new
+  session does not lose the thread.
+- **Safe work side by side.** Several sessions can share one checkout: commits go by exact file list, and
+  the commands that wipe someone else's work are blocked.
+- **Ready parts.** Skills, agents, hooks and rules that load only when they are relevant, plus opt-in
+  extras such as semantic search, a live run dashboard and Claude Code mods.
+
+It is **not** a build system, a language starter or a framework, and it contains no application code. It
+expects you to adapt it.
+
+**What works where.** Claude Code gets everything. Codex and other `AGENTS.md` tools get the rules, the
+skills and the agent roles, but not the hooks. The template is developed and used on Windows (Git Bash);
+macOS and Linux are supported by design and tested less.
 
 ---
 
@@ -66,10 +80,11 @@ root/
 ## Quick start
 
 ```bash
-git clone <this-repo> my-project
+git clone https://github.com/SUPDAWGIE/SupTemplate.git my-project
 cd my-project
-./init.sh            # or: pwsh ./init.ps1 on Windows-native
-claude               # launches Claude Code with the template wired in
+git remote remove origin   # then add your own repository
+./init.sh                  # or: pwsh ./init.ps1 on Windows-native
+claude                     # launches Claude Code with the template wired in
 ```
 
 `init` prompts for `[PROJECT_NAME]`, `[PROJECT_DESCRIPTION]`, `[BUILD_COMMAND]`, `[TEST_COMMAND]`,
@@ -83,7 +98,7 @@ Detailed walkthrough: [docs/guide/getting-started.md](docs/guide/getting-started
 ## Design principles
 
 1. **The file is the memory.** Conversations are ephemeral; files persist across compaction, `/clear`, and crashes. A long task's record in `docs/tasks/<name>/` is the anchor; `production/session-state/active.md` is an optional session pointer.
-2. **Question before design.** `/sup-spec` interviews before it routes; the design skills clarify ambiguity with clean-context adversary agents before anything is built.
+2. **Question before design.** `/sup-spec` interviews before it routes. Before anything is built, a clean-context agent restates the design so gaps show, and other reviewers join only where the risk calls for them.
 3. **Layered specificity.** `CLAUDE.md` loads every request → path-scoped rules apply to their files → agent instructions load on dispatch → skills load explicitly. Each layer narrows scope.
 4. **Minimal opinions, maximum leverage.** A small default surface; the rest lives in `extras/` and `optional/`, surfaced only when needed.
 5. **Cross-platform by default.** Bash hooks run on Git Bash (Windows), macOS, and Linux; PowerShell mirrors exist where Windows-native users need them.
@@ -112,19 +127,22 @@ Enable with `./scripts/enable-extra.sh <name>` or by hand.
 ```
 
 Compares your local `template-version.txt` against the upstream `CHANGELOG.md` and lists what's new.
-Back-port is manual — see [docs/guide/back-port-from-upstream.md](docs/guide/back-port-from-upstream.md).
+`/sup-template-sync` then merges those changes into your project and keeps your own edits. The other
+direction, from a project back into the template, is manual: see
+[docs/guide/back-port-from-upstream.md](docs/guide/back-port-from-upstream.md).
 A stale template is still useful; a stale template with a version marker is debuggable.
 
 ---
 
 ## License
 
-MIT. Use freely, attribution appreciated.
+[MIT](LICENSE). Use freely, attribution appreciated. Parts adapted from other MIT projects name their
+source in the file.
 
 ---
 
 ## Provenance
 
-Extracted from a production project's Claude Code infrastructure, then genericized: the question
-engine, gated design pipeline, session-state discipline, and clean-context review agents predate any
-domain content and were built to be reusable. See [CHANGELOG.md](CHANGELOG.md) for version history.
+Extracted from the agent setup of a real production project and made generic. Improvements made there keep
+flowing back here, with everything project-specific removed. See [CHANGELOG.md](CHANGELOG.md) for the
+version history.

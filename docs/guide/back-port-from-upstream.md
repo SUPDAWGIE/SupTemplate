@@ -26,7 +26,7 @@ export UPSTREAM_URL=https://raw.githubusercontent.com/<upstream>/SupTemplate/mai
 ./scripts/check-template-updates.sh
 ```
 
-It compares your local `template-version.txt` (currently `2.0.0-alpha`) against the upstream CHANGELOG's latest version and prints the entries you're missing:
+It compares your local `template-version.txt` (for example `2.0.0-alpha`) against the upstream CHANGELOG's latest version and prints the entries you're missing:
 
 ```
 Local template version: 2.0.0-alpha

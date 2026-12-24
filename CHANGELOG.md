@@ -11,6 +11,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.4.1-alpha] — 2026-12-24
+
+### Fixed
+
+- **The status line now loads.** `settings.json` used the key `statusline`; Claude Code reads
+  `statusLine`, so the shipped script never ran.
+- **README** describes the template as it is today: built for Claude Code, readable by Codex and other
+  `AGENTS.md` tools, with what works where. The old text called it Claude-only. The quick start removes the
+  template's own remote, and the update section names `/sup-template-sync`.
+- `START_HERE.md` no longer lists the `terse` output style as disabled; it is on by default.
+
+### Added
+
+- `LICENSE` file with the MIT text the README already named.
+
+### Files
+
+- `.claude/settings.json` — modified (rename the key `statusline` to `statusLine`)
+- `README.md` — modified (template-only)
+- `START_HERE.md` — modified (template-only)
+- `LICENSE` — new (template-only)
+- `docs/guide/back-port-from-upstream.md` — modified (template guide; not forward-ported)
+
+---
+
 ## [2.4.0-alpha] — 2026-12-24
 
 Harvest of the source project's `.claude/` evolution from 2026-10-05 to 2026-12-24. The themes: a fresh
