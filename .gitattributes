@@ -2,5 +2,7 @@
 # Without these lines a Windows clone with core.autocrlf=true breaks every hook.
 *.sh  text eol=lf
 *.py  text eol=lf
+# scripts/sync-agent-skills.* generates these with LF and compares them byte for byte.
+*.toml text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf

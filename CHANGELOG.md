@@ -32,7 +32,7 @@ fail, and long runs show themselves and hand off early.
 - **`.claude/docs/windows-shell-traps.md`**: Git Bash and PowerShell 5.1 traps that fail quietly.
 - **`bat-crlf.sh` hook**: gives a `.bat` / `.cmd` written by an agent the CRLF endings cmd.exe needs.
 - **`wiki/ideas.md`, `wiki/known-issues.md`**: parking lists for "good, but not now".
-- **`.gitattributes`**: LF for `.sh` and `.py`, CRLF for batch files, so a Windows clone with
+- **`.gitattributes`**: LF for `.sh`, `.py` and `.toml`, CRLF for batch files, so a Windows clone with
   `core.autocrlf=true` no longer breaks the hooks.
 
 ### Changed
@@ -117,7 +117,7 @@ a project builds its own. Also the
 - `.claude/skills/sup-template-sync/SKILL.md` — modified
 - `.claude/skills/sup-test/SKILL.md` — modified
 - `.codex/README.md` — modified
-- `.gitattributes` — new (merge the four lines into an existing file)
+- `.gitattributes` — new (merge its lines into an existing file)
 - `AGENTS.md` — modified (policy sections only; keep the project's own content)
 - `CLAUDE.md` — modified (policy sections only; keep the project's own content)
 - `README.md` — modified (template-only)
